@@ -10,6 +10,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -165,8 +166,10 @@ import kotlinx.coroutines.flow.collect
             if (latestDrawerEligible && origin == latestPharmacyId && !homeModalOpen && !dataTimesOpen) action()
         }
     }
-    LaunchedEffect(drawerEligible, homeModalOpen, dataTimesOpen) {
-        if (!drawerEligible || homeModalOpen || dataTimesOpen) drawerState.close()
+    LaunchedEffect(drawerState, drawerEligible, homeModalOpen, dataTimesOpen) {
+        if ((!drawerEligible || homeModalOpen || dataTimesOpen) && !drawerState.currentOffset.isNaN()) {
+            drawerState.close()
+        }
         if (!drawerEligible) { dataTimesOpen = false; homeModalOpen = false }
     }
     var backProgress by remember { mutableFloatStateOf(0f) }
@@ -186,14 +189,7 @@ import kotlinx.coroutines.flow.collect
         val refresh by viewModel.refreshUiState.collectAsStateWithLifecycle()
         DataTimesDialog(readyForTitle, now, refresh = if (readyForTitle.canRefreshCatalog) ({ viewModel.refreshCatalog() }) else null, busy = refresh.busy) { dataTimesOpen = false }
     }
-    ModalNavigationDrawer(drawerState = drawerState,
-        gesturesEnabled = drawerEligible && !homeModalOpen && !dataTimesOpen,
-        drawerContent = {
-            DrawerFiltersContent(viewModel) { filters -> HomeDrawer(readyForTitle, filters, adminBusy || sharing.busy,
-                openRoute = { route -> afterDrawer { if (route != state.destination) navigate(route) } },
-                chooseCategory = { id -> afterDrawer { viewModel.setQuickCategory(id) } },
-                showDataTimes = { afterDrawer { dataTimesOpen = true } }) }
-        }) {
+    val screen: @Composable () -> Unit = {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
@@ -215,6 +211,26 @@ import kotlinx.coroutines.flow.collect
                     { homeModalOpen = it }, { !dataTimesOpen && !drawerState.isOpen }, navigate, back, snackbar, medicationActions)
             }
         }
+    }
+    if (!configured) {
+        screen()
+    } else {
+        val background = MaterialTheme.colorScheme.background
+        ModalNavigationDrawer(
+            drawerState = drawerState,
+            modifier = Modifier.drawWithContent {
+                // Material 3 reads the scrim offset during drawing, even while the drawer is closed.
+                if (drawerState.currentOffset.isNaN()) drawRect(background) else drawContent()
+            },
+            gesturesEnabled = drawerEligible && !homeModalOpen && !dataTimesOpen,
+            drawerContent = {
+                DrawerFiltersContent(viewModel) { filters -> HomeDrawer(readyForTitle, filters, adminBusy || sharing.busy,
+                    openRoute = { route -> afterDrawer { if (route != state.destination) navigate(route) } },
+                    chooseCategory = { id -> afterDrawer { viewModel.setQuickCategory(id) } },
+                    showDataTimes = { afterDrawer { dataTimesOpen = true } }) }
+            },
+            content = screen,
+        )
     }
 }
 
