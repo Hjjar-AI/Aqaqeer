@@ -42,7 +42,13 @@ Workflow 07 #29 on `2c1d355` on `Final`, attempt 1, used `android6_checks=true`,
 
 API 23 Demo passed Home search and both report exports. Light and Dark failed the assertion that large font scaling was active in the activity. AMOLED instrumentation was killed and subsequent recorder cleanup received an unrecognized process listing. The final screenshot probe received no output. The job recorded 3 passes, 2 assertion failures, 1 incomplete case and 7 unexecuted cases. The cause of the AMOLED interruption remains undetermined. Evidence is indexed under `hostedVerification46181472633`. [API 23 Demo job](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46181472633/job/141091787666)
 
-Static checks passed for the font-scale and splash follow-up. The runner Python parsed, CI policy passed for all 16 workflows, and source review confirmed that the splash and font-scale assertions remain in place. The API 23 changes await hosted results.
+Static checks passed for the font-scale and splash follow-up. The runner Python parsed, CI policy passed for all 16 workflows, and source review confirmed that the splash and font-scale assertions remain in place.
+
+Workflow 07 #30 on `e7a48f1` on `Final`, attempt 1, ran both focused Android 6 profiles with the regular Demo and Standard API 35 regressions disabled. Demo passed all 13 cases, including three large-text themes, both splash cases, the Gregorian date picker and timezone search. The active font scales were observed as `1.3` and `1.0`, and all six presentation PNGs were retained. Standard passed all 10 initial API 23 cases, including splash, backup export, and PIN restart and reboot. Both profiles reported zero capture errors. [API 23 Demo job](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46183695912/job/141098748179) · [API 23 Standard job](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46183695912/job/141098747930)
+
+The first failed step was the Standard API 35 exchange. The peer booted and passed normalization. The runner stopped at fixture byte verification after `adb exec-in`, before the restore instrumentation could run. The API 23 return step was skipped. No cross-version restore completed. The API 23 export and the peer normalization passes remain valid. Evidence is indexed under `hostedVerification46183695912`. [Workflow 07 #30](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46183695912)
+
+Static checks of the transfer repair passed for the runner's Python, all six guest shell command bodies and CI policy across 16 workflows. Hosted transfer and restore results remain pending.
 
 ## Repository, Home and branding follow-up — 2026-11-27
 

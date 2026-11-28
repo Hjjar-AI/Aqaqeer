@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import re
+import shlex
 import subprocess
 import time
 import uuid
@@ -463,6 +464,46 @@ def pin_delay_boundary(command, installations):
     return result
 
 
+def transfer_exchange_backup(source, sample, api, installations):
+    nonce = uuid.uuid4().hex
+    guest_directory = f'/data/local/tmp/aqaqeer-exchange-{nonce}'
+    pushed = f'{guest_directory}/sample.aqbak'
+    staged = f'files/.aqaqeer-exchange-{nonce}.aqbak'
+    incoming = 'files/android6-exchange-in.aqbak'
+    prepare = adb('exec-out', 'run-as', PACKAGE, 'sh', '-c',
+                  f'mkdir -p files && [ ! -e {incoming} ] && [ ! -e {staged} ] && printf ready')
+    if prepare.stdout != b'ready':
+        raise RuntimeError('Expected a fresh Android 6 fixture destination')
+    create = adb('shell', f'umask 077 && mkdir {guest_directory} && printf created')
+    if create.stdout.strip() != b'created':
+        raise RuntimeError('Could not create the owned Android 6 fixture transfer directory')
+
+    try:
+        adb('push', str(source), pushed)
+        # The guest shell reads the pushed file and run-as writes through the guest pipe.
+        # Waiting for the marker confirms the destination was closed before reading it back.
+        write = shlex.quote(f'umask 077 && cat > {staged} && printf copied')
+        copied = adb('shell', f'cat {pushed} | run-as {PACKAGE} sh -c {write}')
+        if copied.stdout.strip() != b'copied':
+            raise RuntimeError('Could not copy the Android 6 fixture into app storage')
+        received = adb('exec-out', 'run-as', PACKAGE, 'cat', staged).stdout
+        if received != sample:
+            raise RuntimeError(f'Android 6 fixture byte verification failed ({len(sample)} expected, {len(received)} read)')
+        placed = adb('exec-out', 'run-as', PACKAGE, 'sh', '-c',
+                     f'[ ! -e {incoming} ] && mv {staged} {incoming} && printf placed')
+        if placed.stdout != b'placed':
+            raise RuntimeError('Could not place the verified Android 6 fixture for restore')
+    finally:
+        verify_android6_installations(api, installations)
+        guest_cleanup = adb('shell', f'rm -f {pushed} && rmdir {guest_directory} && '
+                            f'[ ! -e {guest_directory} ] && printf removed', check=False)
+        app_cleanup = adb('exec-out', 'run-as', PACKAGE, 'sh', '-c',
+                          f'rm -f {staged} && [ ! -e {staged} ] && printf removed', check=False)
+        if (guest_cleanup.returncode != 0 or guest_cleanup.stdout.strip() != b'removed'
+                or app_cleanup.returncode != 0 or app_cleanup.stdout != b'removed'):
+            raise RuntimeError('Android 6 fixture transfer cleanup was incomplete')
+
+
 def exchange_backup(phase, api, installations, *, after):
     """Transfer only synthetic test backups between fresh AVDs in one runner job."""
     outgoing = phase in ('export', 'peer') if after else False
@@ -481,19 +522,11 @@ def exchange_backup(phase, api, installations, *, after):
             target.write(sample)
         adb('shell', 'run-as', PACKAGE, 'rm', remote)
     else:
-        remote = 'files/android6-exchange-in.aqbak'
         source = directory / f'from-api{35 if api == 23 else 23}.aqbak'
         sample = source.read_bytes()
         if not 0 < len(sample) <= 1_048_576:
             raise RuntimeError('Missing or oversized Android 6 import fixture')
-        adb('shell', 'run-as', PACKAGE, 'mkdir', '-p', 'files')
-        absence = adb('exec-out', 'run-as', PACKAGE, 'sh', '-c', f'if [ ! -e {remote} ]; then printf absent; fi')
-        if absence.stdout != b'absent':
-            raise RuntimeError('Expected a fresh Android 6 fixture destination')
-        subprocess.run(['adb', '-s', SERIAL, 'exec-in', 'run-as', PACKAGE, 'sh', '-c', f'cat > {remote}'],
-                       input=sample, capture_output=True, timeout=30, check=True)
-        if adb('exec-out', 'run-as', PACKAGE, 'cat', remote).stdout != sample:
-            raise RuntimeError('Android 6 fixture transfer failed byte verification')
+        transfer_exchange_backup(source, sample, api, installations)
     return hashlib.sha256(sample).hexdigest()
 
 
