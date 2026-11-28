@@ -2,6 +2,8 @@
 
 [Requirements](requirements.md) define acceptance. [Plan](plan.md) lists remaining work. Results apply to the recorded revision and environment. Older entries describe what was reviewed at the time. See [evidence custody](#evidence-custody-and-remaining-limits) for local availability.
 
+The November 29 logo raster review confirmed the 1254 × 1254 RGBA canvas, six isolated silver counter strokes, and a raised 124 × 124 px round tablet with a vertical split. Black and white previews were reviewed with the lighter borderless lettering. Alpha scans confirmed the opened upper contacts, retained baseline joins, and clearance above both ring tops. Android and packaged rendering of this revision remain unverified. [Artwork provenance](../assets/branding/launcher-revision.md)
+
 ## Android 6 preview source review — 2026-11-28
 
 Source changes start at `3c47a6d`. Static inspection confirmed the literal minimum SDK of 23, four shared PBKDF2 call sites, first-entry precedence in Demo history's medication options, valid resource references, four static font weights, 557 Arabic timezone entries, and matching upstream license bytes. Parsed CI policy passed for all 16 workflows, and all 20 focused Android method selectors resolve to source declarations.

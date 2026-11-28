@@ -32,3 +32,60 @@ Keep the colors subdued, completely MATTE, flat and clean. Silver means matte gr
 Preserve the existing custom Arabic "عقاقير" lettering, contours, proportions, placement, two horizontal capsule-shaped upper dots, lower split circular tablet and empty hexagonal counters. Do not redraw the lettering, add internal chemical bonds or change the arrangement.
 Output ONE complete centered logo on a SQUARE transparent canvas with the same framing as the input. The background and hexagonal holes stay genuinely transparent, with clean antialiased edges.
 No labels, swatches, words, mockup, background, frame, checkerboard or duplicate wordmarks. This is a color comparison; keep the geometry/framing consistent across versions.
+
+Ring strokes and tablet shape — 2026-11-29
+==========================================
+
+Built-in imagegen prompt
+
+Use case: precise-object-edit. Image 1 is the edit target, the existing transparent Arabic raster wordmark. Make exactly two local artwork changes. Inside each of the two open hexagonal letter counters, add three short thin matte cobalt straight strokes parallel and inset to three alternating hexagon edges, like internal benzene double-bond lines. Each line is isolated from the counter boundary and the other lines. Keep the center and negative space between strokes fully transparent. At bottom left under the yaa, correct the stretched split tablet silhouette so the combined two pieces read as one circle with equal overall width and height, using matched circular halves and a narrow transparent separation. Preserve the current near-vertical split orientation with cobalt on the left and silver on the right, navy outlines, and the original center position and approximate size. Do not rotate the split. Keep the source's square transparent canvas and margins, custom Arabic lettering exactly as drawn "عقاقير", existing letter proportions and positioning, matte cobalt/silver and navy palette, and both horizontal upper capsule dots. No other changes. Return a truly transparent PNG.
+
+Finishing
+
+The generated counter strokes and replacement tablet were isolated and composited onto the approved source. The strokes were widened by about four pixels, colored #425F99, and mirrored in the right counter. The tablet was scaled down and a three-pixel transparent vertical gap was restored. Black and white previews were composited from the same final transparent raster.
+
+Dark-background contour and tablet height — 2026-11-29
+=====================================================
+
+Built-in imagegen prompt
+
+Use case: precise-object-edit. Image 1 is the existing transparent Aqaqeer logo before any bright rim. Preserve its geometry, wordmark "عقاقير", matte cobalt and silver fills, both horizontal upper capsules and mirrored ring stroke placements. For legibility on black replace the existing near-black navy contour with a single flat muted dark blue-gray outline approximately #39435C, at the same thickness as the original. Use one solid matte contour color throughout, including the exposed perimeter, with no second rim, no keyline, no shine, and absolutely no glow or highlight. Under the yaa, scale the round tablet down by 10 percent uniformly and raise its center by about 8 pixels in a 1254-pixel canvas. Retain a visible gap from the letter above it, the small vertical tablet split, cobalt left and matte silver right. Retain the original transparency and canvas framing.
+
+Finishing
+
+The candidate established the flat contour direction. The single #39435C ink was applied through a color mask to the prior master, keeping the existing edge coverage and the cobalt and silver fills. The isolated tablet was uniformly reduced to about 90% and composited higher with its vertical separation intact. The black and white previews use the same transparent master.
+
+Border removal — 2026-11-29
+===========================
+
+Built-in imagegen prompt
+
+Use case: precise-object-edit. Image 1 is the edit target, the current transparent Arabic Aqaqeer wordmark "عقاقير". Remove the gray-blue border completely. This means extending the matte cobalt and silver fills to the existing silhouette and counter edges, so no separate outline remains. Use only two flat inks, matched to the existing cobalt and silver. In both capsule dots let cobalt on the left meet silver on the right directly, without a dividing outline. Keep the two round-tablet halves separated by their existing thin transparent vertical gap, cobalt on the left and silver on the right. Preserve the existing small raised round tablet, exact proportions and positions, lettering, transparent hexagonal counters, their mirrored three blue strokes, and the 1254-square framing. Output a transparent PNG without edge highlights, halos, shadows, or backing.
+
+Finishing
+
+The generated preview established the borderless treatment. The final raster uses the source alpha channel and two flat colors sampled from the established fills. The capsule split positions and transparent tablet gap were retained. Both previews were composited from the same transparent master.
+
+Center spacing and side crop — 2026-11-29
+=========================================
+
+Built-in imagegen prompt
+
+Use case: precise-object-edit. Image 1 is the transparent square borderless Arabic wordmark عقاقير. Make one very small adjustment: at the natural Arabic break, add a narrow transparent gap, around eight pixels in a 1254 pixel canvas, between the tall center alif and the hexagonal letter immediately to its left. Retain the joins at the two sides, all letter contours outside this narrow center, existing dot and tablet positions, two flat inks, mirrored bond strokes, and transparency. The app master remains square; a cropped export is produced separately.
+
+Finishing
+
+The generated candidate reshaped the letters and was discarded. A local alpha mask opened the center gap on the existing master. The separate transparent export crops to the foreground width, and the black and white previews use that same crop.
+
+Letter and counter stroke weight — 2026-11-29
+=============================================
+
+Built-in imagegen prompt
+
+Use case: precise-object-edit. Reduce the stroke weight of the existing Arabic lettering عقاقير by about ten percent on the exact input wordmark. Thin the existing cobalt letter contours subtly inward around their current centerlines. Preserve the letter design and joins, the center gap, the counter geometry, the six thicker mirrored cobalt bond strokes, both horizontal two-tone capsule dots, the small raised vertically split round tablet, flat two-color palette, transparency, and exact square framing. Keep the logo borderless. No new design or redrawing of glyphs.
+
+Finishing
+
+The final raster uses a local contour inset on the prior artwork, with a smaller inset on thinner strokes. The six mirrored bonds were expanded at subpixel resolution and recolored using the established silver.
+
+The follow-up applies a smaller contour inset and clears the two unwanted contacts above the baseline joins. The six silver strokes are centered along alternate interior edges, with one inset distance and stroke length per counter. The upper capsules retain their widths and are reduced in height, with a fully transparent gap above each ring. The square master and side-cropped export use the same artwork.
