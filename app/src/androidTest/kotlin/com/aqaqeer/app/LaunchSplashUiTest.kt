@@ -5,6 +5,8 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.os.Build
 import android.provider.Settings
+import android.view.ViewTreeObserver
+import androidx.activity.ComponentActivity
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.background
@@ -20,7 +22,7 @@ import androidx.compose.ui.graphics.toPixelMap
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.captureToImage
-import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.test.platform.app.InstrumentationRegistry
@@ -31,10 +33,12 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.TimeUnit
 import kotlin.math.roundToInt
 
 class LaunchSplashUiTest {
-    @get:Rule val compose = createComposeRule()
+    @get:Rule val compose = createAndroidComposeRule<ComponentActivity>()
 
     @Test fun readyDestinationTakesOverDuringSplashWithCurrentAnimationSetting() {
         val resources = InstrumentationRegistry.getInstrumentation().targetContext.resources
@@ -71,6 +75,7 @@ class LaunchSplashUiTest {
     private fun capturePixels(tag: String): PixelMap {
         val interaction = compose.onNodeWithTag(tag)
         if (Build.VERSION.SDK_INT >= 26) return interaction.captureToImage().toPixelMap()
+        awaitLegacyDisplayFrame()
         val node = interaction.fetchSemanticsNode()
         val position = node.positionOnScreen
         val left = position.x.roundToInt()
@@ -81,6 +86,25 @@ class LaunchSplashUiTest {
             return try { cropped.asImageBitmap().toPixelMap() }
             finally { if (cropped !== screenshot) cropped.recycle() }
         } finally { screenshot.recycle() }
+    }
+
+    private fun awaitLegacyDisplayFrame() {
+        compose.waitForIdle()
+        val drawn = CountDownLatch(1)
+        val view = compose.activity.window.decorView
+        val listener = ViewTreeObserver.OnDrawListener {
+            // The display screenshot reads the surface after Android finishes drawing.
+            view.postOnAnimation { drawn.countDown() }
+        }
+        compose.runOnUiThread {
+            view.viewTreeObserver.addOnDrawListener(listener)
+            view.invalidate()
+        }
+        try {
+            assertTrue("Android did not draw the splash test frame", drawn.await(5, TimeUnit.SECONDS))
+        } finally {
+            compose.runOnUiThread { view.viewTreeObserver.removeOnDrawListener(listener) }
+        }
     }
 
     private fun assertHandoff(animated: Boolean) {
@@ -108,7 +132,7 @@ class LaunchSplashUiTest {
         compose.mainClock.advanceTimeByFrame()
         compose.mainClock.advanceTimeByFrame()
         val resting = markerHeight()
-        assertTrue(resting > 0)
+        assertTrue("The rendered splash must contain the marker at rest", resting > 0)
         val launch = capturePixels(host)
         val blank = launch[0, 0]
 

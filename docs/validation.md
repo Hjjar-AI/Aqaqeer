@@ -36,7 +36,13 @@ On API 23, Standard passed all 10 initial cases, including backup round-trip and
 
 API 23 Demo passed Home search and both PDF and XLSX export cases. Android's system server terminated during the Light large-text Arabic case. Instrumentation reported `System has crashed`, and the package service was unavailable when the runner checked ownership before cleanup. The Light case was incomplete and the remaining nine did not execute. The logs did not establish why the system server terminated. Evidence for all eight jobs is indexed under `hostedVerification46153811394`. [API 23 Demo job](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46153811394/job/141005951263)
 
-Static checks passed for the screenshot directory probe repair. The runner's Python and shell syntax were checked, and the parsed CI policy passed for all 16 workflows. Hosted API 23 verification remains pending.
+Static checks passed for the screenshot directory probe repair. The runner's Python and shell syntax were checked, and the parsed CI policy passed for all 16 workflows.
+
+Workflow 07 #29 on `2c1d355` on `Final`, attempt 1, used `android6_checks=true`, `demo_checks=false`, `standard_functional=false` and blank retry fields. Both API 23 jobs packaged and booted. Standard recorded 9 passes and 1 failed case with no capture errors. Backup export and rejection, the PIN restart and reboot phases, protected storage, the keyboard case and network validation passed. Both native `MainActivity` launches reported `Status: ok`. The separate splash instrumentation case failed when its first captured frame lacked the test's marker. Standard produced the outbound exchange sample. The API 35 peer and fresh Android 6 return phases were skipped after the failed splash case. [API 23 Standard job](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46181472633/job/141091787852)
+
+API 23 Demo passed Home search and both report exports. Light and Dark failed the assertion that large font scaling was active in the activity. AMOLED instrumentation was killed and subsequent recorder cleanup received an unrecognized process listing. The final screenshot probe received no output. The job recorded 3 passes, 2 assertion failures, 1 incomplete case and 7 unexecuted cases. The cause of the AMOLED interruption remains undetermined. Evidence is indexed under `hostedVerification46181472633`. [API 23 Demo job](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46181472633/job/141091787666)
+
+Static checks passed for the font-scale and splash follow-up. The runner Python parsed, CI policy passed for all 16 workflows, and source review confirmed that the splash and font-scale assertions remain in place. The API 23 changes await hosted results.
 
 ## Repository, Home and branding follow-up — 2026-11-27
 

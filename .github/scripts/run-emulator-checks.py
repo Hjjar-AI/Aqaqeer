@@ -403,34 +403,55 @@ def verify_android6_installations(api, installations):
             raise RuntimeError('Android 6 phase no longer owns its installation')
 
 
+def reboot_owned_android6(installations):
+    verify_android6_installations(23, installations)
+    old_boot = adb('shell', 'cat', '/proc/sys/kernel/random/boot_id').stdout.strip()
+    if not re.fullmatch(rb'[a-f0-9-]{36}', old_boot):
+        raise RuntimeError('Could not establish boot identity before rebooting the owned Android 6 AVD')
+    adb('reboot')
+    adb('wait-for-device', timeout=90)
+    deadline = time.monotonic() + 90
+    while time.monotonic() < deadline:
+        ready = adb('shell', 'getprop', 'sys.boot_completed', check=False).stdout.strip()
+        new_boot = adb('shell', 'cat', '/proc/sys/kernel/random/boot_id', check=False).stdout.strip()
+        if ready == b'1' and new_boot != old_boot and re.fullmatch(rb'[a-f0-9-]{36}', new_boot):
+            verify_android6_installations(23, installations)
+            return {'bootIdBefore': old_boot.decode(), 'bootIdAfter': new_boot.decode()}
+        time.sleep(1)
+    raise RuntimeError('Owned Android 6 AVD did not complete a new boot')
+
+
+def set_android6_font_scale(scale, installations):
+    verify_android6_installations(23, installations)
+    adb('shell', 'settings', 'put', 'system', 'font_scale', scale)
+    stored = adb('shell', 'settings', 'get', 'system', 'font_scale').stdout.strip()
+    if stored != scale.encode():
+        raise RuntimeError(f'Could not persist font scale {scale} on the owned Android 6 AVD')
+    # Android 6 loads the persisted font scale into its activity configuration at boot.
+    boot = reboot_owned_android6(installations)
+    adb('shell', 'input', 'keyevent', '82')
+    config = adb('shell', 'dumpsys', 'activity', 'processes').stdout
+    active = re.findall(rb'^[ \t]*mConfiguration: \{([0-9]+\.[0-9]+) ', config, re.M)
+    if active != [stored]:
+        (OUTPUT / f'android6-font-scale-{scale}-configuration.log').write_bytes(config)
+        raise RuntimeError(f'Font scale {scale} is not active in the Android 6 activity configuration')
+    return {**boot, 'stored': stored.decode(), 'active': active[0].decode()}
+
+
 def pin_delay_boundary(command, installations):
     owner = uuid.uuid4().hex
     results = []
     receipt = {}
     for phase in ('arm', 'restart', 'reboot'):
-        verify_android6_installations(23, installations)
+        if phase == 'reboot':
+            receipt.update(reboot_owned_android6(installations))
+        else:
+            verify_android6_installations(23, installations)
         if phase == 'restart':
             adb('shell', 'am', 'force-stop', PACKAGE)
             if process_ids(PACKAGE, 23):
                 raise RuntimeError('PIN restart prerequisite failed: the app process is still running')
             receipt['processAbsentBeforeRestart'] = True
-        elif phase == 'reboot':
-            old_boot = adb('shell', 'cat', '/proc/sys/kernel/random/boot_id').stdout.strip()
-            if not re.fullmatch(rb'[a-f0-9-]{36}', old_boot):
-                raise RuntimeError('Could not establish boot identity before the PIN reboot')
-            adb('reboot')
-            adb('wait-for-device', timeout=90)
-            deadline = time.monotonic() + 90
-            while True:
-                ready = adb('shell', 'getprop', 'sys.boot_completed', check=False).stdout.strip()
-                new_boot = adb('shell', 'cat', '/proc/sys/kernel/random/boot_id', check=False).stdout.strip()
-                if ready == b'1' and new_boot != old_boot and re.fullmatch(rb'[a-f0-9-]{36}', new_boot):
-                    break
-                if time.monotonic() >= deadline:
-                    raise RuntimeError('Owned Android 6 AVD did not complete a new boot')
-                time.sleep(1)
-            verify_android6_installations(23, installations)
-            receipt.update(bootIdBefore=old_boot.decode(), bootIdAfter=new_boot.decode())
         phase_command = [*command[:-1], '-e', 'android6PinPhase', phase, '-e', 'android6PinOwner', owner, command[-1]]
         result = adb(*phase_command, timeout=120, check=False)
         passed = instrumentation_passed(result, PIN_BOUNDARY_CASE[1])
@@ -748,6 +769,7 @@ def main():
             provenance[label + 'Identity'] = identity
             provenance[label + 'Installation'] = details
             (OUTPUT / 'provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
+        android6_large_text = False
         for name, method, record in cases:
             provenance['phase'] = 'instrumentation: ' + method
             recorder = None
@@ -756,7 +778,15 @@ def main():
             remote = f'/sdcard/aqaqeer-ci-{name}.mp4'
             try:
                 large_text = method.startswith('CiPresentationUiTest#')
-                adb('shell', 'settings', 'put', 'system', 'font_scale', '1.3' if large_text else '1.0')
+                scale = '1.3' if large_text else '1.0'
+                if api == 23 and flavor == 'demo':
+                    if large_text != android6_large_text:
+                        configuration = set_android6_font_scale(scale, installations)
+                        provenance.setdefault('android6FontScaleChanges', []).append(configuration)
+                        (OUTPUT / 'provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
+                        android6_large_text = large_text
+                else:
+                    adb('shell', 'settings', 'put', 'system', 'font_scale', scale)
                 if method in KEYBOARD_CASES:
                     # This helper already verified its fresh, owned emulator and user above.
                     adb('shell', 'settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1')
