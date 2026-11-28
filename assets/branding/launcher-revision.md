@@ -2,9 +2,13 @@
 
 ## Current matte wordmark — 2026-11-29
 
-The [master](aqaqeer-logo-matte.png) is 1254 × 1254 RGBA with alpha 0–255. The borderless artwork uses cobalt #405F98 and matte silver-grey #A6ACB6. The two stroke-weight passes brought the center alif from 103 to 93 to 89 px. The upper contacts between ع–ق and ق–ي are open, with each baseline join retained. The capsule dots measure 194 × 75 and 190 × 74 px at alpha ≥128. Their centers have 11 and 14 fully transparent pixels of clearance above the rings, respectively. Each ring carries three evenly placed silver strokes on alternate sides, mirrored between counters. The two tablet halves keep their vertical split and measure 124 × 124 px together at alpha ≥128. Compared with the first November 29 revision (138 × 137 px, SHA-256 `bbf0f415746af13d181f13c5f9312b1f7d91c61a4baf4ebbc39b64344a1e1b1d`), the tablet is about 10% smaller and its center is 11.5 px higher. The side-cropped export uses the same raster with the horizontal margins removed. The November 29 entries record the imagegen prompts and finishing steps. [Edit prompts](logo-edit-prompts.txt)
+The [master](aqaqeer-logo-matte.png) is 1143 × 1143 RGBA with alpha 0–255. The borderless artwork uses cobalt #405F98 and matte silver-grey #A6ACB6. The two stroke-weight passes brought the center alif from 103 to 93 to 89 px. The upper contacts between ع–ق and ق–ي are open, with each baseline join retained. The capsule dots measure 194 × 75 and 190 × 74 px at alpha ≥128. Their centers have 11 and 14 fully transparent pixels of clearance above the rings, respectively. Each ring carries three evenly placed silver strokes on alternate sides, mirrored between counters. The two tablet halves keep their vertical split and measure 124 × 124 px together at alpha ≥128. Compared with the first November 29 revision (138 × 137 px, SHA-256 `bbf0f415746af13d181f13c5f9312b1f7d91c61a4baf4ebbc39b64344a1e1b1d`), the tablet is about 10% smaller and its center is 11.5 px higher. The November 29 entries record the imagegen prompts and finishing steps. [Edit prompts](logo-edit-prompts.txt)
 
-Master SHA-256 `1ee138b288577efa8b6b1a027b4ed23d506ea3c963a4a9acf81a0fb13f550a75`. The Android resource generator copies this master into both `aqaqeer_launcher` and `aqaqeer_logo`.
+Master SHA-256 `c072e08dc2c5a3d8aec6bbbfdb08b1c35cf68bd8c59d04b6ddff3daf49af36e7`. The Android resource generator copies this master into both `aqaqeer_launcher` and `aqaqeer_logo`.
+
+## Launcher crop
+
+The master uses the full width of the side-cropped export and retains a square canvas for Android's square draws and PDF placement. It is the unscaled crop `[55,55,1198,1198]` from the preceding 1254 × 1254 wordmark (SHA-256 `1ee138b288577efa8b6b1a027b4ed23d506ea3c963a4a9acf81a0fb13f550a75`). Foreground bounds at alpha ≥128 are `[0,324,1143,858]`, with exclusive right and bottom edges. The normal and round icons now use one [bitmap drawable](../../app/src/main/res/drawable/aqaqeer_launcher_icon.xml) at all supported API levels. It fills its slot with no app-added inset. The native splash keeps its separate framing.
 
 ## Matte wordmark baseline — 2026-11-24
 
@@ -16,12 +20,6 @@ The November 24 master was **1254 × 1254 RGBA** with alpha 0–255 and transpar
 
 - Reference JPEG SHA-256: `9a53bc0a302406caa88ac703205ce372669acadb5492208b9ea0dcbb7b218ef3`
 - Approved cobalt preview, selected master and both resource PNGs SHA-256: `21f5202985278c0c83c78564887a526878bf26ed594435f63f867e95961a4169`
-
-## Launcher padding only
-
-The user rejected a taller/bolder redraw and explicitly required unchanged proportions. That redraw was not installed. Normal and round home icons use a [padding-only drawable](../../app/src/main/res/drawable/aqaqeer_launcher_icon.xml) around the unchanged launcher bitmap: equal negative 3% insets on all sides give nominal uniform 6% enlargement, with device-pixel rounding. No font, letter contour, relative proportion, palette or PNG pixel is altered by this layout step. No background shape, adaptive layer or extra outline is added.
-
-At the source canvas resolution, the current foreground bounds using alpha ≥128 are `[55,379,1198,913]` with exclusive right and bottom edges. The nominal inset transform yields approximately `[20.7,364.1,1232.3,930.2]`, inside the square. The separate native splash inset remains 17%. Compose uses the same master. Fractional inset parsing and bound handling were source-reviewed in [Android 8's InsetDrawable implementation](https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/android-8.0.0_r1/graphics/java/android/graphics/drawable/InsetDrawable.java).
 
 ## Supersession
 
