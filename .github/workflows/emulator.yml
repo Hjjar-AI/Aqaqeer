@@ -30,9 +30,14 @@ on:
         type: boolean
         default: false
       android7_boundary:
-        description: "Options: false = honor the Android 6 selection; true = replace the Android 6 profiles with seven Standard checks on API 24. Default: false."
+        description: "Options: false = honor the Android 6 selection; true = replace the Android 6 profiles with the Standard checks on API 24. Default: false."
         type: boolean
         default: false
+      android7_retry_methods:
+        description: "Optional comma-separated exact Class#method selectors from the API 24 allowlist, without spaces or duplicates. Default: blank = all seven checks. Applies only when android7_boundary=true."
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -238,6 +243,7 @@ jobs:
       CI_ANDROID6_VARIANT: ${{ matrix.suite == 'standard' && 'StandardDebug' || 'DemoDebug' }}
       CI_ANDROID6_EXCHANGE: ${{ !inputs.android7_boundary && matrix.suite == 'standard' && 'export' || 'none' }}
       CI_ANDROID6_EXCHANGE_ONLY: ${{ !inputs.android7_boundary && inputs.android6_exchange_only }}
+      CI_ANDROID7_RETRY_METHODS: ${{ inputs.android7_retry_methods }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

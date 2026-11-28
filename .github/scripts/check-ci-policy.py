@@ -339,18 +339,22 @@ def check(path):
                     'description': 'Options: false = keep the full Android 6 selection; true = limit Android 6 to the three Standard backup exchange phases. Default: false. Applies when android6_checks=true and android7_boundary=false.',
                     'type': 'boolean', 'default': False,
                 } or inputs.get('android7_boundary') != {
-                    'description': 'Options: false = honor the Android 6 selection; true = replace the Android 6 profiles with seven Standard checks on API 24. Default: false.',
+                    'description': 'Options: false = honor the Android 6 selection; true = replace the Android 6 profiles with the Standard checks on API 24. Default: false.',
                     'type': 'boolean', 'default': False,
+                } or inputs.get('android7_retry_methods') != {
+                    'description': 'Optional comma-separated exact Class#method selectors from the API 24 allowlist, without spaces or duplicates. Default: blank = all seven checks. Applies only when android7_boundary=true.',
+                    'type': 'string', 'required': False, 'default': '',
                 } or job.get('strategy') != {'fail-fast': False, 'max-parallel': 1, 'matrix': {
                     'suite': "${{ fromJSON((inputs.android6_exchange_only || inputs.android7_boundary) && '[\"standard\"]' || '[\"demo\",\"standard\"]') }}",
                 }}:
                     problem(name, 'compatibility checks must default to both serialized API 23 profiles with opt-in alternatives')
                 env = job.get('env', {})
                 if (env.get('CI_COMPAT_API') != COMPAT_API
+                        or env.get('CI_ANDROID7_RETRY_METHODS') != '${{ inputs.android7_retry_methods }}'
                         or env.get('CI_ANDROID6_EXCHANGE_ONLY') != '${{ !inputs.android7_boundary && inputs.android6_exchange_only }}'
                         or env.get('CI_ANDROID6_SUITE') != '${{ matrix.suite }}'
                         or env.get('CI_ANDROID6_VARIANT') != "${{ matrix.suite == 'standard' && 'StandardDebug' || 'DemoDebug' }}"):
-                    problem(name, 'Android 6 exchange scope and build flavor must follow the selected profile')
+                    problem(name, 'Compatibility retries, exchange scope and build flavor must follow the selected profile')
                 runner = next((step for step in job.get('steps', []) if step.get('id') == 'emulator'), {}).get('with', {})
                 if (runner.get('api-level') != COMPAT_API or runner.get('avd-name') != COMPAT_AVD
                         or runner.get('script') != f'python3 .github/scripts/run-emulator-checks.py --suite {COMPAT_SUITE}'):

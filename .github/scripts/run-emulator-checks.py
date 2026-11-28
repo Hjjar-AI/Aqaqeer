@@ -388,6 +388,10 @@ def select_cases(suite, methods=''):
     """Exact allowlist only; optional retry selects failed/unexecuted methods across batches."""
     all_cases = DEMO_CASES if suite == 'demo' else tuple(case for batch in STANDARD_BATCHES.values() for case in batch)
     cases = DEMO_CASES if suite == 'demo' else STANDARD_BATCHES[suite]
+    return filter_retry_cases(cases, all_cases, methods)
+
+
+def filter_retry_cases(cases, all_cases, methods):
     if not methods:
         return cases
     requested = methods.split(',')
@@ -781,6 +785,8 @@ def main():
         OUTPUT /= f'exchange-{phase}'
     if args.api23 or args.api24 or phase != 'none':
         cases = compatibility_cases(args.suite, 24 if args.api24 else 23, phase, exchange_only == 'true')
+        if args.api24:
+            cases = filter_retry_cases(cases, cases, os.environ.get('CI_ANDROID7_RETRY_METHODS', ''))
     else:
         cases = select_cases(args.suite, os.environ.get('CI_DEMO_RETRY_METHODS' if args.suite == 'demo' else 'CI_RETRY_METHODS', ''))
     if args.selection_only:

@@ -1,6 +1,9 @@
 package com.aqaqeer.app
 
+import android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK
+import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.Activity
+import android.app.UiAutomation
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
@@ -13,6 +16,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import android.os.Build
 import android.os.ParcelFileDescriptor
+import android.view.accessibility.AccessibilityNodeInfo
 import androidx.activity.compose.LocalActivityResultRegistryOwner
 import androidx.activity.result.ActivityResultRegistry
 import androidx.activity.result.ActivityResultRegistryOwner
@@ -85,7 +89,113 @@ class ViewModelInstrumentedTest {
 
     @Test fun android6ViewModelFollowsValidatedDefaultNetwork(): Unit = runBlocking { assertDefaultNetworkTransitions(23) }
 
-    @Test fun android7ViewModelUsesDefaultNetworkCallback(): Unit = runBlocking { assertDefaultNetworkTransitions(24) }
+    @Test
+    @Suppress("DEPRECATION") // API 24 still pools accessibility nodes.
+    fun android7ViewModelUsesDefaultNetworkCallback(): Unit = runBlocking {
+        Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("ownedAndroid6NetworkFixture") == "true")
+        assertEquals(24, Build.VERSION.SDK_INT)
+        check(Build.HARDWARE in setOf("ranchu", "goldfish"))
+        val automation = InstrumentationRegistry.getInstrumentation().uiAutomation
+        val connectivity = requireNotNull(p.context.getSystemService(ConnectivityManager::class.java))
+        fun validated() = connectivity.activeNetwork?.let {
+            connectivity.getNetworkCapabilities(it)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
+        } == true
+        fun shell(command: String) = ParcelFileDescriptor.AutoCloseInputStream(
+            automation.executeShellCommand(command)).bufferedReader().use { it.readText().trim() }
+
+        suspend fun awaitSetting(key: String, expected: String) {
+            var observed = ""
+            val matched = withTimeoutOrNull(10_000) {
+                do {
+                    observed = shell("settings get global $key")
+                    if (observed != expected) delay(100)
+                } while (observed != expected)
+                true
+            }
+            assertTrue("$key: expected $expected, observed $observed", matched == true)
+        }
+
+        suspend fun awaitNetwork(phase: String, expected: Boolean) {
+            var systemTransitionObserved = false
+            val matched = withTimeoutOrNull(30_000) {
+                while (validated() != expected) delay(100)
+                systemTransitionObserved = true
+                while (validated() != expected || vm.state.value.online != expected) delay(100)
+                true
+            }
+            assertTrue("$phase: expected online=$expected, system transition observed=$systemTransitionObserved, " +
+                "system online=${validated()}, app online=${vm.state.value.online}", matched == true)
+        }
+
+        val wifi = shell("settings get global wifi_on")
+        val data = shell("settings get global mobile_data")
+        check(wifi in setOf("0", "1") && data in setOf("0", "1"))
+        awaitNetwork("Initial network", true)
+
+        val info = automation.serviceInfo
+        val originalFlags = info.flags
+        info.flags = originalFlags or AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS
+        automation.serviceInfo = info
+        try {
+            val launch = shell("am start -W -a android.settings.WIFI_SETTINGS -p com.android.settings")
+            assertTrue("Could not open Android Wi-Fi Settings: $launch",
+                launch.lineSequence().any { it.trim() == "Status: ok" })
+            try {
+                setAndroid7Wifi(automation, enabled = false)
+                awaitSetting("wifi_on", "0")
+                shell("svc data disable")
+                awaitSetting("mobile_data", "0")
+                awaitNetwork("Wi-Fi and mobile data disabled", false)
+            } finally {
+                try {
+                    setAndroid7Wifi(automation, enabled = wifi == "1")
+                    awaitSetting("wifi_on", wifi)
+                } finally {
+                    shell("svc data ${if (data == "1") "enable" else "disable"}")
+                    awaitSetting("mobile_data", data)
+                }
+            }
+            awaitNetwork("Original radios restored", true)
+        } finally {
+            try {
+                val root = automation.rootInActiveWindow
+                try {
+                    if (root?.packageName?.toString() == "com.android.settings") {
+                        assertTrue("Could not leave Wi-Fi Settings", automation.performGlobalAction(GLOBAL_ACTION_BACK))
+                    }
+                } finally { root?.recycle() }
+            } finally {
+                info.flags = originalFlags
+                automation.serviceInfo = info
+            }
+        }
+    }
+
+    @Suppress("DEPRECATION") // This fixture uses the API 24 Settings switch bar.
+    private suspend fun setAndroid7Wifi(automation: UiAutomation, enabled: Boolean) {
+        val toggled = withTimeoutOrNull(10_000) {
+            var handled = false
+            while (!handled) {
+                val root = automation.rootInActiveWindow
+                try {
+                    if (root?.packageName?.toString() == "com.android.settings") {
+                        val switches = root.findAccessibilityNodeInfosByViewId("com.android.settings:id/switch_bar")
+                        try {
+                            val control = switches.singleOrNull { it.isVisibleToUser && it.isEnabled && it.isCheckable && it.isClickable }
+                            if (control != null) {
+                                assertTrue("Android Settings did not accept the Wi-Fi toggle",
+                                    control.isChecked == enabled || control.performAction(AccessibilityNodeInfo.ACTION_CLICK))
+                                handled = true
+                            }
+                        } finally { switches.forEach { it.recycle() } }
+                    }
+                } finally { root?.recycle() }
+                if (!handled) delay(100)
+            }
+            true
+        }
+        assertTrue("Could not set Wi-Fi enabled=$enabled using Android Settings", toggled == true)
+    }
 
     private suspend fun assertDefaultNetworkTransitions(api: Int) {
         Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("ownedAndroid6NetworkFixture") == "true")
