@@ -48,7 +48,7 @@ Workflow 07 #30 on `e7a48f1` on `Final`, attempt 1, ran both focused Android 6 p
 
 The first failed step was the Standard API 35 exchange. The peer booted and passed normalization. The runner stopped at fixture byte verification after `adb exec-in`, before the restore instrumentation could run. The API 23 return step was skipped. No cross-version restore completed. The API 23 export and the peer normalization passes remain valid. Evidence is indexed under `hostedVerification46183695912`. [Workflow 07 #30](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46183695912)
 
-Static checks of the transfer repair passed for the runner's Python, all six guest shell command bodies and CI policy across 16 workflows. Hosted transfer and restore results remain pending.
+Static checks of the transfer repair passed for the runner's Python, all six guest shell command bodies and CI policy across 16 workflows. The exchange-only selection returned one invocation per leg, and the full selection retained 13 Demo and 13 Standard cases. Hosted transfer and restore results remain pending.
 
 ## Repository, Home and branding follow-up — 2026-11-27
 

@@ -25,6 +25,10 @@ on:
         description: "Options: false = omit Android 6 checks; true = run the focused offline Standard and Demo profiles on API 23. Default: true."
         type: boolean
         default: true
+      android6_exchange_only:
+        description: "Options: false = keep the full Android 6 selection; true = limit Android 6 to the three Standard backup exchange phases. Default: false. Applies only when android6_checks=true."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -223,15 +227,12 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        include:
-          - suite: demo
-            variant: DemoDebug
-          - suite: standard
-            variant: StandardDebug
+        suite: ${{ fromJSON(inputs.android6_exchange_only && '["standard"]' || '["demo","standard"]') }}
     env:
       CI_ANDROID6_SUITE: ${{ matrix.suite }}
-      CI_ANDROID6_VARIANT: ${{ matrix.variant }}
+      CI_ANDROID6_VARIANT: ${{ matrix.suite == 'standard' && 'StandardDebug' || 'DemoDebug' }}
       CI_ANDROID6_EXCHANGE: ${{ matrix.suite == 'standard' && 'export' || 'none' }}
+      CI_ANDROID6_EXCHANGE_ONLY: ${{ inputs.android6_exchange_only }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

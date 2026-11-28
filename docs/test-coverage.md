@@ -12,6 +12,8 @@ The JVM comparison uses independent wire keys, including an exact Unicode passph
 
 Workflow 07 `android6_checks=true` (default) selects 13 Demo cases on API 23 (11 methods) and 13 Standard cases (11 methods) across the initial API 23, API 35 exchange, and final API 23 exchange legs. The 26 selections span 20 distinct methods. The PIN case has three instrumentation phases (arm, fresh process, and reboot), for 28 instrumentation invocations when the selection completes. The existing API 29/35 profiles still select 289 cases across 267 methods when both are enabled.
 
+With `android6_checks=true` and `android6_exchange_only=true`, the Android 6 selection is three invocations of the Standard backup and PIN exchange method. The first API 23 invocation regenerates the prerequisite sample. The API 35 peer and fresh API 23 return verify both restore directions. The full Android 6 selection is the default. [Workflow inputs](build.md#hosted-emulator-screenshots-and-recordings)
+
 The focused profile checks native splash, theme and Arabic text, search and duplicates, timezone city/ID, leap-day and early-date handling, keyboard, PDF/XLSX, active network changes, Keystore/SQLCipher reopen, wrong passwords and same-API backup. The Standard exchange transfers freshly exported synthetic archives containing PIN verifiers in both directions, with byte hashes, correct/wrong PIN checks and restored medication identity. The PIN boundary records process absence, changed boot ID and unchanged failure count. Physical device, low-memory, visual acceptance and live Telegram evidence remain separate. [Exact hosted inputs](build.md#hosted-emulator-screenshots-and-recordings)
 
 ## Pre-production risk regressions — 2026-11-27

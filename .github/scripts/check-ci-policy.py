@@ -327,14 +327,22 @@ def check(path):
                     problem(name, 'standard functional checks must be opt-in and wait for the demo emulators')
             if path.name == 'emulator.yml' and name == 'android6':
                 expected_guard = "${{ inputs.android6_checks && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}"
-                input_spec = triggers['workflow_dispatch']['inputs'].get('android6_checks')
-                if input_spec != {
+                inputs = triggers['workflow_dispatch']['inputs']
+                if inputs.get('android6_checks') != {
                     'description': 'Options: false = omit Android 6 checks; true = run the focused offline Standard and Demo profiles on API 23. Default: true.',
                     'type': 'boolean', 'default': True,
-                } or job.get('strategy') != {'fail-fast': False, 'max-parallel': 1, 'matrix': {'include': [
-                    {'suite': 'demo', 'variant': 'DemoDebug'}, {'suite': 'standard', 'variant': 'StandardDebug'},
-                ]}}:
-                    problem(name, 'Android 6 offline checks must default on and serialize the two flavor profiles')
+                } or inputs.get('android6_exchange_only') != {
+                    'description': 'Options: false = keep the full Android 6 selection; true = limit Android 6 to the three Standard backup exchange phases. Default: false. Applies only when android6_checks=true.',
+                    'type': 'boolean', 'default': False,
+                } or job.get('strategy') != {'fail-fast': False, 'max-parallel': 1, 'matrix': {
+                    'suite': "${{ fromJSON(inputs.android6_exchange_only && '[\"standard\"]' || '[\"demo\",\"standard\"]') }}",
+                }}:
+                    problem(name, 'Android 6 must default to both serialized profiles and opt in to the Standard exchange retry')
+                env = job.get('env', {})
+                if (env.get('CI_ANDROID6_EXCHANGE_ONLY') != '${{ inputs.android6_exchange_only }}'
+                        or env.get('CI_ANDROID6_SUITE') != '${{ matrix.suite }}'
+                        or env.get('CI_ANDROID6_VARIANT') != "${{ matrix.suite == 'standard' && 'StandardDebug' || 'DemoDebug' }}"):
+                    problem(name, 'Android 6 exchange scope and build flavor must follow the selected profile')
                 runner = next((step for step in job.get('steps', []) if step.get('id') == 'emulator'), {}).get('with', {})
                 if (runner.get('api-level') != 23 or runner.get('avd-name') != 'aqaqeer-android6'
                         or runner.get('script') != 'python3 .github/scripts/run-emulator-checks.py --suite "$CI_ANDROID6_SUITE" --api23 --android6-exchange "$CI_ANDROID6_EXCHANGE"'):

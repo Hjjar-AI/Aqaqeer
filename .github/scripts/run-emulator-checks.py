@@ -720,9 +720,15 @@ def main():
     phase = args.android6_exchange
     if phase != 'none' and (args.suite != 'standard' or args.api23 != (phase == 'export')):
         parser.error('Backup exchange requires Standard, with the Android 6 profile for its first phase only')
+    exchange_only = os.environ.get('CI_ANDROID6_EXCHANGE_ONLY', 'false')
+    if exchange_only not in ('true', 'false') or (exchange_only == 'true' and phase == 'none'):
+        parser.error('CI_ANDROID6_EXCHANGE_ONLY must be false or true with a Standard backup exchange phase')
     if phase in ('peer', 'return'):
         OUTPUT /= f'exchange-{phase}'
-        cases = (NORMALIZATION_CASE, EXCHANGE_CASE) if phase == 'peer' else (EXCHANGE_CASE,)
+    if phase == 'return' or exchange_only == 'true':
+        cases = (EXCHANGE_CASE,)
+    elif phase == 'peer':
+        cases = (NORMALIZATION_CASE, EXCHANGE_CASE)
     else:
         cases = android6_cases(args.suite) if args.api23 else select_cases(
             args.suite, os.environ.get('CI_DEMO_RETRY_METHODS' if args.suite == 'demo' else 'CI_RETRY_METHODS', ''))
