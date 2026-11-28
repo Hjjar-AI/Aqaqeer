@@ -193,13 +193,15 @@ class ViewModelInstrumentedTest {
     @Test fun generatedConnectionPasswordCopiesAndWarnsOnLegacyAndroid() {
         Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("ownedClipboardFixture") == "true")
         check(Build.HARDWARE in setOf("ranchu", "goldfish"))
-        val clipboard = p.context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
         compose.setContent {
             AqaqeerTheme(ThemeChoice.LIGHT) {
                 Column(Modifier.verticalScroll(rememberScrollState())) { ConnectionExport(vm, shared = true, busy = false) }
             }
         }
-        val previous = compose.runOnIdle { clipboard.primaryClip }
+        val (clipboard, previous) = compose.runOnIdle {
+            val manager = p.context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+            manager to manager.primaryClip
+        }
         try {
             val copy = compose.onNodeWithText(uiText(R.string.logic_copy_password))
             val warning = compose.onNodeWithText(uiText(R.string.connection_export_legacy_clipboard_warning))

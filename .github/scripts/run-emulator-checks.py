@@ -722,6 +722,31 @@ def require_absent(package):
         raise RuntimeError(f'Package must be absent on the fresh AVD: {package}')
 
 
+def install_api24_apk(path, package):
+    transcript = OUTPUT / f'{package}-install.log'
+    try:
+        result = adb('install', '--no-streaming', '-t', str(path), timeout=120)
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as error:
+        transcript.write_bytes((error.stdout or b'') + (error.stderr or b''))
+        # A timeout leaves the install outcome uncertain. Observe the guest before teardown.
+        with (OUTPUT / f'{package}-install-diagnostics.log').open('wb') as diagnostics:
+            for command in (
+                ('shell', 'getprop', 'sys.boot_completed'),
+                ('shell', 'service', 'check', 'package'),
+                ('shell', 'pm', 'path', package),
+                ('logcat', '-d', '-t', '1000', 'PackageManager:V', 'PackageInstaller:V',
+                 'PackageInstallerSession:V', 'installd:V', 'AndroidRuntime:E', '*:S'),
+            ):
+                diagnostics.write(('adb ' + shlex.join(command) + '\n').encode())
+                try:
+                    probe = adb(*command, timeout=10, check=False)
+                    diagnostics.write(probe.stdout + probe.stderr + f'\nExit {probe.returncode}\n'.encode())
+                except (OSError, subprocess.SubprocessError) as probe_error:
+                    diagnostics.write((str(probe_error) + '\n').encode())
+        raise
+    transcript.write_bytes(result.stdout + result.stderr)
+
+
 def save_results(suite, cases, results, capture_errors):
     finished = {item['case'] for item in results}
     payload = {'suite': suite, 'selected': len(cases), 'completedInvocations': len(results),
@@ -825,7 +850,10 @@ def main():
             (OUTPUT / 'provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
             provenance['phase'] = label + ': installation'
             (OUTPUT / 'provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
-            adb('install', '-t', str(path), timeout=90)
+            if args.api24:
+                install_api24_apk(path, package)
+            else:
+                adb('install', '-t', str(path), timeout=90)
             provenance['phase'] = label + ': ownership evidence'
             identity, details = installation_identity(package, observation='installed')
             installations[package] = identity
