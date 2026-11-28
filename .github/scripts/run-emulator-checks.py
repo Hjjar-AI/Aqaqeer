@@ -326,6 +326,19 @@ NORMALIZATION_CASE = ('android6-normalization', 'Android6CompatibilityInstrument
 PIN_BOUNDARY_CASE = ('android6-pin-boundary', 'Android6CompatibilityInstrumentedTest#pinDelayAcrossProcessAndReboot', False)
 EXCHANGE_CASE = ('android6-backup-exchange', 'Android6CompatibilityInstrumentedTest#exchangeFreshBackupAndPin', False)
 ANDROID6_NETWORK_CASE = ('android6-validated-default-network', 'ViewModelInstrumentedTest#android6ViewModelFollowsValidatedDefaultNetwork', False)
+UNVALIDATED_RECONNECT_CASE = ('android6-unvalidated-reconnect', 'ViewModelInstrumentedTest#android6ReconnectWaitsForValidationOnAnActiveDefaultNetwork', False)
+ANDROID7_NETWORK_CASE = ('android7-default-network', 'ViewModelInstrumentedTest#android7ViewModelUsesDefaultNetworkCallback', False)
+CERTIFICATE_TRUST_CASE = ('telegram-certificate-trust', 'TelegramCertificateTrustInstrumentedTest#missingTrustAnchorUsesSpecificMessageAndOtherFailuresStayGeneric', False)
+LEGACY_CLIPBOARD_CASE = ('legacy-password-clipboard', 'ViewModelInstrumentedTest#generatedConnectionPasswordCopiesAndWarnsOnLegacyAndroid', False)
+CALENDAR_CASE = ('android6-calendar', 'Android6PresentationUiTest#arabicCalendarPreservesTypedEarlyDatesAndRoundTripsLeapDay', False)
+TIMEZONE_CASE = ('android6-timezone', 'Android6PresentationUiTest#timezoneSearchAcceptsArabicCityAndTechnicalId', False)
+ANDROID7_CASES = (
+    ANDROID7_NETWORK_CASE,
+    ('android7-boot-count', 'Android6CompatibilityInstrumentedTest#android7PinDelayUsesPlatformBootCount', False),
+    next(case for case in DEMO_CASES if case[0] == 'public-vectors'),
+    ('android7-splash', 'LaunchSplashUiTest#readyDestinationTakesOverDuringSplashWithCurrentAnimationSetting', False),
+    CALENDAR_CASE, TIMEZONE_CASE, CERTIFICATE_TRUST_CASE,
+)
 ANDROID6_CASE_NAMES = {
     'demo': (
         'demo-HomeUiTest-searchIsReachableDoesNotAutofocusAndClearRestoresBrowsing',
@@ -336,6 +349,7 @@ ANDROID6_CASE_NAMES = {
         'demo-LaunchSplashUiTest-readyDestinationTakesOverDuringSplashWithNormalAnimationScale',
     ),
     'standard': (
+        'Reports-ReportExportsInstrumented-filteredSnapshotDrivesBothFormatsWithoutChangingCatalogOrPendingWork',
         'storage-StorageInstrumentedTest-encryptedRoomDatabaseReopensWithTheSameKeystoreWrappedKey',
         'storage-StorageInstrumentedTest-secureStoreUsesFreshNoncesAndNeedsNoUserAuthentication',
         'storage-BackupRestoreInstrumentedTest-draftRoundTripRetainsHistoryPendingAndCatalogButExcludesIdentityAndAuthorization',
@@ -348,16 +362,26 @@ ANDROID6_CASE_NAMES = {
 
 
 def android6_cases(suite):
-    source = DEMO_CASES if suite == 'demo' else (*STORAGE_CASES, *UI_CASES)
+    source = DEMO_CASES if suite == 'demo' else (*STANDARD_CASES, *STORAGE_CASES, *UI_CASES)
     by_name = {case[0]: case for case in source}
     if len(by_name) != len(source):
         raise ValueError('Ambiguous name in the Android 6 offline allowlist')
     cases = tuple(by_name[name] for name in ANDROID6_CASE_NAMES[suite])
     if suite == 'demo':
-        return (*cases, NORMALIZATION_CASE,
-                ('android6-calendar', 'Android6PresentationUiTest#arabicCalendarPreservesTypedEarlyDatesAndRoundTripsLeapDay', False),
-                ('android6-timezone', 'Android6PresentationUiTest#timezoneSearchAcceptsArabicCityAndTechnicalId', False))
-    return (*cases, ANDROID6_NETWORK_CASE, PIN_BOUNDARY_CASE)
+        return (*cases, NORMALIZATION_CASE, CALENDAR_CASE, TIMEZONE_CASE)
+    return (*cases, ANDROID6_NETWORK_CASE, UNVALIDATED_RECONNECT_CASE,
+            PIN_BOUNDARY_CASE, LEGACY_CLIPBOARD_CASE, CERTIFICATE_TRUST_CASE)
+
+
+def compatibility_cases(suite, api, phase, exchange_only):
+    if phase == 'return' or exchange_only:
+        return (EXCHANGE_CASE,)
+    if phase == 'peer':
+        return (NORMALIZATION_CASE, EXCHANGE_CASE)
+    if api == 24:
+        return ANDROID7_CASES
+    cases = android6_cases(suite)
+    return (*cases, EXCHANGE_CASE) if phase == 'export' else cases
 
 
 def select_cases(suite, methods=''):
@@ -384,20 +408,21 @@ def process_ids(name, api):
     return adb('shell', 'pidof', name, check=False).stdout.decode().split()
 
 
-def verify_android6_avd(api):
+def verify_compat_avd(api):
     avd = adb('emu', 'avd', 'name').stdout.decode().splitlines()[:1]
-    if (avd != ['aqaqeer-android6']
+    expected = 'aqaqeer-android7' if api == 24 else 'aqaqeer-android6'
+    if (avd != [expected]
             or adb('shell', 'getprop', 'ro.kernel.qemu').stdout.strip() != b'1'
             or adb('shell', 'getprop', 'ro.build.version.sdk').stdout.strip() != str(api).encode()):
         raise RuntimeError(f'Expected the named, owned API {api} AVD and owner user')
     owner = (legacy_single_owner(adb('shell', 'pm', 'list', 'users').stdout.decode()) if api == 23
              else adb('shell', 'am', 'get-current-user').stdout.strip() == b'0')
     if not owner:
-        raise RuntimeError('Expected owner user on the Android 6 compatibility AVD')
+        raise RuntimeError('Expected owner user on the compatibility AVD')
 
 
 def verify_android6_installations(api, installations):
-    verify_android6_avd(api)
+    verify_compat_avd(api)
     for package, owned in installations.items():
         identity, _ = installation_identity(package, observation='android6-phase')
         if identity != owned:
@@ -711,29 +736,28 @@ def main():
     global OUTPUT, PACKAGE
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--suite', choices=('demo', 'standard', 'storage', 'sharing', 'ui'), default='demo')
-    parser.add_argument('--api23', action='store_true', help='Select the focused offline Android 6 profile')
+    api_profiles = parser.add_mutually_exclusive_group()
+    api_profiles.add_argument('--api23', action='store_true', help='Select the focused offline Android 6 profile')
+    api_profiles.add_argument('--api24', action='store_true', help='Select the offline Android 7 boundary checks')
     parser.add_argument('--android6-exchange', choices=('none', 'export', 'peer', 'return'), default='none')
     parser.add_argument('--selection-only', action='store_true', help='Validate selectors and emit has_checks without Android tooling')
     args = parser.parse_args()
     if args.api23 and args.suite not in ANDROID6_CASE_NAMES:
         parser.error('--api23 requires the demo or standard suite')
+    if args.api24 and args.suite != 'standard':
+        parser.error('--api24 requires the standard suite')
     phase = args.android6_exchange
-    if phase != 'none' and (args.suite != 'standard' or args.api23 != (phase == 'export')):
+    if phase != 'none' and (args.suite != 'standard' or args.api24 or args.api23 != (phase == 'export')):
         parser.error('Backup exchange requires Standard, with the Android 6 profile for its first phase only')
     exchange_only = os.environ.get('CI_ANDROID6_EXCHANGE_ONLY', 'false')
     if exchange_only not in ('true', 'false') or (exchange_only == 'true' and phase == 'none'):
         parser.error('CI_ANDROID6_EXCHANGE_ONLY must be false or true with a Standard backup exchange phase')
     if phase in ('peer', 'return'):
         OUTPUT /= f'exchange-{phase}'
-    if phase == 'return' or exchange_only == 'true':
-        cases = (EXCHANGE_CASE,)
-    elif phase == 'peer':
-        cases = (NORMALIZATION_CASE, EXCHANGE_CASE)
+    if args.api23 or args.api24 or phase != 'none':
+        cases = compatibility_cases(args.suite, 24 if args.api24 else 23, phase, exchange_only == 'true')
     else:
-        cases = android6_cases(args.suite) if args.api23 else select_cases(
-            args.suite, os.environ.get('CI_DEMO_RETRY_METHODS' if args.suite == 'demo' else 'CI_RETRY_METHODS', ''))
-        if phase == 'export':
-            cases = (*cases, EXCHANGE_CASE)
+        cases = select_cases(args.suite, os.environ.get('CI_DEMO_RETRY_METHODS' if args.suite == 'demo' else 'CI_RETRY_METHODS', ''))
     if args.selection_only:
         with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
             output.write('has_checks=' + ('true' if cases else 'false') + '\n')
@@ -754,8 +778,8 @@ def main():
     if adb('shell', 'getprop', 'ro.kernel.qemu').stdout.strip() != b'1':
         raise SystemExit('Expected the owned emulator; refusing another device.')
     api = int(adb('shell', 'getprop', 'ro.build.version.sdk').stdout.strip())
-    if args.api23 or phase != 'none':
-        verify_android6_avd(35 if phase == 'peer' else 23)
+    if args.api23 or args.api24 or phase != 'none':
+        verify_compat_avd(35 if phase == 'peer' else 24 if args.api24 else 23)
     elif api == 23:
         raise SystemExit('Android 6 requires the focused offline profile.')
     elif adb('shell', 'am', 'get-current-user').stdout.strip() != b'0':
@@ -863,8 +887,10 @@ def main():
                     command += ['-e', 'ciTheme', name.split('-')[0].upper()]
                 if method == READER_NETWORK_CASE:
                     command += ['-e', 'ownedReaderNetworkFixture', 'true']
-                if method == ANDROID6_NETWORK_CASE[1]:
+                if method in (ANDROID6_NETWORK_CASE[1], UNVALIDATED_RECONNECT_CASE[1], ANDROID7_NETWORK_CASE[1]):
                     command += ['-e', 'ownedAndroid6NetworkFixture', 'true']
+                if method == LEGACY_CLIPBOARD_CASE[1]:
+                    command += ['-e', 'ownedClipboardFixture', 'true']
                 if method == EXCHANGE_CASE[1]:
                     command += ['-e', 'android6ExchangePhase', phase]
                     provenance['importedSampleSha256'] = exchange_backup(phase, api, installations, after=False)
@@ -985,7 +1011,7 @@ def main():
                  *(['Runner/setup failure: ' + provenance['failure']['message']] if 'failure' in provenance else []),
                  *[f'- {r["case"]}: {r["status"]}' for r in results],
                  *[f'- Capture limitation: {message}' for message in capture_errors], '',
-                 ('Download emulator-android6 artifacts within one day.' if args.api23 else
+                 ('Download the compatibility artifacts within one day.' if args.api23 or args.api24 or phase != 'none' else
                   f'Download {"emulator-standard-functional" if flavor == "standard" else "emulator-evidence"} artifacts within one day; GitHub storage quota can block uploads.'),
                  ('Standard cases retain instrumentation logs and failure PNG/logcat fallbacks. Splash cases also retain cold and warm launch clips.' if flavor == 'standard' else 'Clips cover at most the first 45 seconds of each UI case. ui-screenshots holds live-activity captures; host failure PNGs are post-instrumentation fallbacks.')]
         (OUTPUT / 'results.md').write_text('\n'.join(lines) + '\n')

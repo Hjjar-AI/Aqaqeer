@@ -26,7 +26,11 @@ on:
         type: boolean
         default: true
       android6_exchange_only:
-        description: "Options: false = keep the full Android 6 selection; true = limit Android 6 to the three Standard backup exchange phases. Default: false. Applies only when android6_checks=true."
+        description: "Options: false = keep the full Android 6 selection; true = limit Android 6 to the three Standard backup exchange phases. Default: false. Applies when android6_checks=true and android7_boundary=false."
+        type: boolean
+        default: false
+      android7_boundary:
+        description: "Options: false = honor the Android 6 selection; true = replace the Android 6 profiles with seven Standard checks on API 24. Default: false."
         type: boolean
         default: false
 
@@ -219,20 +223,21 @@ jobs:
           if-no-files-found: error
 
   android6:
-    name: Android 6 ${{ matrix.suite }} preview checks
-    if: ${{ inputs.android6_checks && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    name: Android ${{ inputs.android7_boundary && '7' || '6' }} ${{ matrix.suite }} preview checks
+    if: ${{ (inputs.android6_checks || inputs.android7_boundary) && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
       fail-fast: false
       max-parallel: 1
       matrix:
-        suite: ${{ fromJSON(inputs.android6_exchange_only && '["standard"]' || '["demo","standard"]') }}
+        suite: ${{ fromJSON((inputs.android6_exchange_only || inputs.android7_boundary) && '["standard"]' || '["demo","standard"]') }}
     env:
+      CI_COMPAT_API: ${{ inputs.android7_boundary && '24' || '23' }}
       CI_ANDROID6_SUITE: ${{ matrix.suite }}
       CI_ANDROID6_VARIANT: ${{ matrix.suite == 'standard' && 'StandardDebug' || 'DemoDebug' }}
-      CI_ANDROID6_EXCHANGE: ${{ matrix.suite == 'standard' && 'export' || 'none' }}
-      CI_ANDROID6_EXCHANGE_ONLY: ${{ inputs.android6_exchange_only }}
+      CI_ANDROID6_EXCHANGE: ${{ !inputs.android7_boundary && matrix.suite == 'standard' && 'export' || 'none' }}
+      CI_ANDROID6_EXCHANGE_ONLY: ${{ !inputs.android7_boundary && inputs.android6_exchange_only }}
     steps:
       - name: Check out repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -244,7 +249,7 @@ jobs:
 
       - name: Validate selection before Android tooling
         id: selection
-        run: python3 .github/scripts/run-emulator-checks.py --suite "$CI_ANDROID6_SUITE" --api23 --android6-exchange "$CI_ANDROID6_EXCHANGE" --selection-only
+        run: python3 .github/scripts/run-emulator-checks.py --suite "$CI_ANDROID6_SUITE" "--api$CI_COMPAT_API" --android6-exchange "$CI_ANDROID6_EXCHANGE" --selection-only
 
       - name: Set up Android tooling
         if: ${{ steps.selection.outputs.has_checks == 'true' }}
@@ -274,32 +279,32 @@ jobs:
         if: ${{ steps.selection.outputs.has_checks == 'true' }}
         uses: ./.github/actions/cache-system-image
         with:
-          api-level: 23
+          api-level: ${{ inputs.android7_boundary && '24' || '23' }}
 
-      - name: Run selected tests on Android 6
+      - name: Run selected tests on the compatibility emulator
         if: ${{ steps.selection.outputs.has_checks == 'true' }}
         id: emulator
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
-          api-level: 23
+          api-level: ${{ inputs.android7_boundary && '24' || '23' }}
           target: default
           arch: x86_64
           force-avd-creation: 'true'
           profile: pixel_2
-          avd-name: aqaqeer-android6
+          avd-name: ${{ inputs.android7_boundary && 'aqaqeer-android7' || 'aqaqeer-android6' }}
           emulator-port: 5554
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -no-snapshot -noaudio -no-boot-anim -camera-back none -camera-front none -no-metrics
-          script: python3 .github/scripts/run-emulator-checks.py --suite "$CI_ANDROID6_SUITE" --api23 --android6-exchange "$CI_ANDROID6_EXCHANGE"
+          script: python3 .github/scripts/run-emulator-checks.py --suite "$CI_ANDROID6_SUITE" "--api$CI_COMPAT_API" --android6-exchange "$CI_ANDROID6_EXCHANGE"
 
       - name: Cache the API 35 exchange system image
-        if: ${{ matrix.suite == 'standard' && steps.emulator.outcome == 'success' }}
+        if: ${{ !inputs.android7_boundary && matrix.suite == 'standard' && steps.emulator.outcome == 'success' }}
         uses: ./.github/actions/cache-system-image
         with:
           api-level: 35
 
       - name: Restore the API 23 sample and export the API 35 sample
-        if: ${{ matrix.suite == 'standard' && steps.emulator.outcome == 'success' }}
+        if: ${{ !inputs.android7_boundary && matrix.suite == 'standard' && steps.emulator.outcome == 'success' }}
         id: exchange-peer
         uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
         with:
@@ -346,11 +351,11 @@ jobs:
             fi
           done
 
-      - name: Retain Android 6 outcomes, visuals and logs
+      - name: Retain compatibility outcomes, visuals and logs
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: emulator-android6-${{ matrix.suite }}-api23-${{ github.run_number }}-${{ github.run_attempt }}
+          name: emulator-android${{ inputs.android7_boundary && '7' || '6' }}-${{ matrix.suite }}-api${{ env.CI_COMPAT_API }}-${{ github.run_number }}-${{ github.run_attempt }}
           path: ci-output/emulator/
           retention-days: 1
           if-no-files-found: error

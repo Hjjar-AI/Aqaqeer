@@ -26,6 +26,10 @@ WRAPPER_RESTORE_GUARD = "${{ inputs.setup-gradle == 'true' }}"
 WRAPPER_DEFAULT_BRANCH = "inputs.setup-gradle == 'true' && github.ref == format('refs/heads/{0}', github.event.repository.default_branch)"
 WRAPPER_PROVISION_GUARD = "${{ " + WRAPPER_DEFAULT_BRANCH + " && steps.restore-wrapper.outputs.cache-hit != 'true' }}"
 WRAPPER_SAVE_GUARD = "${{ " + WRAPPER_DEFAULT_BRANCH + " && steps.provision-wrapper.outcome == 'success' }}"
+COMPAT_API = "${{ inputs.android7_boundary && '24' || '23' }}"
+COMPAT_AVD = "${{ inputs.android7_boundary && 'aqaqeer-android7' || 'aqaqeer-android6' }}"
+COMPAT_SUITE = '"$CI_ANDROID6_SUITE" "--api$CI_COMPAT_API" --android6-exchange "$CI_ANDROID6_EXCHANGE"'
+EXCHANGE_PEER_GUARD = "${{ !inputs.android7_boundary && matrix.suite == 'standard' && steps.emulator.outcome == 'success' }}"
 
 
 def check(path):
@@ -113,9 +117,9 @@ def check(path):
                         elif directory.name == 'cache-system-image':
                             image = next((item for item in local_steps
                                           if isinstance(item, dict) and item.get('id') == 'image'), {})
-                            if not re.search(r'^\s*case "\$CI_IMAGE_API" in 23\|29\|35\)',
+                            if not re.search(r'^\s*case "\$CI_IMAGE_API" in 23\|24\|29\|35\)',
                                              str(image.get('run', '')), re.MULTILINE):
-                                problem(label, 'system-image cache must accept API 23, 29 and 35')
+                                problem(label, 'system-image cache must accept API 23, 24, 29 and 35')
                         steps_check(runs.get('steps'), str(candidates[0].relative_to(root)),
                                     (*stack, directory), checkout=True)
                 except (OSError, ValueError, yaml.YAMLError) as error:
@@ -299,7 +303,7 @@ def check(path):
                 steps = job.get('steps', [])
                 selectors = [step for step in steps if step.get('id') == 'selection']
                 suite = {'emulator': 'demo', 'standard-functional': '"$CI_STANDARD_SUITE"',
-                         'android6': '"$CI_ANDROID6_SUITE" --api23 --android6-exchange "$CI_ANDROID6_EXCHANGE"'}.get(name)
+                         'android6': COMPAT_SUITE}.get(name)
                 if len(selectors) != 1 or selectors[0].get('run') != f'python3 .github/scripts/run-emulator-checks.py --suite {suite} --selection-only':
                     problem(name, 'emulator selection must be validated before Android tooling')
                 for step in steps:
@@ -326,32 +330,37 @@ def check(path):
                 } or job.get('needs') != 'emulator':
                     problem(name, 'standard functional checks must be opt-in and wait for the demo emulators')
             if path.name == 'emulator.yml' and name == 'android6':
-                expected_guard = "${{ inputs.android6_checks && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}"
+                expected_guard = "${{ (inputs.android6_checks || inputs.android7_boundary) && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}"
                 inputs = triggers['workflow_dispatch']['inputs']
                 if inputs.get('android6_checks') != {
                     'description': 'Options: false = omit Android 6 checks; true = run the focused offline Standard and Demo profiles on API 23. Default: true.',
                     'type': 'boolean', 'default': True,
                 } or inputs.get('android6_exchange_only') != {
-                    'description': 'Options: false = keep the full Android 6 selection; true = limit Android 6 to the three Standard backup exchange phases. Default: false. Applies only when android6_checks=true.',
+                    'description': 'Options: false = keep the full Android 6 selection; true = limit Android 6 to the three Standard backup exchange phases. Default: false. Applies when android6_checks=true and android7_boundary=false.',
+                    'type': 'boolean', 'default': False,
+                } or inputs.get('android7_boundary') != {
+                    'description': 'Options: false = honor the Android 6 selection; true = replace the Android 6 profiles with seven Standard checks on API 24. Default: false.',
                     'type': 'boolean', 'default': False,
                 } or job.get('strategy') != {'fail-fast': False, 'max-parallel': 1, 'matrix': {
-                    'suite': "${{ fromJSON(inputs.android6_exchange_only && '[\"standard\"]' || '[\"demo\",\"standard\"]') }}",
+                    'suite': "${{ fromJSON((inputs.android6_exchange_only || inputs.android7_boundary) && '[\"standard\"]' || '[\"demo\",\"standard\"]') }}",
                 }}:
-                    problem(name, 'Android 6 must default to both serialized profiles and opt in to the Standard exchange retry')
+                    problem(name, 'compatibility checks must default to both serialized API 23 profiles with opt-in alternatives')
                 env = job.get('env', {})
-                if (env.get('CI_ANDROID6_EXCHANGE_ONLY') != '${{ inputs.android6_exchange_only }}'
+                if (env.get('CI_COMPAT_API') != COMPAT_API
+                        or env.get('CI_ANDROID6_EXCHANGE_ONLY') != '${{ !inputs.android7_boundary && inputs.android6_exchange_only }}'
                         or env.get('CI_ANDROID6_SUITE') != '${{ matrix.suite }}'
                         or env.get('CI_ANDROID6_VARIANT') != "${{ matrix.suite == 'standard' && 'StandardDebug' || 'DemoDebug' }}"):
                     problem(name, 'Android 6 exchange scope and build flavor must follow the selected profile')
                 runner = next((step for step in job.get('steps', []) if step.get('id') == 'emulator'), {}).get('with', {})
-                if (runner.get('api-level') != 23 or runner.get('avd-name') != 'aqaqeer-android6'
-                        or runner.get('script') != 'python3 .github/scripts/run-emulator-checks.py --suite "$CI_ANDROID6_SUITE" --api23 --android6-exchange "$CI_ANDROID6_EXCHANGE"'):
-                    problem(name, 'Android 6 checks require the named API 23 AVD and focused offline selection')
+                if (runner.get('api-level') != COMPAT_API or runner.get('avd-name') != COMPAT_AVD
+                        or runner.get('script') != f'python3 .github/scripts/run-emulator-checks.py --suite {COMPAT_SUITE}'):
+                    problem(name, 'compatibility checks require the matching owned AVD and focused offline selection')
                 exchange = [step for step in job.get('steps', []) if '--android6-exchange ' in step.get('with', {}).get('script', '')]
-                if ([step['with'].get('api-level') for step in exchange] != [23, 35, 23]
-                        or any(step['with'].get('avd-name') != 'aqaqeer-android6' for step in exchange)
+                if ([step['with'].get('api-level') for step in exchange] != [COMPAT_API, 35, 23]
+                        or any(step['with'].get('avd-name') != 'aqaqeer-android6' for step in exchange[1:])
                         or [step['with']['script'].split()[-1] for step in exchange[1:]] != ['peer', 'return']
-                        or job.get('env', {}).get('CI_ANDROID6_EXCHANGE') != "${{ matrix.suite == 'standard' && 'export' || 'none' }}"):
+                        or exchange[1].get('if') != EXCHANGE_PEER_GUARD
+                        or env.get('CI_ANDROID6_EXCHANGE') != "${{ !inputs.android7_boundary && matrix.suite == 'standard' && 'export' || 'none' }}"):
                     problem(name, 'Android 6 backup exchange must run Standard on fresh API 23/35/23 AVDs in order')
             if path.name == 'release.yml' and name == 'startup':
                 input_spec = triggers['workflow_dispatch']['inputs'].get('android6_startup')

@@ -266,7 +266,3 @@ class TelegramSnapshotReadTransport internal constructor(private val openConnect
         private fun unavailable(): Nothing = throw SnapshotReadException(SnapshotReadError.SNAPSHOT_UNAVAILABLE)
     }
 }
-
-private fun IOException.toSnapshotReadFailure() = SnapshotReadException(
-    if (hasMissingTlsTrustAnchor()) SnapshotReadError.CERTIFICATE_TRUST else SnapshotReadError.NETWORK,
-)

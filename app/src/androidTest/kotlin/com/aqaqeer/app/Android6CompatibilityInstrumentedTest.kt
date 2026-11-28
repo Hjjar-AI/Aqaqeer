@@ -3,6 +3,7 @@ package com.aqaqeer.app
 import android.net.Uri
 import android.os.Build
 import android.os.SystemClock
+import android.provider.Settings
 import androidx.test.platform.app.InstrumentationRegistry
 import com.aqaqeer.app.admin.AdminProblem
 import com.aqaqeer.app.admin.PinDelay
@@ -79,6 +80,17 @@ class Android6CompatibilityInstrumentedTest {
             assertTrue(outgoing.isFile && outgoing.length() in 1..1_048_576)
         }
         check(phase in setOf("export", "peer", "return"))
+    }
+
+    @Test fun android7PinDelayUsesPlatformBootCount() {
+        assumeTrue(Build.VERSION.SDK_INT == 24)
+        val count = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, -1)
+        assertTrue("The API 24 emulator must expose a boot count", count >= 0)
+        SuiteProfile().use { profile ->
+            val delay = PinThrottle(profile.context, profile.secure).ready("api24-pin-fixture")
+            assertEquals(count, delay.boot)
+            assertNull(delay.bootSession)
+        }
     }
 
     @Test fun pinDelayAcrossProcessAndReboot() {

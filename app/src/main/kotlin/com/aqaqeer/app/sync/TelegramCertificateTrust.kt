@@ -19,6 +19,10 @@ internal fun IOException.hasMissingTlsTrustAnchor(): Boolean =
             )
         }
 
+internal fun IOException.toSnapshotReadFailure() = SnapshotReadException(
+    if (hasMissingTlsTrustAnchor()) SnapshotReadError.CERTIFICATE_TRUST else SnapshotReadError.NETWORK,
+)
+
 internal class TelegramCertificateTrustFailure : Exception()
 
 internal val Exception.isTelegramCertificateTrustFailure: Boolean

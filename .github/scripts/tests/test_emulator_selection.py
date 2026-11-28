@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+from subprocess import CompletedProcess
 import sys
 import tempfile
 import unittest
@@ -16,6 +17,47 @@ spec.loader.exec_module(runner)
 
 
 class EmulatorSelectionTest(unittest.TestCase):
+    def test_exchange_scope_keeps_default_cases_and_selects_one_method_per_retry_leg(self):
+        self.assertEqual(13, len(runner.compatibility_cases('demo', 23, 'none', False)))
+        export = runner.compatibility_cases('standard', 23, 'export', False)
+        self.assertEqual(14, len(export))
+        self.assertEqual(runner.EXCHANGE_CASE, export[-1])
+        self.assertEqual((runner.NORMALIZATION_CASE, runner.EXCHANGE_CASE),
+                         runner.compatibility_cases('standard', 35, 'peer', False))
+        self.assertEqual((runner.EXCHANGE_CASE,), runner.compatibility_cases('standard', 23, 'return', False))
+        for api, phase in ((23, 'export'), (35, 'peer'), (23, 'return')):
+            with self.subTest(api=api, phase=phase):
+                self.assertEqual((runner.EXCHANGE_CASE,), runner.compatibility_cases('standard', api, phase, True))
+
+    def test_api24_boundary_selects_platform_network_boot_count_and_legacy_ui_and_crypto(self):
+        methods = {case[1] for case in runner.compatibility_cases('standard', 24, 'none', False)}
+        self.assertEqual({
+            'ViewModelInstrumentedTest#android7ViewModelUsesDefaultNetworkCallback',
+            'Android6CompatibilityInstrumentedTest#android7PinDelayUsesPlatformBootCount',
+            'EnvelopeInstrumentedTest#androidProviderReadsAllPublicVectorsIncludingExactUnicodePassphrase',
+            'LaunchSplashUiTest#readyDestinationTakesOverDuringSplashWithCurrentAnimationSetting',
+            'Android6PresentationUiTest#arabicCalendarPreservesTypedEarlyDatesAndRoundTripsLeapDay',
+            'Android6PresentationUiTest#timezoneSearchAcceptsArabicCityAndTechnicalId',
+            'TelegramCertificateTrustInstrumentedTest#missingTrustAnchorUsesSpecificMessageAndOtherFailuresStayGeneric',
+        }, methods)
+
+    def test_exchange_rejects_a_byte_mismatch_before_placing_the_restore_input(self):
+        with tempfile.TemporaryDirectory() as directory, \
+             patch.object(runner, 'verify_android6_installations') as ownership, \
+             patch.object(runner, 'adb') as adb, patch.dict(os.environ, {'RUNNER_TEMP': directory}):
+            source = Path(directory) / 'aqaqeer-android6-exchange' / 'from-api23.aqbak'
+            source.parent.mkdir()
+            source.write_bytes(b'synthetic\x00bytes')
+            adb.side_effect = [CompletedProcess([], 0, stdout, b'') for stdout in
+                               (b'ready', b'created', b'', b'copied', b'synthetic\x00byte!', b'removed', b'removed')]
+            installations = {runner.PACKAGE: {'userId': '10001'}}
+            with self.assertRaisesRegex(RuntimeError, 'fixture byte verification failed'):
+                runner.exchange_backup('peer', 35, installations, after=False)
+            self.assertEqual(2, ownership.call_count)
+            self.assertEqual(7, adb.call_count)
+            self.assertFalse(any('printf placed' in str(call) for call in adb.call_args_list))
+            self.assertTrue(all('printf removed' in str(call) for call in adb.call_args_list[-2:]))
+
     def test_default_selection_preserves_all_four_disjoint_standard_batches(self):
         combined = []
         for name, cases in runner.STANDARD_BATCHES.items():

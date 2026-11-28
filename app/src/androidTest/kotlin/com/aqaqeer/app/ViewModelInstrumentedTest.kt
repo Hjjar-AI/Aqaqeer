@@ -1,6 +1,8 @@
 package com.aqaqeer.app
 
 import android.app.Activity
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
@@ -18,7 +20,10 @@ import androidx.activity.result.contract.ActivityResultContract
 import androidx.core.app.ActivityOptionsCompat
 import androidx.lifecycle.*
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
@@ -46,6 +51,7 @@ import org.junit.*
 import org.junit.Assert.*
 import java.io.File
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicInteger
 import java.util.zip.ZipInputStream
 
 class ViewModelInstrumentedTest {
@@ -77,9 +83,13 @@ class ViewModelInstrumentedTest {
     }
     @After fun cleanup() { if (::vm.isInitialized) main { models.clear() }; if (::p.isInitialized) p.close() }
 
-    @Test fun android6ViewModelFollowsValidatedDefaultNetwork(): Unit = runBlocking {
+    @Test fun android6ViewModelFollowsValidatedDefaultNetwork(): Unit = runBlocking { assertDefaultNetworkTransitions(23) }
+
+    @Test fun android7ViewModelUsesDefaultNetworkCallback(): Unit = runBlocking { assertDefaultNetworkTransitions(24) }
+
+    private suspend fun assertDefaultNetworkTransitions(api: Int) {
         Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("ownedAndroid6NetworkFixture") == "true")
-        assertEquals(23, Build.VERSION.SDK_INT)
+        assertEquals(api, Build.VERSION.SDK_INT)
         val instrumentation = InstrumentationRegistry.getInstrumentation()
         val connectivity = p.context.getSystemService(Context.CONNECTIVITY_SERVICE) as ConnectivityManager
         fun validated(): Boolean = connectivity.activeNetwork?.let {
@@ -103,6 +113,118 @@ class ViewModelInstrumentedTest {
             shell("svc wifi ${if (wifi == "1") "enable" else "disable"}")
             shell("svc data ${if (data == "1") "enable" else "disable"}")
             awaitNetwork(true)
+        }
+    }
+
+    @Test fun android6ReconnectWaitsForValidationOnAnActiveDefaultNetwork(): Unit = runBlocking {
+        Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("ownedAndroid6NetworkFixture") == "true")
+        assertEquals(23, Build.VERSION.SDK_INT)
+        check(Build.HARDWARE in setOf("ranchu", "goldfish"))
+        val connectivity = requireNotNull(p.context.getSystemService(ConnectivityManager::class.java))
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        fun shell(command: String) = ParcelFileDescriptor.AutoCloseInputStream(
+            instrumentation.uiAutomation.executeShellCommand(command)).bufferedReader().use { it.readText().trim() }
+        fun capabilities() = connectivity.activeNetwork?.let { connectivity.getNetworkCapabilities(it) }
+        fun connectedAndValidated() = capabilities()?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) == true
+        suspend fun awaitState(predicate: () -> Boolean) = withTimeout(30_000) { while (!predicate()) delay(100) }
+        val wifi = shell("settings get global wifi_on")
+        val data = shell("settings get global mobile_data")
+        val server = shell("settings get global captive_portal_server")
+        val detection = shell("settings get global captive_portal_detection_enabled")
+        check(wifi in setOf("0", "1") && data in setOf("0", "1"))
+        check(server.matches(Regex("[a-zA-Z0-9.-]+")) && detection in setOf("0", "1", "null"))
+        fun switchNetwork(enabled: Boolean) {
+            shell("svc wifi ${if (enabled && wifi == "1") "enable" else "disable"}")
+            shell("svc data ${if (enabled && data == "1") "enable" else "disable"}")
+        }
+        fun setGlobalSetting(key: String, value: String) {
+            shell(if (value == "null") "settings delete global $key" else "settings put global $key $value")
+            assertEquals(value, shell("settings get global $key"))
+        }
+        val uploadStarts = AtomicInteger()
+        p.medication("Published connectivity baseline")
+        p.publish(remote)
+        awaitState { (vm.state.value.catalog as? CatalogState.Ready)?.lifecycle == "SHARED" && connectedAndValidated() }
+        remote.beforeUpload = { uploadStarts.incrementAndGet() }
+        try {
+            switchNetwork(false)
+            awaitState { connectivity.activeNetwork == null && !vm.state.value.online }
+            p.medication("Reconnect validation fixture")
+            main { vm.onForeground(true) }
+            withTimeout(10_000) { while (!p.admin.shouldReconnect()) delay(100) }
+
+            try {
+                // A fresh network monitor reads the loopback probe instead of its public endpoint.
+                setGlobalSetting("captive_portal_server", "127.0.0.1")
+                setGlobalSetting("captive_portal_detection_enabled", "1")
+                switchNetwork(true)
+                awaitState {
+                    capabilities()?.let { it.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) &&
+                        !it.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED) } == true && !vm.state.value.online
+                }
+                repeat(5) {
+                    assertNotNull("The default network must remain present", connectivity.activeNetwork)
+                    assertFalse(connectedAndValidated())
+                    assertFalse(vm.state.value.online)
+                    assertTrue(p.admin.shouldReconnect())
+                    assertEquals(0, uploadStarts.get())
+                    delay(200)
+                }
+            } finally {
+                switchNetwork(false)
+                try { awaitState { connectivity.activeNetwork == null } } finally {
+                    setGlobalSetting("captive_portal_server", server)
+                    setGlobalSetting("captive_portal_detection_enabled", detection)
+                }
+            }
+
+            switchNetwork(true)
+            awaitState { connectedAndValidated() && vm.state.value.online }
+            withTimeout(30_000) { while (p.admin.shouldReconnect()) delay(100) }
+            assertEquals(1, uploadStarts.get())
+            assertTrue(p.admin.pending().isEmpty())
+        } finally {
+            main { vm.onForeground(false) }
+            switchNetwork(true)
+            awaitState { connectedAndValidated() }
+        }
+    }
+
+    @Test fun generatedConnectionPasswordCopiesAndWarnsOnLegacyAndroid() {
+        Assume.assumeTrue(InstrumentationRegistry.getArguments().getString("ownedClipboardFixture") == "true")
+        check(Build.HARDWARE in setOf("ranchu", "goldfish"))
+        val clipboard = p.context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+        compose.setContent {
+            AqaqeerTheme(ThemeChoice.LIGHT) {
+                Column(Modifier.verticalScroll(rememberScrollState())) { ConnectionExport(vm, shared = true, busy = false) }
+            }
+        }
+        val previous = compose.runOnIdle { clipboard.primaryClip }
+        try {
+            val copy = compose.onNodeWithText(uiText(R.string.logic_copy_password))
+            val warning = compose.onNodeWithText(uiText(R.string.connection_export_legacy_clipboard_warning))
+            copy.assertDoesNotExist()
+            warning.assertDoesNotExist()
+            compose.onNodeWithText(uiText(R.string.logic_generate_password)).performScrollTo().performClick()
+            if (Build.VERSION.SDK_INT < 29) warning.performScrollTo().assertIsDisplayed() else warning.assertDoesNotExist()
+            val label = uiText(R.string.connection_file_password_label)
+            compose.onNodeWithContentDescription(uiText(R.string.shared_secret_show_description, label))
+                .performScrollTo().performClick()
+            val field = compose.onNodeWithTag(uiText(R.string.connection_file_password_label_with_guidance))
+            val generated = field.fetchSemanticsNode().config[SemanticsProperties.EditableText].text
+            assertTrue("Generated password must contain sixteen digits", generated.matches(Regex("[0-9]{16}")))
+            compose.onNodeWithContentDescription(uiText(R.string.shared_secret_hide_description, label)).performClick()
+            copy.performScrollTo().assertIsEnabled().performClick()
+            compose.runOnIdle {
+                val copied = clipboard.primaryClip?.getItemAt(0)?.text?.toString()
+                assertTrue("Copy must place the displayed password on the clipboard", copied == generated)
+            }
+        } finally {
+            compose.runOnIdle {
+                if (previous != null) clipboard.setPrimaryClip(previous)
+                else if (Build.VERSION.SDK_INT >= 28) clipboard.clearPrimaryClip()
+                else clipboard.setPrimaryClip(ClipData.newPlainText("", ""))
+            }
         }
     }
 

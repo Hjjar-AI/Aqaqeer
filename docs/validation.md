@@ -48,7 +48,11 @@ Workflow 07 #30 on `e7a48f1` on `Final`, attempt 1, ran both focused Android 6 p
 
 The first failed step was the Standard API 35 exchange. The peer booted and passed normalization. The runner stopped at fixture byte verification after `adb exec-in`, before the restore instrumentation could run. The API 23 return step was skipped. No cross-version restore completed. The API 23 export and the peer normalization passes remain valid. Evidence is indexed under `hostedVerification46183695912`. [Workflow 07 #30](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46183695912)
 
-Static checks of the transfer repair passed for the runner's Python, all six guest shell command bodies and CI policy across 16 workflows. The exchange-only selection returned one invocation per leg, and the full selection retained 13 Demo and 13 Standard cases. Hosted transfer and restore results remain pending.
+Static checks of the transfer repair passed for the runner's Python, all six guest shell command bodies and CI policy across 16 workflows. The exchange-only selection returned one invocation per leg, and the full selection at that revision retained 13 Demo and 13 Standard cases.
+
+Workflow 07 #31 on `6905e1c` on `Final`, attempt 1, passed all three exchange-only invocations. The initial API 23 AVD exported the synthetic Standard backup and PIN verifier. The API 35 peer restored it and exported a fresh sample. The final API 23 AVD restored that return sample. Each transfer's export and import SHA-256 values matched. The restore assertions checked medication identity and the correct and wrong PIN. All three legs reported zero capture errors and no unexecuted cases. The regular jobs were skipped as selected. Per-leg receipts and original logs are indexed under `hostedVerification46186609345`. [Workflow 07 #31](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46186609345/job/141107843955)
+
+Static checks for the follow-up coverage parsed the changed Python sources and verified CI policy across 16 workflows. Selection-only runs returned 13 Demo cases, 14 initial Standard cases and three Standard exchange-leg cases under the full Android 6 profiles, and one case per leg under the exchange-only selection. The API 24 profile selected seven cases and rejected an exchange selector. All 26 distinct compatibility selectors resolve to instrumentation declarations. These checks used no Android tooling.
 
 ## Repository, Home and branding follow-up — 2026-11-27
 
