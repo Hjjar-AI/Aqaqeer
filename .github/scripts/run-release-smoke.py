@@ -101,6 +101,7 @@ def app_logs(api, pid):
 
 
 def main():
+    global PHASE
     OUTPUT.mkdir(parents=True, exist_ok=True)
     progress('verify owned emulator')
     api = emulator_identity()
@@ -185,6 +186,7 @@ def main():
             receipt['startup'] = 'passed: launch and 30-second process survival only'
         except Exception:
             receipt['startup'] = 'failed/incomplete'
+            receipt['startupFailurePhase'] = PHASE
             raise
         finally:
             # Capture failure evidence too, without clearing the shared log buffer.
@@ -209,7 +211,10 @@ def main():
                 except Exception:
                     receipt['cleanup'] = 'failed/incomplete: preserve installation identity evidence'
             (OUTPUT / 'results.json').write_text(json.dumps(receipt, indent=2) + '\n')
-            if installed is not None and receipt['cleanup'] != 'confirmed absent':
+            if 'startupFailurePhase' in receipt:
+                # Keep the cleanup progress receipt and report the original failure.
+                PHASE = receipt['startupFailurePhase']
+            elif installed is not None and receipt['cleanup'] != 'confirmed absent':
                 raise ValueError('Owned installation cleanup incomplete')
         progress('completed startup and cleanup')
 
