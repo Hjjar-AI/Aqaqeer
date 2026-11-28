@@ -28,7 +28,15 @@ API 23 Demo recorded 4 passes, 7 failures and 2 timeouts across 13 invocations. 
 
 Workflow 07 #27 was cancelled on request while the API 35 Demo runner was active. API 35 had booted and launched its selected checks, and cancellation skipped result upload. Individual API 35 outcomes are unknown. Local evidence is indexed under `hostedVerification46150599804`. [API 35 Demo](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46150599804/job/140996190293)
 
-Static checks of the follow-up repair passed for all 16 CI workflows, the drawable XML and generated bitmap references. The two API 26+ drawable definitions matched the originals byte for byte. The backup storage branches use the same workspace threshold. Compilation and Android results for the repair remain pending.
+Static checks of the follow-up repair passed for all 16 CI workflows, the drawable XML and generated bitmap references. The two API 26+ drawable definitions matched the originals byte for byte. The backup storage branches use the same workspace threshold.
+
+Workflow 07 #28 on `e95595a` on `Final`, attempt 1, produced six passing jobs and two failed jobs. Demo passed 18/18 checks on each of API 29 and API 35. Standard passed all 253 API 35 checks across its four batches (105 standard, 44 storage, 61 sharing and 43 UI). [Workflow 07 #28](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46153811394)
+
+On API 23, Standard passed all 10 initial cases, including backup round-trip and rejection, exact Unicode passphrases, keyboard and splash, and PIN restart and reboot. It produced the synthetic backup and PIN sample. The runner returned failure because the final screenshot pull failed. The dependent API 35 peer and fresh API 23 return phases were skipped, so bidirectional exchange remains unverified. The screenshot probe depends on a remote shell exit status that API 23 ADB does not provide. The artifact records the pull failure without its error output. [API 23 Standard job](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46153811394/job/141005951042) · [ADB shell protocol](https://android.googlesource.com/platform/packages/modules/adb/%2B/ac561557/SERVICES.TXT)
+
+API 23 Demo passed Home search and both PDF and XLSX export cases. Android's system server terminated during the Light large-text Arabic case. Instrumentation reported `System has crashed`, and the package service was unavailable when the runner checked ownership before cleanup. The Light case was incomplete and the remaining nine did not execute. The logs did not establish why the system server terminated. Evidence for all eight jobs is indexed under `hostedVerification46153811394`. [API 23 Demo job](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46153811394/job/141005951263)
+
+Static checks passed for the screenshot directory probe repair. The runner's Python and shell syntax were checked, and the parsed CI policy passed for all 16 workflows. Hosted API 23 verification remains pending.
 
 ## Repository, Home and branding follow-up — 2026-11-27
 

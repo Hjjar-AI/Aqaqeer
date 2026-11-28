@@ -886,11 +886,19 @@ def main():
         # Assertion-time captures are made inside the live Compose activity. Keep the
         # host screenshot as a fallback for setup crashes/timeouts that bypass JUnit.
         try:
-            screenshots = adb('shell', 'test', '-d', f'/sdcard/Android/data/{PACKAGE}/files/ci-visuals', check=False)
-            if screenshots.returncode == 0:
-                pulled = adb('pull', f'/sdcard/Android/data/{PACKAGE}/files/ci-visuals', str(OUTPUT / 'ui-screenshots'), check=False)
+            remote_screenshots = f'/sdcard/Android/data/{PACKAGE}/files/ci-visuals'
+            # API 23 ADB does not propagate the remote shell exit status.
+            probe = adb('shell', f'if [ -d "{remote_screenshots}" ]; then printf present; else printf absent; fi',
+                        check=False)
+            status = probe.stdout.strip()
+            if probe.returncode != 0 or status not in {b'present', b'absent'}:
+                capture_errors.append('Screenshot directory could not be checked')
+                (OUTPUT / 'ui-screenshot-probe.log').write_bytes(probe.stdout + probe.stderr)
+            elif status == b'present':
+                pulled = adb('pull', remote_screenshots, str(OUTPUT / 'ui-screenshots'), check=False)
                 if pulled.returncode != 0:
                     capture_errors.append('Assertion/success screenshots could not be pulled')
+                    (OUTPUT / 'ui-screenshot-pull.log').write_bytes(pulled.stdout + pulled.stderr)
             for theme in ('light', 'dark', 'amoled'):
                 case = next((item for item in results if item['case'] == theme + '-large-arabic'), None)
                 if case and case['status'] == 'passed':
