@@ -15,7 +15,7 @@ Checked items apply to the listed revision or environment. [Remaining work](plan
 - [x] Demo backup and restore on APIs 29 and 35 on `436022e`, run `46237002223`.
 - [x] Interrupted export with verified process death and cold recovery, and controlled-pressure rejection followed by successful restore on `436022e`, run `46237023831`.
 - [x] Production signing-key backup and recovery access confirmed by the owner.
-- [x] Standard `0.0.13` built, signed, inspected and published from `436022e`. All three APKs passed the expected signer, ABI, 16 KiB alignment and API 23 v1 signature checks. All eight checksum manifest entries match the published asset digests. [Release](https://github.com/Hjjar-AI/Aqaqeer/releases/tag/v0.0.13) · [Workflow 11](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46239334828)
+- [x] Standard `0.0.13` built, signed, inspected and published from `436022e`. All three APKs passed the expected signer, ABI, 16 KiB alignment and API 23 v1 signature checks. All eight checksum manifest entries match the published asset digests. [Release](https://github.com/Hjjar-AI/Aqaqeer/releases/tag/v0.0.13) · [Workflow 11](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46239334828) · [Release notes](../CHANGELOG.md#0013--2026-11-29)
 - [x] Hosted retention run `46238963788` confirmed 39 completed runs absent with zero cleanup errors. The previous retry records remain available through local evidence lookup.
 
 <a id="open-before-release"></a>
@@ -26,7 +26,6 @@ Checked items apply to the listed revision or environment. [Remaining work](plan
 - [ ] Verify backup/restore warnings, remaining offline reconciliation and live PIN scenarios, reminder boundaries and maintenance backup receipts.
 - [ ] Verify the signed candidate with synthetic data, including offline `.aqz` import, focused Arabic UI, PDF pagination and XLSX content.
 - [ ] Rehearse an in-place update and confirm installation identity and data preservation.
-- [ ] Record the published version in the repository changelog.
 
 ## Earlier passes
 

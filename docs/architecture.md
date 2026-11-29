@@ -1,6 +1,8 @@
 # Architecture
 
-Implemented mechanisms live here; [requirements](requirements.md) owns product/acceptance rules, [validation](validation.md) executed evidence and [plan](plan.md) remaining work. Source descriptions do not establish runtime acceptance.
+This guide describes implementation. Use [requirements](requirements.md) for product rules and acceptance criteria, [validation](validation.md) for executed checks, and [plan](plan.md) for remaining work.
+
+[Storage](#layers-and-storage) · [Connection and activation](#import-and-protected-connection-state) · [Reads and publishing](#telegram-reads-and-refresh) · [Recovery](#encrypted-backup-and-restore) · [Presentation](#presentation) · [Imports and reports](#csv-import-and-reports)
 
 ## Layers and storage
 

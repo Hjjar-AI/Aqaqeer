@@ -1,14 +1,14 @@
 # Product requirements
 
-Canonical functional and acceptance contract. Current completion and remaining work are in [plan](plan.md); executed checks are in [validation](validation.md). Historical authorization transcripts and superseded branding directions have been removed.
+This is the product and acceptance contract. See [plan](plan.md) for remaining work and [validation](validation.md) for executed checks.
+
+[Access and onboarding](#3-access-model-and-device-lifecycle) · [Data and publishing](#8-sync-and-publishing) · [Medication and UI behavior](#9-medication-behavior-and-presentation) · [History and reports](#10-history-import-exports-updates) · [Backup and restore](#11-backup-and-restore) · [Credential maintenance](#12-credential-maintenance)
 
 ## 1. Working agreement
 
-Act as a senior Android engineer helping a beginner. Explain decisions simply. Use the defaults below; ask only when a missing answer materially changes scope, security, destructive behavior, or architecture. Do not repeatedly ask about settled requirements.
+Follow the [repository working rules](../AGENTS.md). Explain decisions clearly for a beginner, preserve settled requirements, and raise questions when an answer materially changes scope, security, destructive actions or architecture. Keep work in this repository and report observed results, limitations and run instructions.
 
-Continue authorized milestones in bounded steps. Report changes, checks actually run, limitations, and how to run the app. Never invent test, device, signing, or commit results; do not create a repository just for reporting.
-
-During implementation select mutually compatible stable dependencies, verify current official documentation, pin versions, and explain meaningful deviations. Do not silently replace this architecture or expand scope.
+Choose compatible stable dependencies, verify official guidance, pin versions and explain meaningful deviations.
 
 **Confirmed publishing model:** admins coordinate so only one publishes at a time. Keep Telegram-only v1. Publishing is best effort, with no guaranteed distributed lock or atomic conditional write. Reconnection may automatically resume queued publishing; if another admin is publishing, admins must coordinate to avoid overlap. Do not claim guaranteed concurrent writes.
 

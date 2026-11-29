@@ -76,14 +76,7 @@ The demo contains [40 psychiatry/supportive-care sample entries](docs/demo-data.
 
 ### GitHub Actions
 
-| Workflow | Purpose |
-| --- | --- |
-| **03 — Tests and compilation** | `scope=jvm` runs both JVM flavors and public JDK vectors; `scope=all` also includes compilation jobs. Coverage is optional. |
-| **06 — Build Debug APKs** | Build `standard`, `demo` or `both`, with isolated debug signing. |
-| **10 — Publish Debug APKs** | Publish selected debug APKs to a GitHub release, prerelease or draft. |
-| **11 — Production release** | Build, sign and publish the standard production APKs. |
-
-See the [complete workflow guide](docs/build.md#manual-quality-and-security-workflows), [key/signing setup](docs/build.md#prepare-signing-once) and [CI controls](docs/ci-free-tier.md). Signing identities are permanent; signing keys are excluded from caches and uploaded artifacts.
+Use workflow **06** for debug build artifacts, **10** for debug Releases and **11** for production. See the [workflow directory](docs/build.md#manual-quality-and-security-workflows) for selections and [signing and releases](docs/release.md) for key setup and publication.
 
 ## Data and sharing model
 
@@ -101,21 +94,7 @@ See [validation](docs/validation.md) for results by revision and the [release pl
 
 ## Documentation
 
-| Guide | What it covers |
-| --- | --- |
-| [دليل المستخدم](docs/user-guide-ar.md) | Arabic usage, setup and recovery instructions |
-| [Build, signing and releases](docs/build.md) | Toolchain, local/GitHub builds, permanent keys, versions and troubleshooting |
-| [Operations](docs/operations.md) | Telegram setup, backup/restore and credential maintenance |
-| [Requirements](docs/requirements.md) | Product behavior and acceptance rules |
-| [Architecture](docs/architecture.md) | Storage, synchronization, imports and presentation mechanisms |
-| [Plan](docs/plan.md) · [Validation](docs/validation.md) | Remaining work and executed evidence |
-| [CI controls](docs/ci-free-tier.md) | Runner, cache, storage, cleanup and signing boundaries |
-| [File formats](docs/crypto/FORMATS.md) · [Reader contracts](docs/crypto/READERS.md) | Encryption, strict payload rules, bounds and public vectors |
-| [Demo catalog](docs/demo-data.md) · [Branding](docs/branding.md) | Sample-data provenance and selected artwork |
-
-The repository contains Android sources in `app/`, canonical guidance in `docs/`, artwork in `assets/branding/`, utilities in `tools/` and workflows in `.github/`.
-
-For development, read [AGENTS.md](AGENTS.md) first. Optional local pre-push checks can be enabled with `git config core.hooksPath .githooks`; restore Git's default with `git config --unset core.hooksPath`. The hook checks the working tree and skips deletion-only pushes.
+Use the [documentation index](docs/README.md) to find user instructions, build and release procedures, product contracts, and verification records. Contributors start with [AGENTS.md](AGENTS.md).
 
 ## License and contact
 

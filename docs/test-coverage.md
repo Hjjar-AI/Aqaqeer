@@ -36,7 +36,7 @@ After an authorized workflow **03 - Checks - Tests and compilation** run with `s
 BackupRestoreInstrumentedTest#restoreAcknowledgesAnAcceptedUncertainPinPublicationWithoutReplayingIt,BackupRestoreInstrumentedTest#restoreArchivesAnUnacceptedAttemptAndDropsItsPendingPinBeforeSeparatePublication,BackupReleaseRegressionInstrumentedTest#higherRequiredAppVersionBlocksEditsAndPublicationButKeepsBackupExport,BackupReleaseRegressionInstrumentedTest#unsupportedRequiredSchemaBlocksEditsAndPublicationButKeepsBackupExport,ReportExportsInstrumentedTest#pdfOverPageCapLeavesTheUserSelectedDestinationUntouched
 ```
 
-An eligible release artifact pair and an owned emulator are required for the separate [installed-update rehearsal](build.md#installed-update-rehearsal).
+An eligible release artifact pair and an owned emulator are required for the separate [installed-update rehearsal](release.md#installed-update-rehearsal).
 
 ## Repository, Home and branding regressions — 2026-11-27
 
