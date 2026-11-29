@@ -11,24 +11,28 @@ Checked items apply to the listed revision or environment. [Remaining work](plan
 - [x] Standard release compilation and both debug/instrumentation compilations on `6fe914b`.
 - [x] Standard API 35 backup, restore and UI checks on `6fe914b`. All 11 selected cases passed, including legacy archive and local History behavior.
 - [x] Android 6 ↔ Android 15 backup exchange and PIN checks on `6fe914b`. All three legs passed.
-- [x] JVM suites and public crypto vectors on `436022e`. Standard 646 passed/49 skipped. Demo 680 passed/15 skipped. [Workflow 03](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46236988893)
-- [x] Demo backup and restore on APIs 29 and 35 on `436022e`. [Workflow 07](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46237002223)
-- [x] Interrupted export with verified process death and cold recovery, and controlled-pressure rejection followed by successful restore on `436022e`. [Workflow 16](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46237023831)
+- [x] JVM suites and public crypto vectors on `436022e`, run `46236988893`. Standard 646 passed/49 skipped. Demo 680 passed/15 skipped.
+- [x] Demo backup and restore on APIs 29 and 35 on `436022e`, run `46237002223`.
+- [x] Interrupted export with verified process death and cold recovery, and controlled-pressure rejection followed by successful restore on `436022e`, run `46237023831`.
 - [x] Production signing-key backup and recovery access confirmed by the owner.
+- [x] Standard `0.0.13` built, signed, inspected and published from `436022e`. All three APKs passed the expected signer, ABI, 16 KiB alignment and API 23 v1 signature checks. All eight checksum manifest entries match the published asset digests. [Release](https://github.com/Hjjar-AI/Aqaqeer/releases/tag/v0.0.13) · [Workflow 11](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46239334828)
+- [x] Hosted retention run `46238963788` confirmed 39 completed runs absent with zero cleanup errors. The previous retry records remain available through local evidence lookup.
 
-## Open before release
+<a id="open-before-release"></a>
 
-- [ ] Build and inspect the current production-signed APK. Check signer, ABI, 16 KiB alignment, API 23 v1 signing and startup.
+## Open acceptance checks
+
+- [ ] Start the published signed APK on API 23 and a newer emulator. Check launcher and splash.
 - [ ] Verify backup/restore warnings, remaining offline reconciliation and live PIN scenarios, reminder boundaries and maintenance backup receipts.
 - [ ] Verify the signed candidate with synthetic data, including offline `.aqz` import, focused Arabic UI, PDF pagination and XLSX content.
 - [ ] Rehearse an in-place update and confirm installation identity and data preservation.
-- [ ] Add the versioned changelog and publish the verified APK after approval.
+- [ ] Record the published version in the repository changelog.
 
 ## Earlier passes
 
 - [x] Android 6 preview and API 24 boundary checks, with minified API 23/35 startup after the drawer repair. Earlier production lint passed with warnings.
 - [x] Android UI, Reader lifecycle, report export and offline restore/maintenance scenarios passed in their selected earlier revisions.
-- [x] Fresh Room v1 export verification and earlier production APK signing, most recently `0.0.12` at `9822868`.
+- [x] Fresh Room v1 export verification and earlier production APK signing, including `0.0.12` at `9822868`.
 - [x] Creation and sharing baseline for preview `0.0.7` on November 10, 2026. One live Telegram case passed on a physical phone.
 
 <a id="evidence-custody-and-remaining-limits"></a>

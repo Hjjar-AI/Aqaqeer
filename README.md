@@ -12,7 +12,7 @@
 
 Aqaqeer is an Android app with an Arabic RTL interface and support for Arabic and English medication names. Each phone holds one pharmacy, with independent availability states across 1–5 sections. Browsing and local administration work offline; connected phones exchange encrypted snapshots through a dedicated private Telegram group and bot.
 
-The app tracks availability, not quantities or inventory transactions. It does not manage patients, prescribing or billing. The **Android 6.0 / API 23 preview** passed emulator verification. A historical production-signed candidate (0.0.33) passed signing and APK checks. The first public release and an in-place signed update rehearsal are pending. [Candidate evidence](docs/validation.md#hosted-completion-batch--2026-11-24) When available, choose the universal APK if you are unsure which ARM version your phone uses.
+The app tracks availability, not quantities or inventory transactions. It does not manage patients, prescribing or billing. The public `0.0.13` APK passed signing and package inspection. Android 6.0 support is a preview based on earlier emulator checks. Choose the universal APK if you are unsure which ARM version your phone uses. [Release 0.0.13](https://github.com/Hjjar-AI/Aqaqeer/releases/tag/v0.0.13) · [Verification status](docs/validation.md#private-release-preparation)
 
 ## What you can do
 

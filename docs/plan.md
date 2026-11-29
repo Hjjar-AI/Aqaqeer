@@ -1,6 +1,6 @@
 # Remaining work
 
-The private v1 campaign uses synthetic pharmacy data. Its target is the first public APK. [Requirements](requirements.md) define acceptance. [Validation](validation.md) records outcomes by revision.
+The public `0.0.13` APK has passed package inspection. The remaining acceptance checks use synthetic pharmacy data. [Requirements](requirements.md) define acceptance. [Validation](validation.md) records outcomes by revision.
 
 <a id="v1--deferred-backuprestore-validation-gate--p1"></a>
 
@@ -11,13 +11,13 @@ The private v1 campaign uses synthetic pharmacy data. Its target is the first pu
 
 <a id="repositoryrelease-follow-up--2026-11-14"></a>
 <a id="android-6-preview--p1"></a>
+<a id="rel1--first-public-apk--p1"></a>
 
-## REL1 — First public APK / P1
+## REL1 — Signed APK acceptance / P1
 
-1. With separate signing approval, use workflow 11 with `publication=artifacts` and blank `version_code`. Verify the package, permanent signer, ABI/16 KiB alignment and API 23 v1 signatures. Check the packaged launcher and splash on the supported API 23 preview and a newer emulator. [Build and signing](build.md#signed-release-apks-local-and-github)
-2. On a separately authorized owned emulator, verify the minified signed APK with synthetic data. Cover backup/restore, offline `.aqz` import through the pending stage, Arabic PDF shaping and pagination, XLSX content, and focused Arabic UI.
-3. Rehearse an in-place update ending at that candidate. Use two retained Standard APKs with the permanent signer and increasing codes. Compare installation identity, catalog, pending work, History and protected state. [Update procedure](build.md#installed-update-rehearsal)
-4. Add the versioned changelog entry for the accepted artifact. With publication approval, distribute those verified bytes and signing receipts.
+1. On a separately authorized owned emulator, verify the published minified `0.0.13` APK using its checksum. Check startup and launcher/splash on API 23 and a newer emulator. Cover backup/restore, offline `.aqz` import, Arabic PDF shaping and pagination, XLSX content, and focused Arabic UI.
+2. Rehearse an in-place update from `0.0.12` to `0.0.13` after checking both APK receipts and signer continuity. Compare installation identity, catalog, pending work, History and protected state. [Update procedure](build.md#installed-update-rehearsal)
+3. Record `0.0.13` in the versioned changelog.
 
 <a id="next-hosted-selections-for-this-change"></a>
 
