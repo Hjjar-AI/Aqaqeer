@@ -97,7 +97,7 @@ Exact compatibility, encryption, size limits and recovery rules live in the [req
 
 ## Verification status
 
-Hosted JVM checks and builds have passed for the revisions recorded in [validation](docs/validation.md). Earlier Android results are dated evidence and do not establish acceptance of later UI changes. The [backup/restore audit](docs/validation.md#backuprestore-requirement-to-evidence-audit--2026-11-22) maps recorded evidence to current requirements. Remaining checks—including current-source compilation, Android runtime/UI acceptance, schema-export regeneration and production signing/update continuity—are ordered in the [plan](docs/plan.md).
+See [validation](docs/validation.md) for results by revision and the [release plan](docs/plan.md) for remaining checks. The [backup evidence map](docs/validation.md#backuprestore-requirement-to-evidence-audit--2026-11-22) links the acceptance boundaries to earlier results.
 
 ## Documentation
 

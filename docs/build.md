@@ -6,18 +6,11 @@ Use the pinned wrapper and preserve permanent signing identities and consumed ve
 
 ## Compact summary
 
-**Android Studio is optional.** You can create the signing key with JDK `keytool`, build with the project's Gradle wrapper, and sign with Android SDK command-line tools. GitHub Actions prepares the hosted build tools for you.
+Use JDK 21, Python and the pinned Android SDK. Android Studio and a paid signing service are optional. Build through the wrapper and keep each consumed version code. Reuse the permanent key for updates.
 
-- **Create each signing identity once.** Production uses `local/signing/release.jks` / alias `aqaqeer`; hosted debug uses the separate `local/signing/debug.jks` / alias `aqaqeer-debug`. Keep protected backups and reuse these identities for later updates. Existing distributed apps require their original signer.
-- **Copy the public certificate fingerprint.** `keytool -list -v` displays the value labeled `SHA256`; the signing helper checks that fingerprint against the finished APK. The private key and its passwords stay private.
-- **Increase the version code for each release.** It is a positive integer, not another key. After code **40**, a coordinated next code can be **41**, producing app version **0.0.41**. Failed hosted reservations also consume their code.
-- **Local builds reserve the next code automatically.** The wrapper keeps its locked counter; use the documented minimum-code floor when coordinating with higher codes used elsewhere. Build the unsigned release first, then run `python3 tools/sign_release.py` with signing settings.
-- **GitHub workflow 11 asks for the code.** Enter a number greater than all previous production versions and `android-initial-build-N` tags. Configure the permanent key and passwords in the `release-signing` environment, then choose **release**, **prerelease**, or **draft**; the default is draft.
-- **Workflow 06 builds debug APKs; workflow 10 publishes debug APKs; workflow 11 builds and publishes the signed standard release APK.** Workflow 08 inspects release output and does not publish it. Workflow 10's default is prerelease.
-- **Production and debug are separate Android apps.** Production uses `com.aqaqeer.app`; standard debug uses `com.aqaqeer.app.debug`; demo debug uses `com.aqaqeer.app.demo.debug`. Installing production does not automatically transfer the debug app's stored data.
-- **No Android Studio, Play Console account or paid signing service is needed for ordinary APK distribution.** Local builds need JDK 21, the pinned Android SDK packages and Python; GitHub signing needs your permanent key. GitHub hosting still follows the repository's public-runner and storage controls.
-
-The complete walkthrough below expands these points with commands, settings, outputs, update rules and troubleshooting. Examples are instructions for the reader. Updating this guide does not execute its commands. Executed evidence and remaining limits/stops are in [validation](validation.md) and [plan](plan.md).
+- **Local APKs.** [Build debug](#setup-and-commands) or [build and sign production](#build-and-sign-locally). Production, Standard debug and Demo debug have separate package IDs and storage.
+- **Hosted APKs.** Workflow 06 builds debug, 08 inspects release output, 10 publishes debug and 11 packages/signs production. Workflow 11 defaults to the next available code and a draft, with an artifact-only option for private verification. [Workflow directory](#manual-quality-and-security-workflows)
+- **Signing and updates.** Create keys only for new identities, keep independent backups, and compare the public certificate fingerprint in addition to the APK checksum. [Key setup](#prepare-signing-once) · [Update procedure](#installed-update-rehearsal)
 
 ## Reading routes
 
@@ -597,9 +590,7 @@ The pinned setup-gradle action validates wrapper JARs; policy forbids disabling 
 
 ### Why hosted retries can download Gradle again
 
-The earlier basic Gradle cache used an exact key from build scripts, wrapper properties and version catalogs. The correction in `app/build.gradle.kts` produced a new key with the same Gradle version. The code-1/2/3 builds each restored zero entries and saved one under a different key. Code 3 saved approximately 346 MB including reusable Gradle state; Java 21.0.13 came from the runner tool cache. A generic "cache enabled/restored" summary sentence does not override the actual zero-restored count.
-
-The old exact-key entries could be reused while available. A corrected configuration could still download dependencies the earlier failed run never reached. SDK setup was independent of cache hits. The code-4 build missed after the script change, saved its new key, and the separate signing job restored that exact entry successfully. Java came from the runner tool cache, while SDK-manager output showed metadata checks without package installation. This confirms cross-job cache reuse; another complete build with unchanged inputs remains unobserved. No cache quota, alternate cache home or additional caching service was added.
+Check the actual cache restore count and key. A corrected configuration can miss an old exact key or request dependencies that an earlier failed job never reached. SDK Manager metadata checks can occur while installed packages are reused. Wrapper, dependency and SDK/image caches have separate scopes. [Current caching policy](ci-free-tier.md#automatic-controls) · [Dated cache observations](validation.md#evidence-custody-and-remaining-limits)
 
 ### History scans and cleanup
 

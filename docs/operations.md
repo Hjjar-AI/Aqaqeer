@@ -8,7 +8,7 @@ For a shared pharmacy, use publication review’s explicit pin recovery. After r
 
 ## Current capabilities
 
-Creation, persistent admin authorization, catalog/availability editing, Telegram setup/publication, connection sharing, cached viewing/refresh, encrypted backup/restore and credential maintenance are implemented. Current results and limits belong in [validation](validation.md), remaining checks in [plan](plan.md). Demo requires no credentials; real credentials belong only in protected ignored storage.
+Use the [Arabic guide](user-guide-ar.md) for app actions and [validation](validation.md) for executed evidence.
 
 ## Telegram setup and publishing
 
@@ -22,17 +22,12 @@ Admins coordinate one publisher at a time. Telegram offers no guaranteed distrib
 
 ## Backup/restore
 
-Platform automatic backup/device transfer are excluded. The admin hub and onboarding provide explicit backup/restore. `.aqbak` uses an exact, unretained free-text passphrase of at least eight characters, confirmed twice on export. Complete encrypted-envelope cap is **64 MiB (67,108,864 bytes)**; connection/snapshot cap is **10 MiB**. New backups leave History on the phone that recorded it. Size/resource/cancellation/close failures preserve existing data and do not record success. See [formats](crypto/FORMATS.md) for resource constraints and [requirements](requirements.md#11-backup-and-restore) for full workflow/reminder rules.
+1. **Export.** Open the Admin hub and provide an exact separate passphrase of at least eight characters, confirmed twice. Keep it separately. The encrypted limit is 64 MiB (67,108,864 bytes). Success requires a full write and closed destination. The seven-day reminder counts from first local authorization or latest success, and dismissal snoozes it for seven days. Failed or cancelled exports leave the reminder unchanged. Its local timestamps stay out of backups and are cleared on leave.
+2. **Restore locally.** Use onboarding or the Admin hub. Confirm replacement and type the current pharmacy name when prompted. The app validates before replacing data. History stays on its recording device. A same-pharmacy restore preserves it. Confirmed different-pharmacy replacement clears the outgoing History. Legacy archived History is ignored. New phones generate a new installation identity.
+3. **Authorize and confirm the group.** Use the backed-up PIN for local work. For a shared pharmacy, verify the retained group and optionally replace the token for the same bot. A different bot/group requires credential maintenance. A missing or unreadable live snapshot leaves shared publication paused.
+4. **Reconcile before publishing.** Check uncertain attempts against live state before retry. If the live PIN differs, authorize with the current PIN. Reconciliation and confirmed replacement retain the live verifier, including when the backup contains a pending PIN change. Publish separately after review. Replacement advances from the live revision and parent.
 
-Capture catalog and tombstones, confirmed base, pending edits, uncertain attempt candidate/base/operation IDs/progress, credentials/key version and verifier consistently. Exclude active device identity, Keystore wrappers and adminMode; retain changes and timestamps without editor attribution. New phones generate a new installation identity and start with empty History. Restore validates older v1 archives and ignores their History rows. Restoring onto the same pharmacy preserves local History. Confirmed replacement with another pharmacy clears the outgoing History.
-
-Validate/decrypt/stage the supported initial payload before transactional replacement; never wipe first. Restore remains local and publication-paused. Reconcile uncertain attempts against live state before acknowledgment/replay. Existing live pharmacy reconciliation or confirmed replacement must preserve the **current live PIN verifier**, including against restored pending PIN changes, and require current-live-PIN authorization before publishing. Observing a changed live verifier revokes restored authorization. Replacement publishes live revision+1 with parent=live publishId; it never rewinds or automatically overwrites the group.
-
-A seven-day in-app reminder counts from first local admin authorization or the latest successful export. Dismissal snoozes seven days; cancelled/failed exports never advance it. Its timestamps are local, excluded from backups and cleared on leave.
-
-After restore, authorize using the backed-up PIN for local work. Confirm the retained group, optionally replacing the token for the same bot. If the live PIN differs, authorize again with that current PIN. Reconciliation never uploads: review the resulting pending changes and publish separately. A different bot/group or unreadable/missing live snapshot cannot silently resume shared publication.
-
-Manual refresh can try an available network even without Android validation; the saved-data indicator and automatic foreground/reconnect triggers still use validated connectivity. Clean devices can catch up across missed revisions; local work, rollbacks and publication branches retain strict review. Multiple stored publication attempts block publishing without deleting them.
+Platform automatic backup and device transfer are excluded. The archive contents, exclusions and staging rules are specified in the [backup contract](requirements.md#11-backup-and-restore) and [file formats](crypto/FORMATS.md). Manual refresh can try an available unvalidated network. Automatic triggers use validated connectivity. Clean devices can catch up across missed revisions. Local work, rollback, publication branches and multiple attempts require the [sync guards](requirements.md#8-sync-and-publishing).
 
 ## Credential maintenance
 

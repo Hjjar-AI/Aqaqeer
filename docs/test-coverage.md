@@ -4,7 +4,7 @@
 
 ## Evidence by revision and environment
 
-Use [validation](validation.md) for run outcomes and [build](build.md#hosted-emulator-screenshots-and-recordings) for current workflow selections and commands. The [backup/restore audit](validation.md#backuprestore-requirement-to-evidence-audit--2026-11-22) maps retained cases to specific acceptance boundaries.
+[Build](build.md#hosted-emulator-screenshots-and-recordings) owns workflow inputs. [Validation](validation.md) records execution and [maps backup evidence](validation.md#backuprestore-requirement-to-evidence-audit--2026-11-22) to acceptance boundaries.
 
 ## Android 6 preview
 
@@ -60,19 +60,15 @@ The illustration palette retry passed on Standard API 35 at `f08bebb`. Workflow 
 
 ## Focused Android follow-up — 2026-11-27
 
-Workflow 07 selects 11 new Standard methods and retains the expanded backup reminder and splash assertions. The provider fixture delivers part of a real CSV stream before failing. The Home cases exercise an active IME at 2× RTL text and a deliberately retained stale projection. Backup coverage follows the live PIN across restore review and a separate publication, and challenges reuse of a maintenance receipt from another operation. Report picker results pass through the actual activity-result contract; the test inspects the new A5 PDF and workbook for the selected rows.
+The API 35 Standard follow-up adds 11 methods for partial CSV provider failure, active IME at 2× RTL text, stale selection, restore/live PIN, cross-operation maintenance receipt rejection and real report picker/PDF/XLSX output. Demo and Standard splash checks retain separate cold/warm recordings at disabled and normal animation scales.
 
-The Reader cases use the real WorkManager scheduler with an offline snapshot transport. The emulator runner records a disconnected network, Battery Saver, the admitted attempt and killed PID, and the boot IDs around reboot. The retry test allows the normal five-to-seven-minute delay. Splash assertions check Compose frames and retain separate cold and warm native launch recordings with animations off and at normal scale. The recorded handoffs reached Demo Home and Standard setup. The verification record describes the native frame review.
-
-The focused batch has scoped passes for 32 Standard API 35 invocations and four Demo splash invocations across APIs 29 and 35. The final retry passed the Home keyboard section-switching and grouped stale-selection cases.
-
-Workflow 08 with `expected_certificate_sha256` blank passed the merged WorkManager manifest, runtime notice inspection and release startup on the published production revision. [Verification status](validation.md#focused-android-follow-up--2026-11-27)
+Reader lifecycle fixtures use real WorkManager and offline transport. The runner verifies network/power prerequisites, records the attempt, killed PID and boot IDs, and allows the five-to-seven-minute retry interval. Workflow 08 with `expected_certificate_sha256` blank checks the release manifest, runtime notices and startup. [Results by environment](validation.md#focused-android-follow-up--2026-11-27)
 
 ## Reader refresh scheduling — 2026-11-25
 
-Twelve JVM cases exercise the Reader coordinator with in-memory preferences, a mocked WorkManager boundary and controlled transport. They cover foreground reopens before the deadline, rescheduling after unchanged data, the manual cooldown after coordinator recreation, offline and unvalidated networks, the single short retry, persisted Telegram 429 delays, shared foreground/worker requests, missing pins, revoked credentials, loss of Reader eligibility and required updates. They also verify that a cached 429 leaves the last request time alone and a verified check from another path replaces a pending retry. Three JVM transport cases check admission ordering and confirm that rejected admission and a cached Telegram cooldown send zero requests. Two JVM presentation cases verify that a newer verified check clears a foreground refresh error, unrelated state retains it and a different pharmacy never displays it. Three Python cases cover packaged permission policy with synthetic manifests. One Android case commits a verified snapshot between browse sessions and checks marker retention in the two subsequent sessions.
-
-Workflow 03 passed both JVM suites for this batch. Workflow 07 passed the fetched-marker case and the focused Android follow-up established real WorkManager execution under the tested emulator conditions. [Hosted results](validation.md#focused-android-follow-up--2026-11-27)
+- **12 JVM coordinator cases.** With in-memory preferences and fake scheduling/transport, cover deadlines, reboot of the coordinator, offline/unvalidated network, retry, persisted 429, coalescing, missing pin/revoked credentials, lost eligibility and required updates. A cached 429 leaves last request time alone. A successful check supersedes a pending retry.
+- **3 JVM transport and 2 presentation cases.** Rejected admission and cached cooldown send zero requests. Only a newer verified check clears a foreground error, which remains pharmacy scoped.
+- **3 Python manifest cases and 1 Android case.** Check packaged permission policy. Commit a verified snapshot between browse sessions and verify markers persist across the next two sessions. [Executed evidence](validation.md#focused-android-follow-up--2026-11-27)
 
 ## Report accordion, advanced export and fixed A5 — 2026-11-25
 
@@ -137,12 +133,8 @@ See the [backup/restore audit](validation.md#backuprestore-requirement-to-eviden
 
 ## Resume protocol
 
-**Physical testing and local lint remain stopped.** Hosted configuration/results do not authorize local/device execution. Existing selected hosted emulator scope is documented in [build](build.md#manual-quality-and-security-workflows); no new broader-device or human-review campaign is required.
-
-On an authorized resume, verify current constructor/result/cleanup contracts before fixture development, finish the authorized files before their first run, and reconcile fresh per-case results with original failures/interruption evidence. Inspect or modify test source only with explicit authorization. Retain source/artifact/device/run provenance; stale reports, missing instrumentation and interrupted hosts are not passes.
-
-Physical helpers require the authorized serial and verified package/signer/install/run ownership. Use exact retries for unfinished cases; recheck ownership before delayed cleanup. See [operations](operations.md#verification-tools) for protected credentials and integration effects, and [build](build.md) for commands.
+Complete the authorized fixture batch before running it. Bind device work to the authorized serial and verify package/signer/install/run ownership before mutation or delayed cleanup. Retry exact incomplete or invalidated methods. Retain source/artifact/device provenance and original failure evidence. [Repository rules](../AGENTS.md) · [Commands](build.md) · [Credentials and integration effects](operations.md#verification-tools)
 
 ## Limits
 
-User-reported completion is distinguished from independently inspected per-case evidence. Additional Android/device/provider and human visual/print/spoken TalkBack acceptance are excluded from delivery gates, while their outcomes remain unverified. Extra-resource token-revocation/second-destination campaigns are not awaited. Production signing/update continuity remains open. No new execution results follow from this document cleanup.
+Keep authored methods, selected invocations, observed passes, skips and coverage distinct. Use per-case evidence for Android results and distinguish user reports from independent verification. [Open gates and deferred execution](plan.md#baseline-and-current-stop)
