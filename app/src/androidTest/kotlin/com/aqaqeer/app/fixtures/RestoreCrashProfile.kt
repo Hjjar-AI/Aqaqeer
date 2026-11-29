@@ -37,7 +37,7 @@ internal class RestoreCrashGate(private val marker: File, private val checkpoint
     val exporting get() = checkpoint.startsWith("export_")
     val sqlTable: String? get() = when (checkpoint) {
         "inside_sql_insert" -> "pharmacy"
-        "inside_sql_history" -> "history"
+        "inside_sql_pending" -> "pending_operations"
         else -> null
     }
     fun hit(name: String, proof: Map<String, Boolean> = emptyMap()) {

@@ -86,10 +86,12 @@ class RestoreProcessDeathInstrumentedTest {
                     "synthetic recovery history ".repeat(80) + i, donor.clock.instant(), null, null)
             })
         }
-        donor.backups.export(Uri.fromFile(archive), password(), password())
+        val current = File(donor.root, "current.aqbak")
+        donor.backups.export(Uri.fromFile(current), password(), password())
+        legacyBackupWithHistory(donor.factory, current, archive, password())
         assertTrue("Input checkpoint needs an archive larger than its prefix", archive.length() > 65536)
         val data = buildJsonObject {
-            put("tables", donor.tables())
+            put("tables", JsonObject(donor.tables() + ("history" to JsonArray(emptyList()))))
             put("active", donor.connection("active-connection")); put("setup", donor.connection("setup-connection"))
             put("pharmacyId", donor.ready().catalog.pharmacy!!.pharmacyId)
             put("requirements", donor.rawCredentials(listOf(donor.ready().catalog.pharmacy!!.pharmacyId))

@@ -193,14 +193,16 @@ class BackupRepository @Inject constructor(@param:ApplicationContext private val
                     if (before.first != null) { authorized(dao); require(dao.pharmacy()?.name == typedName && confirmedReplace) }
                     val device = requireNotNull(dao.deviceIdentity())
                     val target = db.openHelper.writableDatabase
+                    val samePharmacy = before.first?.pharmacyId == journal.pharmacyId
                     // The encrypted staging tables remain intact until the whole replacement commits.
-                    backupTables.keys.toList().asReversed().forEach { table -> target.execSQL("DELETE FROM `$table`") }
+                    backupTables.keys.toList().asReversed().forEach { table ->
+                        if (table != "history" || !samePharmacy) target.execSQL("DELETE FROM `$table`")
+                    }
                     copyCells(staged.openHelper.writableDatabase, target, checkpoint)
                     BackupArchive.materialize(target, checkpoint, validateUtf8 = false)
                     target.execSQL("DROP TABLE backup_cells")
                     dao.updateDeviceIdentity(device.copy(adminMode = false))
                     val previousControl = requireNotNull(dao.control())
-                    val samePharmacy = before.first?.pharmacyId == journal.pharmacyId
                     dao.control(LocalControl(lifecycle = h.lifecycle, restorePaused = true, restoreActivationId = journal.id,
                         firstAdminAt = if (samePharmacy) previousControl.firstAdminAt else null,
                         lastBackupAt = if (samePharmacy) previousControl.lastBackupAt else null,
@@ -302,7 +304,7 @@ class BackupRepository @Inject constructor(@param:ApplicationContext private val
     }
     private fun copyCells(source: SupportSQLiteDatabase, target: SupportSQLiteDatabase, check: () -> Unit) {
         target.execSQL("CREATE TABLE backup_cells(t TEXT NOT NULL,r INTEGER NOT NULL,c INTEGER NOT NULL,n INTEGER NOT NULL,v BLOB,PRIMARY KEY(t,r,c,n))")
-        source.query("SELECT t,r,c,n,v FROM backup_cells ORDER BY t,r,c,n").use { rows -> while (rows.moveToNext()) {
+        source.query("SELECT t,r,c,n,v FROM backup_cells WHERE t != 'history' ORDER BY t,r,c,n").use { rows -> while (rows.moveToNext()) {
             check(); target.execSQL("INSERT INTO backup_cells VALUES(?,?,?,?,?)", arrayOf<Any?>(rows.getString(0), rows.getLong(1), rows.getInt(2), rows.getInt(3), if (rows.isNull(4)) null else rows.getBlob(4)))
         } }
     }

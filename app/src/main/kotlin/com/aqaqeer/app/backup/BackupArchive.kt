@@ -36,6 +36,11 @@ internal object BackupArchive {
         out.write("{\"header\":${json.encodeToString(header)},\"tables\":{")
         backupTables.entries.forEachIndexed { tableIndex, (table, columns) ->
             if (tableIndex > 0) out.write(",")
+            if (table == "history") {
+                // Keep the required v1 table key without exporting device-local rows.
+                out.write("\"history\":[]")
+                return@forEachIndexed
+            }
             out.write("\"$table\":[")
             var previous = Long.MIN_VALUE; var first = true
             val expressions = columns.joinToString(",") { column ->

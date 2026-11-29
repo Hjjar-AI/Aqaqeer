@@ -32,12 +32,12 @@ internal object CsvCodec {
             account(`in`.read(bytes, offset, minOf(length, MAX_BYTES - count + 1)))
     }
 
-    fun read(input: InputStream, checkpoint: () -> Unit): CsvTable {
+    fun read(input: InputStream, checkpoint: () -> Unit): CsvTable = try {
         val runtime = Runtime.getRuntime()
         if (runtime.maxMemory() - (runtime.totalMemory() - runtime.freeMemory()) < 8L * MAX_BYTES + 16L * 1024 * 1024)
             throw CsvProblem("لا توجد ذاكرة كافية لمعاينة الملف بأمان")
         val decoder = Charsets.UTF_8.newDecoder().onMalformedInput(CodingErrorAction.REPORT).onUnmappableCharacter(CodingErrorAction.REPORT)
-        return InputStreamReader(BoundedInput(input), decoder).use { reader ->
+        InputStreamReader(BoundedInput(input), decoder).use { reader ->
             val maxHeaderChars = (medicationColumns.size + 5 + resultColumns.size) * (MAX_CELL_BYTES + 1)
             val source = java.io.PushbackReader(reader, maxHeaderChars)
             val prefix = StringBuilder()
@@ -133,6 +133,8 @@ internal object CsvCodec {
                 else CsvRecord(record.number, retained.map { record.cells[it] })
             })
         }
+    } catch (_: java.nio.charset.CharacterCodingException) {
+        throw CsvProblem("ترميز ملف CSV غير صالح. عند الحفظ من Excel اختر CSV UTF-8.")
     }
 
     fun write(output: OutputStream, rows: Sequence<List<String>>, spreadsheetSafe: Boolean, checkpoint: () -> Unit) {

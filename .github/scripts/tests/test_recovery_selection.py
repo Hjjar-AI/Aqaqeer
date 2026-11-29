@@ -35,7 +35,7 @@ class RecoverySelectionTest(unittest.TestCase):
 
     def test_resource_only_retry_omits_recovery_scenarios_and_retains_exact_method(self):
         self.assertEqual([], selection.selected_scenarios('none'))
-        method = 'measuredHistoryRoundTripsBelowBackupCap'
+        method = 'measuredLegacyHistoryRestoresBelowBackupCap'
         self.assertEqual([method], selection.selected_resources(method))
         self.assertEqual(list(selection.campaign.RESOURCE_METHODS), selection.selected_resources(''))
         for value in ('unknown', method + ',' + method, ' ' + method, method + ',', method + ';echo'):
@@ -43,7 +43,7 @@ class RecoverySelectionTest(unittest.TestCase):
                 selection.selected_resources(value)
 
     def test_resource_only_preparation_and_execution_keep_exact_retry_without_device_effects(self):
-        method = 'measuredHistoryRoundTripsBelowBackupCap'
+        method = 'measuredLegacyHistoryRestoresBelowBackupCap'
         environment = {'GITHUB_ACTIONS': 'true', 'RUNNER_ENVIRONMENT': 'github-hosted',
                        'CI_RECOVERY_SCENARIOS': 'none', 'CI_RECOVERY_RESOURCES': 'true',
                        'CI_RECOVERY_RESOURCE_METHODS': method}

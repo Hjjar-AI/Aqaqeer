@@ -12,11 +12,11 @@
     <string name="backup_connection_unconfirmed_message" formatted="false">"الاتصال غير مؤكّد على هذا الجهاز."</string>
     <string name="backup_continue_local_draft_action" formatted="false">"متابعة العمل بالمسودة المحلية"</string>
     <string name="backup_current_pharmacy_confirmation_label" formatted="false">"اكتب اسم الصيدلية الحالية للتأكيد"</string>
-    <string name="backup_export_contents_help" formatted="false">"تشمل البيانات وكل السجل المحلي والتعديلات والاتصال. لا تشمل تفويض الإدارة. احتفظ بالملف وعبارة مروره بأمان؛ لا يمكن استعادة عبارة مرور منسية."</string>
+    <string name="backup_export_contents_help" formatted="false">"تشمل بيانات الصيدلية والتعديلات والاتصال. يبقى السجل على هذا الجهاز، ويلزم التفويض من جديد بعد الاستعادة. احتفظ بالملف وعبارة مروره بأمان؛ لا يمكن استعادة عبارة مرور منسية."</string>
     <string name="backup_export_heading" formatted="false">"حفظ نسخة احتياطية"</string>
     <string name="backup_export_success_message" formatted="false">"حُفظت النسخة الاحتياطية المشفّرة"</string>
     <string name="backup_file_picker_failed_message" formatted="false">"تعذر فتح منتقي الملفات؛ حاول مجدداً"</string>
-    <string name="backup_file_size_limit_help" formatted="false">"الحد الأقصى للملف المشفّر 64 ميغابايت (67٬108٬864 بايت). لا تُحذف أجزاء من السجل لتقليل الحجم."</string>
+    <string name="backup_file_size_limit_help" formatted="false">"الحد الأقصى للملف المشفّر 64 ميغابايت (67٬108٬864 بايت)."</string>
     <string name="backup_group_confirmed_message" formatted="false">"تم تأكيد المجموعة؛ سيُفحص المنشور مجدداً عند المصالحة."</string>
     <string name="backup_inspect_reconciliation_action" formatted="false">"فحص المنشور ومراجعة المصالحة — دون نشر"</string>
     <string name="backup_operation_authentication_error" formatted="false">"عبارة المرور غير صحيحة أو الملف تالف"</string>
@@ -30,11 +30,11 @@
     <string name="backup_passphrase_min_length_error" formatted="false">"أدخل ثمانية محارف على الأقل دون حذف المسافات"</string>
     <string name="backup_passphrase_mismatch_error" formatted="false">"عبارتا المرور غير متطابقتين"</string>
     <string name="backup_reminder_export_action" formatted="false">"حفظ نسخة"</string>
-    <string name="backup_reminder_help" formatted="false">"احفظ بيانات هذا الجهاز وسجله وتعديلاته في ملف مشفّر."</string>
+    <string name="backup_reminder_help" formatted="false">"احفظ بيانات الصيدلية وتعديلاتها في ملف مشفّر."</string>
     <string name="backup_reminder_snooze_action" formatted="false">"ذكّرني بعد أسبوع"</string>
     <string name="backup_reminder_title" formatted="false">"حان وقت حفظ نسخة احتياطية"</string>
-    <string name="backup_replace_local_data_acknowledgement_label" formatted="false">"أفهم استبدال البيانات والتعديلات المحلية"</string>
-    <string name="backup_replace_local_data_warning_format">"ستُستبدل بيانات هذا الجهاز وسجله وتعديلاته غير المنشورة (%1$s). احفظ نسخة حالية أولاً إن احتجتها."</string>
+    <string name="backup_replace_local_data_acknowledgement_label" formatted="false">"أفهم استبدال البيانات والتعديلات وحذف السجل عند تغيير الصيدلية"</string>
+    <string name="backup_replace_local_data_warning_format">"ستُستبدل بيانات هذا الجهاز وتعديلاته غير المنشورة (%1$s). يبقى سجل الصيدلية نفسها، ويُحذف سجلها إذا استعدت صيدلية مختلفة. احفظ نسخة حالية أولاً إن احتجتها."</string>
     <string name="backup_replace_published_contents_label" formatted="false">"استبدال محتوى المنشور بالنسخة الاحتياطية بدلاً من دمج التعديلات"</string>
     <string name="backup_replacement_bot_token_help" formatted="false">"اتركه فارغاً للإبقاء على الاتصال. الانتقال إلى بوت أو مجموعة أخرى يحتاج ترحيل اتصال منفصلاً."</string>
     <string name="backup_replacement_bot_token_label" formatted="false">رمز بديل للبوت نفسه</string>

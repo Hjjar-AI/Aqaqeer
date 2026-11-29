@@ -56,7 +56,7 @@ class AcceptanceResourceInstrumentedTest {
         val root=File(base.noBackupFilesDir,"acceptance-$id").apply { mkdirs() }
         File(root,"$name.json").writeText(result.toString())
     }
-    @Test fun measuredHistoryRoundTripsBelowBackupCap(): Unit = runBlocking {
+    @Test fun measuredLegacyHistoryRestoresBelowBackupCap(): Unit = runBlocking {
         val measurements=mutableListOf<JsonElement>()
         val runtime = Runtime.getRuntime()
         report("roundtrips-progress", buildJsonObject { put("phase", "heap-precondition"); put("maxHeapBytes", runtime.maxMemory()) })
@@ -64,19 +64,24 @@ class AcceptanceResourceInstrumentedTest {
         for(rows in listOf(180,480)) {
             val donor=profile();seed(donor,rows)
             val count=donor.admin.transaction { it.historyCount() };val expected=digest(donor)
-            val file=File(donor.root,"measured-$rows.aqbak")
+            val current=File(donor.root,"current-$rows.aqbak")
+            val file=File(donor.root,"legacy-$rows.aqbak")
             System.gc();delay(200)
             val sampler=MemorySampler(base)
             var phase = "export"
             try {
-                donor.backups.export(Uri.fromFile(file),password,password)
+                donor.backups.export(Uri.fromFile(current),password,password)
+                assertTrue("New exports omit the seeded large History", current.length()<10L*1024*1024)
+                legacyBackupWithHistory(donor.factory,current,file,password)
                 assertTrue("Fixture must exceed snapshot cap",file.length()>10L*1024*1024)
                 assertTrue("Complete exported envelope must fit the backup reader",file.length()<=V1BackupEnvelope.LIMIT)
                 phase = "restore"
                 val restored=SuiteProfile().also { profiles+=it;it.ready() }
                 restored.backups.restore(Uri.fromFile(file),password,"",false)
-                assertEquals(count,restored.admin.transaction { it.historyCount() })
-                assertEquals(expected,digest(restored))
+                assertEquals(0,restored.admin.transaction { it.historyCount() })
+                assertEquals(donor.ready().catalog,restored.ready().catalog)
+                assertEquals(count,donor.admin.transaction { it.historyCount() })
+                assertEquals(expected,digest(donor))
                 assertFalse(restored.ready().admin);assertTrue(restored.ready().restorePaused)
                 measurements+=buildJsonObject { put("historyRows",rows);put("envelopeBytes",file.length());put("memory",sampler.finish()) }
                 phase = "verified"
@@ -89,11 +94,13 @@ class AcceptanceResourceInstrumentedTest {
                 })
             }
         }
-        report("roundtrips",buildJsonObject { put("measurements",JsonArray(measurements));put("historyPreserved",true) })
+        report("roundtrips",buildJsonObject { put("measurements",JsonArray(measurements));put("legacyHistoryIgnored",true);put("donorHistoryPreserved",true) })
     }
     @Test fun controlledHeapPressureRejectsBeforeReplacementAndRecoversAfterRelease(): Unit = runBlocking {
         val donor=profile();seed(donor,180)
-        val file=File(donor.root,"pressure.aqbak");donor.backups.export(Uri.fromFile(file),password,password)
+        val current=File(donor.root,"current-pressure.aqbak");donor.backups.export(Uri.fromFile(current),password,password)
+        val file=File(donor.root,"legacy-pressure.aqbak")
+        legacyBackupWithHistory(donor.factory,current,file,password)
         val target=profile();target.medication("Existing data must survive")
         val before=target.admin.transaction { dao ->
             listOf(dao.catalog(),dao.pending(),dao.attempts(),dao.historyCount(),dao.deviceIdentity(),dao.control(),dao.snapshotState())
@@ -152,7 +159,8 @@ class AcceptanceResourceInstrumentedTest {
         assertTrue("All controlled allocations must be collectible",releasedAllocations.all { it.get()==null })
         val retryHeadroom=releasedHeadroom()
         target.backups.restore(Uri.fromFile(file),password,"صيدلية الاختبار",true)
-        assertEquals(digest(donor),digest(target));assertTrue(target.ready().restorePaused)
+        assertEquals(0,target.admin.transaction { it.historyCount() })
+        assertEquals(donor.ready().catalog,target.ready().catalog);assertTrue(target.ready().restorePaused)
         report("pressure",buildJsonObject {
             put("envelopeBytes",file.length());put("headroomAtAttemptBytes",freeAtAttempt)
             put("resourceLimitObserved",rejected);put("existingStatePreserved",before==after)

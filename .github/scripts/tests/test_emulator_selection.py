@@ -145,6 +145,20 @@ class EmulatorSelectionTest(unittest.TestCase):
             self.assertEqual([], result['cases'])
             adb.assert_not_called()
 
+    def test_empty_default_batch_fails_before_device_access(self):
+        for flags, selection in ((['--suite', 'storage'], 'select_cases'),
+                                 (['--suite', 'standard', '--api23'], 'compatibility_cases')):
+            for selection_only in ([], ['--selection-only']):
+                with self.subTest(flags=flags, selection_only=selection_only), \
+                     tempfile.TemporaryDirectory() as directory, patch.object(runner, 'OUTPUT', Path(directory)), \
+                     patch.dict(os.environ, {}, clear=True), \
+                     patch.object(sys, 'argv', ['runner', *flags, *selection_only]), \
+                     patch.object(runner, selection, return_value=()), patch.object(runner, 'adb') as adb, \
+                     self.assertRaises(SystemExit) as error:
+                    runner.main()
+                self.assertEqual(2, error.exception.code)
+                adb.assert_not_called()
+
 
 if __name__ == '__main__':
     unittest.main()

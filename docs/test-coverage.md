@@ -18,6 +18,14 @@ The focused profiles check native splash, theme and Arabic text, search and dupl
 
 Workflow 07 `android7_boundary=true` selects the Standard cases on API 24 in place of the Android 6 profiles. The seven default cases cover default-network callbacks, platform PIN boot count, the public encrypted wire vectors, legacy splash, Gregorian date entry and picker, Arabic timezone search, and certificate-trust error mapping. Set `android7_retry_methods=ViewModelInstrumentedTest#android7ViewModelUsesDefaultNetworkCallback` to retry just the network case. The regular API 29/35 profiles retain their own inputs. [API 24 workflow inputs](build.md#hosted-emulator-screenshots-and-recordings)
 
+## History and backup policy
+
+For the affected Standard API 35 batch, use the following exact `retry_methods` with the inputs in the [plan](plan.md#next-hosted-selections-for-this-change).
+
+```text
+BackupRestoreInstrumentedTest#draftRoundTripRetainsPendingAndCatalogButExcludesHistoryIdentityAndAuthorization,BackupRestoreInstrumentedTest#legacyHistoryIsIgnoredAndRestoreKeepsOnlySamePharmacyLocalHistory,BackupRestoreInstrumentedTest#restoreReviewAndRepublicationRequireEachCurrentLivePin,BackupRestoreInstrumentedTest#restoreAcknowledgesAnAcceptedUncertainPinPublicationWithoutReplayingIt,BackupRestoreInstrumentedTest#restoreArchivesAnUnacceptedAttemptAndDropsItsPendingPinBeforeSeparatePublication,BackupReleaseRegressionInstrumentedTest#editDuringDestinationOpenDoesNotMixCapturedCatalogOrPendingWork,BackupReleaseRegressionInstrumentedTest#samePharmacyRestorePreservesTargetIdentityAndLocalReminderCheckpoints,BackupReleaseRegressionInstrumentedTest#differentPharmacyReplacementPreservesTargetIdentityAndResetsLocalReminders,BackupReleaseRegressionInstrumentedTest#higherRequiredAppVersionBlocksEditsAndPublicationButKeepsBackupExport,BackupReleaseRegressionInstrumentedTest#unsupportedRequiredSchemaBlocksEditsAndPublicationButKeepsBackupExport,ViewModelInstrumentedTest#restorePickerRequiresExactPharmacyAndAcknowledgmentAtLargeRtlText
+```
+
 ## Pre-production risk regressions — 2026-11-27
 
 Five added Standard Android methods cover both outcomes of an uncertain publication in a restored archive, separately exercise a higher minimum app version and unsupported schema with successful backup export and restore, and verify an over-limit PDF fails before touching an existing document. The restore fixtures exercise encrypted backups and offline authenticated read-back, compare exact pending and history changes, and assert upload and write counts before review and after separate publication. The PDF fixture measures forced-line spacing to establish the 1,000-page precondition and checks the real document provider's previous bytes.
@@ -85,7 +93,7 @@ One JVM method covers authorization lost after the picker result queues a report
 For these new Android methods, use workflow 07 with `demo_checks=false`, `standard_functional=true` and this exact `retry_methods` value on the default branch containing the changes.
 
 ```text
-BackupReleaseRegressionInstrumentedTest#editDuringDestinationOpenDoesNotMixCapturedCatalogHistoryOrPendingWork,PharmacySharingInstrumentedTest#authorizationLostDuringUploadRetainsAttemptAndRetryWritesOnce,ViewModelInstrumentedTest#restorePickerRequiresExactPharmacyAndAcknowledgmentAtLargeRtlText,LaunchSplashUiTest#readyDestinationTakesOverDuringSplashWithCurrentAnimationSetting
+BackupReleaseRegressionInstrumentedTest#editDuringDestinationOpenDoesNotMixCapturedCatalogOrPendingWork,PharmacySharingInstrumentedTest#authorizationLostDuringUploadRetainsAttemptAndRetryWritesOnce,ViewModelInstrumentedTest#restorePickerRequiresExactPharmacyAndAcknowledgmentAtLargeRtlText,LaunchSplashUiTest#readyDestinationTakesOverDuringSplashWithCurrentAnimationSetting
 ```
 
 ## Admin tools, accents and section switching — 2026-11-25

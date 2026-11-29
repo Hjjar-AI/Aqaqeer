@@ -167,16 +167,16 @@ STORAGE_CASES = (
     ('storage-BackupRestoreInstrumentedTest-restoreReviewAndRepublicationRequireEachCurrentLivePin', 'BackupRestoreInstrumentedTest#restoreReviewAndRepublicationRequireEachCurrentLivePin', False),
     ('storage-BackupRestoreInstrumentedTest-restoreAcknowledgesAnAcceptedUncertainPinPublicationWithoutReplayingIt', 'BackupRestoreInstrumentedTest#restoreAcknowledgesAnAcceptedUncertainPinPublicationWithoutReplayingIt', False),
     ('storage-BackupRestoreInstrumentedTest-restoreArchivesAnUnacceptedAttemptAndDropsItsPendingPinBeforeSeparatePublication', 'BackupRestoreInstrumentedTest#restoreArchivesAnUnacceptedAttemptAndDropsItsPendingPinBeforeSeparatePublication', False),
-    ('storage-BackupRestoreInstrumentedTest-draftRoundTripRetainsHistoryPendingAndCatalogButExcludesIdentityAndAuthorization', 'BackupRestoreInstrumentedTest#draftRoundTripRetainsHistoryPendingAndCatalogButExcludesIdentityAndAuthorization', False),
+    ('storage-BackupRestoreInstrumentedTest-draftRoundTripRetainsPendingAndCatalogButExcludesHistoryIdentityAndAuthorization', 'BackupRestoreInstrumentedTest#draftRoundTripRetainsPendingAndCatalogButExcludesHistoryIdentityAndAuthorization', False),
     ('storage-BackupRestoreInstrumentedTest-wrongPassphraseCorruptionAndMissingConfirmationPreserveExistingData', 'BackupRestoreInstrumentedTest#wrongPassphraseCorruptionAndMissingConfirmationPreserveExistingData', False),
     ('storage-BackupRestoreInstrumentedTest-successfulCloseAdvancesReminderButFailedExportDoesNot', 'BackupRestoreInstrumentedTest#successfulCloseAdvancesReminderButFailedExportDoesNot', False),
     ('storage-BackupRestoreInstrumentedTest-readersCannotExportOrReplaceConfiguredCatalog', 'BackupRestoreInstrumentedTest#readersCannotExportOrReplaceConfiguredCatalog', False),
     ('storage-BackupRestoreInstrumentedTest-cancellationAndMismatchedPassphrasesEraseInputsAndDoNotAdvanceSuccess', 'BackupRestoreInstrumentedTest#cancellationAndMismatchedPassphrasesEraseInputsAndDoNotAdvanceSuccess', False),
     ('storage-BackupRestoreInstrumentedTest-sharedRestoreRetainsCredentialsButPausesAutomaticPublicationAndRevokesAdmin', 'BackupRestoreInstrumentedTest#sharedRestoreRetainsCredentialsButPausesAutomaticPublicationAndRevokesAdmin', False),
     ('storage-BackupRestoreInstrumentedTest-androidStreamingEnvelopeAuthenticatesUnicodeAndRejectsInsufficientWorkspace', 'BackupRestoreInstrumentedTest#androidStreamingEnvelopeAuthenticatesUnicodeAndRejectsInsufficientWorkspace', False),
-    ('storage-BackupRestoreInstrumentedTest-historyAboveSnapshotLimitSurvivesArchiveAndRepositoryRoundTrip', 'BackupRestoreInstrumentedTest#historyAboveSnapshotLimitSurvivesArchiveAndRepositoryRoundTrip', False),
+    ('storage-BackupRestoreInstrumentedTest-legacyHistoryIsIgnoredAndRestoreKeepsOnlySamePharmacyLocalHistory', 'BackupRestoreInstrumentedTest#legacyHistoryIsIgnoredAndRestoreKeepsOnlySamePharmacyLocalHistory', False),
     ('storage-BackupReleaseRegressionInstrumentedTest-destinationCloseFailureRetainsDataAndDoesNotRecordSuccessfulBackup', 'BackupReleaseRegressionInstrumentedTest#destinationCloseFailureRetainsDataAndDoesNotRecordSuccessfulBackup', False),
-    ('storage-BackupReleaseRegressionInstrumentedTest-editDuringDestinationOpenDoesNotMixCapturedCatalogHistoryOrPendingWork', 'BackupReleaseRegressionInstrumentedTest#editDuringDestinationOpenDoesNotMixCapturedCatalogHistoryOrPendingWork', False),
+    ('storage-BackupReleaseRegressionInstrumentedTest-editDuringDestinationOpenDoesNotMixCapturedCatalogOrPendingWork', 'BackupReleaseRegressionInstrumentedTest#editDuringDestinationOpenDoesNotMixCapturedCatalogOrPendingWork', False),
     ('storage-BackupReleaseRegressionInstrumentedTest-nullDestinationAndWriteFailureLeaveTheEntireExistingStateUntouched', 'BackupReleaseRegressionInstrumentedTest#nullDestinationAndWriteFailureLeaveTheEntireExistingStateUntouched', False),
     ('storage-BackupReleaseRegressionInstrumentedTest-cancellationDuringDestinationWriteClosesOutputWithoutAdvancingSuccess', 'BackupReleaseRegressionInstrumentedTest#cancellationDuringDestinationWriteClosesOutputWithoutAdvancingSuccess', False),
     ('storage-BackupReleaseRegressionInstrumentedTest-samePharmacyRestorePreservesTargetIdentityAndLocalReminderCheckpoints', 'BackupReleaseRegressionInstrumentedTest#samePharmacyRestorePreservesTargetIdentityAndLocalReminderCheckpoints', False),
@@ -352,7 +352,7 @@ ANDROID6_CASE_NAMES = {
         'Reports-ReportExportsInstrumented-filteredSnapshotDrivesBothFormatsWithoutChangingCatalogOrPendingWork',
         'storage-StorageInstrumentedTest-encryptedRoomDatabaseReopensWithTheSameKeystoreWrappedKey',
         'storage-StorageInstrumentedTest-secureStoreUsesFreshNoncesAndNeedsNoUserAuthentication',
-        'storage-BackupRestoreInstrumentedTest-draftRoundTripRetainsHistoryPendingAndCatalogButExcludesIdentityAndAuthorization',
+        'storage-BackupRestoreInstrumentedTest-draftRoundTripRetainsPendingAndCatalogButExcludesHistoryIdentityAndAuthorization',
         'storage-BackupRestoreInstrumentedTest-wrongPassphraseCorruptionAndMissingConfirmationPreserveExistingData',
         'storage-BackupReleaseRegressionInstrumentedTest-repeatedExportsUseFreshEncryptionAndBothAuthenticateWithExactUnicodePassphrase',
         'ui-HomeBarPlacementUiTest-switchingTopSectionsWithKeyboardOpenPreservesQueryAndCursorAtLargeRtlText',
@@ -783,12 +783,21 @@ def main():
         parser.error('CI_ANDROID6_EXCHANGE_ONLY must be false or true with a Standard backup exchange phase')
     if phase in ('peer', 'return'):
         OUTPUT /= f'exchange-{phase}'
+    retry_methods = ''
     if args.api23 or args.api24 or phase != 'none':
         cases = compatibility_cases(args.suite, 24 if args.api24 else 23, phase, exchange_only == 'true')
         if args.api24:
-            cases = filter_retry_cases(cases, cases, os.environ.get('CI_ANDROID7_RETRY_METHODS', ''))
+            retry_methods = os.environ.get('CI_ANDROID7_RETRY_METHODS', '')
+            cases = filter_retry_cases(cases, cases, retry_methods)
     else:
-        cases = select_cases(args.suite, os.environ.get('CI_DEMO_RETRY_METHODS' if args.suite == 'demo' else 'CI_RETRY_METHODS', ''))
+        retry_methods = os.environ.get('CI_DEMO_RETRY_METHODS' if args.suite == 'demo' else 'CI_RETRY_METHODS', '')
+        cases = select_cases(args.suite, retry_methods)
+    if not cases and not retry_methods:
+        message = f'Expected at least one check for the {args.suite} batch without a retry selector'
+        OUTPUT.mkdir(parents=True, exist_ok=True)
+        save_results(args.suite, cases, [], [])
+        (OUTPUT / 'results.md').write_text(f'Selection failed: {message}.\n')
+        parser.error(message)
     if args.selection_only:
         with Path(os.environ['GITHUB_OUTPUT']).open('a') as output:
             output.write('has_checks=' + ('true' if cases else 'false') + '\n')

@@ -4,6 +4,10 @@
 
 The November 29 logo raster review confirmed six isolated silver counter strokes, a raised 124 × 124 px round tablet with a vertical split, the opened upper contacts, retained baseline joins, and clearance above both ring tops. Pixel comparison confirmed the 1143 × 1143 RGBA default master uses the approved side-cropped artwork at its original scale. Foreground pixels reach both sides. Source review confirmed both manifest icon entries point to the same zero-inset bitmap drawable. Android and packaged rendering of this revision remain unverified. [Artwork provenance](../assets/branding/launcher-revision.md)
 
+## Private release preparation
+
+The owner confirmed access to the original production signing-key backup on separate storage and its recovery password. This is an owner confirmation. Earlier candidate 0.0.33 remains evidence of its recorded source and signing. The current backup and CSV changes need a new signed artifact and private verification. History-related restore evidence below describes the earlier archive behavior. Repository integrity, local links, parsed CI policy, source selector resolution and whitespace checks passed. The affected tests were updated and execution remains stopped. Authored regression coverage and the next workflow inputs are listed in the [plan](plan.md#next-hosted-selections-for-this-change).
+
 ## Android 6 preview source review — 2026-11-28
 
 Source changes start at `3c47a6d`. Static inspection confirmed the literal minimum SDK of 23, four shared PBKDF2 call sites, first-entry precedence in Demo history's medication options, valid resource references, four static font weights, 557 Arabic timezone entries, and matching upstream license bytes. Parsed CI policy passed for all 16 workflows, and all 20 focused Android method selectors resolve to source declarations.

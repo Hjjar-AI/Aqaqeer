@@ -10,7 +10,9 @@ import com.aqaqeer.app.admin.*
 import com.aqaqeer.app.data.*
 import com.aqaqeer.app.fixtures.SuiteProfile
 import com.aqaqeer.app.reports.*
+import com.aqaqeer.app.security.files.V1BackupEnvelope
 import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.*
 import org.junit.*
 import org.junit.Assert.*
 import java.io.File
@@ -80,9 +82,17 @@ class DemoParityInstrumentedTest {
         DemoSession.edit { c, _, _, _ -> c.copy(medications = c.medications.mapIndexed { i, med -> if (i == 0) med.copy(note = "demo archive") else med }) }
         val saved = DemoSession.authorized(); val target = document(); val files = DemoFiles(profile.context)
         files.exportBackup(target, "demo backup pass".toCharArray(), "demo backup pass".toCharArray())
+        val input = requireNotNull(profile.context.contentResolver.openInputStream(target))
+        V1BackupEnvelope().read(input, profile.root, "demo backup pass".toCharArray()).use { archive ->
+            val payload = archive.input().bufferedReader(Charsets.UTF_8).use { it.readText() }
+            assertTrue(Json.parseToJsonElement(payload).jsonObject.getValue("history").jsonArray.isEmpty())
+        }
         DemoSession.publish()
+        val localHistory = DemoSession.initialize().history
+        assertTrue(localHistory.isNotEmpty())
         files.restoreBackup(target, "demo backup pass".toCharArray(), saved.catalog.pharmacy!!.name, true)
         assertEquals(saved.catalog, DemoSession.initialize().catalog)
+        assertEquals(localHistory, DemoSession.initialize().history)
         assertFalse(DemoSession.initialize().admin); assertTrue(DemoSession.initialize().restorePaused)
         assertEquals(installed, profile.admin.transaction { Triple(it.catalog(), it.deviceIdentity(), it.pending()) })
     }

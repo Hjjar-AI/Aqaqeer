@@ -22,10 +22,7 @@ import java.util.Base64
     val id: String, val operationId: String?, val entityType: String, val entityId: String,
     val entityName: String, val field: String, val oldValue: String?, val newValue: String?,
     val editedAt: String?, val observedAt: String?, val publishedRevision: Long?,
-) {
-    fun entry() = HistoryEntry(id, operationId, entityType, entityId, entityName, field, oldValue, newValue,
-        editedAt?.let(Instant::parse), observedAt?.let(Instant::parse), publishedRevision)
-}
+)
 @Serializable private data class DemoArchive(
     val kind: String, val catalog: CatalogSnapshot, val confirmed: CatalogSnapshot,
     val publishedAt: String, val revision: Long,
@@ -64,9 +61,7 @@ internal class DemoFiles(private val context: Context) {
         val session = DemoSession.authorized()
         val archive = DemoArchive(kind = "aqaqeer-demo-only-v1", catalog = session.catalog, confirmed = session.initial,
             publishedAt = session.publishedAt.toString(), revision = session.revision,
-            history = session.history.map { entry -> DemoHistoryRecord(entry.id, entry.operationId, entry.entityType,
-                entry.entityId, entry.entityName, entry.field, entry.oldValue, entry.newValue,
-                entry.editedAt?.toString(), entry.observedAt?.toString(), entry.publishedRevision) })
+            history = emptyList())
         val root = File(context.noBackupFilesDir, "demo-file-staging").apply { check(isDirectory || mkdir()) }
         val encrypted = File.createTempFile("demo-", ".envelope", root)
         try {
@@ -101,9 +96,8 @@ internal class DemoFiles(private val context: Context) {
         adminRequire(confirmed && typedName == current.catalog.pharmacy?.name)
         val archive = try { readArchive(requireNotNull(context.contentResolver.openInputStream(uri)), password) }
             finally { password.fill('\u0000') }
-        val history = archive.history.map { it.entry() }
         currentCoroutineContext().ensureActive()
-        DemoSession.restore(archive.catalog, archive.confirmed, history, current.workspaceId, Instant.parse(archive.publishedAt), archive.revision)
+        DemoSession.restore(archive.catalog, archive.confirmed, current.workspaceId, Instant.parse(archive.publishedAt), archive.revision)
     }
     companion object { private const val FAKE_TOKEN = "DEMO_ONLY_NO_TELEGRAM_ACCESS" }
 }

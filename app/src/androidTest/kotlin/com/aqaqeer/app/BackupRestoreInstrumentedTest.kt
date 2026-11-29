@@ -23,16 +23,18 @@ class BackupRestoreInstrumentedTest {
     @After fun cleanup() { profiles.asReversed().forEach { it.close() } }
     private val password get() = " exact 😀 backup ".toCharArray()
     private suspend fun export(p: SuiteProfile): File = File(p.root, "roundtrip.aqbak").also { p.backups.export(Uri.fromFile(it), password, password) }
-    @Test fun draftRoundTripRetainsHistoryPendingAndCatalogButExcludesIdentityAndAuthorization(): Unit = runBlocking {
+    @Test fun draftRoundTripRetainsPendingAndCatalogButExcludesHistoryIdentityAndAuthorization(): Unit = runBlocking {
         val owner = profile(); owner.medication()
         val before = owner.admin.transaction { Triple(it.catalog(), it.pending(), it.historyCount()) }
         val file = export(owner)
+        assertTrue(before.third > 0)
+        assertEquals(before.third, owner.admin.transaction { it.historyCount() })
         val reader = profile(false); val identity = reader.admin.transaction { it.deviceIdentity()!!.id }
         val pass = password
         reader.backups.restore(Uri.fromFile(file), pass, "", false)
         assertTrue(pass.all { it == '\u0000' })
         reader.admin.transaction { dao ->
-            assertEquals(before.first, dao.catalog()); assertEquals(before.second, dao.pending()); assertEquals(before.third, dao.historyCount())
+            assertEquals(before.first, dao.catalog()); assertEquals(before.second, dao.pending()); assertEquals(0, dao.historyCount())
             assertEquals(identity, dao.deviceIdentity()!!.id); assertFalse(dao.deviceIdentity()!!.adminMode)
             val control = dao.control()!!
             assertTrue(control.restorePaused); assertNull(control.restoreActivationId)
@@ -221,9 +223,7 @@ class BackupRestoreInstrumentedTest {
             assertEquals(acceptedPin, dao.pharmacy()?.adminPinVerifier)
             assertEquals(retained, dao.pending().map { it.id }.toSet())
             val history = dao.history()
-            included.forEach { operation ->
-                assertTrue(history.any { it.operationId == operation.id && it.publishedRevision == accepted.publication.revision })
-            }
+            assertTrue(history.none { entry -> included.any { it.id == entry.operationId } })
             assertEquals(1, history.count { it.field == "recoveryCandidate" && it.entityId == attempt.publishId })
             assertEquals("Included before the lost response", dao.catalog().medications.single { it.id == medication.id }.note)
             assertEquals(draft.brand, dao.catalog().medications.single().brand)
@@ -317,7 +317,7 @@ class BackupRestoreInstrumentedTest {
             assertEquals("Retain local draft", merged.note)
             assertEquals("Retain live edit", merged.brand)
             val history = dao.history()
-            assertTrue(history.any { it.operationId == pin.id && it.publishedRevision == null })
+            assertTrue(history.none { it.operationId == pin.id })
             assertEquals(attempt.candidatePayloadJson,
                 history.single { it.field == "recoveryCandidate" && it.entityId == attempt.publishId }.newValue)
         }
@@ -346,18 +346,35 @@ class BackupRestoreInstrumentedTest {
             runBlocking { V1BackupEnvelope { 0 }.read(file.inputStream(), p.root, password) }
         }.error)
     }
-    @Test fun historyAboveSnapshotLimitSurvivesArchiveAndRepositoryRoundTrip(): Unit = runBlocking {
-        val p = profile(); val med = p.medication()
-        p.admin.transaction { dao ->
-            dao.insertHistory((0 until 180).map { HistoryEntry(newId(),null,"medication",med.id,MedicationPresentation.identity(med),"note",null,
-                "x".repeat(65536),null,p.clock.instant(),null) })
+    @Test fun legacyHistoryIsIgnoredAndRestoreKeepsOnlySamePharmacyLocalHistory(): Unit = runBlocking {
+        val owner = profile()
+        val medication = owner.medication()
+        val captured = owner.admin.transaction { Triple(it.catalog(), it.pending(), it.history()) }
+        assertTrue(captured.third.isNotEmpty())
+        val legacy = File(owner.root, "legacy.aqbak")
+        legacyBackupWithHistory(owner.factory, export(owner), legacy, password)
+
+        owner.admin.saveMedication(medication.copy(note = "Edited on this device after backup"))
+        val localHistory = owner.admin.transaction { it.history() }
+        assertNotEquals(captured.third, localHistory)
+        val name = requireNotNull(captured.first.pharmacy).name
+        owner.backups.restore(Uri.fromFile(legacy), password, name, true)
+        owner.admin.transaction { dao ->
+            assertEquals(captured.first, dao.catalog())
+            assertEquals(captured.second, dao.pending())
+            assertEquals(localHistory, dao.history())
         }
-        val before = p.admin.transaction { it.historyCount() }
-        val file = export(p); assertTrue(file.length() > 10L * 1024 * 1024)
-        val restored = profile(false); restored.backups.restore(Uri.fromFile(file), password, "", false)
-        assertEquals(before, restored.admin.transaction { it.historyCount() })
-        restored.admin.transaction { dao ->
-            dao.backupCursor(androidx.sqlite.db.SimpleSQLiteQuery("SELECT MAX(length(newValue)) FROM history")).use { c -> c.moveToFirst(); assertEquals(65536, c.getInt(0)) }
+
+        val other = profile()
+        other.medication("From the outgoing pharmacy")
+        val otherPharmacy = requireNotNull(other.ready().catalog.pharmacy)
+        assertNotEquals(captured.first.pharmacy?.pharmacyId, otherPharmacy.pharmacyId)
+        assertTrue(other.admin.transaction { it.historyCount() } > 0)
+        other.backups.restore(Uri.fromFile(legacy), password, otherPharmacy.name, true)
+        other.admin.transaction { dao ->
+            assertEquals(captured.first, dao.catalog())
+            assertEquals(captured.second, dao.pending())
+            assertTrue(dao.history().isEmpty())
         }
     }
 }

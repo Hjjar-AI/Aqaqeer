@@ -38,7 +38,7 @@ class BackupReleaseRegressionInstrumentedTest {
         p.backups.export(Uri.fromFile(it), password, password)
     }
 
-    @Test fun editDuringDestinationOpenDoesNotMixCapturedCatalogHistoryOrPendingWork(): Unit = runBlocking {
+    @Test fun editDuringDestinationOpenDoesNotMixCapturedCatalogOrPendingWork(): Unit = runBlocking {
         val owner = profile()
         val medication = owner.medication()
         val captured = owner.admin.transaction { Triple(it.catalog(), it.pending(), it.history()) }
@@ -63,7 +63,8 @@ class BackupReleaseRegressionInstrumentedTest {
         val restored = profile(create = false)
         restored.backups.restore(Uri.fromFile(file), password, "", false)
         restored.admin.transaction { dao ->
-            assertEquals(captured, Triple(dao.catalog(), dao.pending(), dao.history()))
+            assertEquals(captured.first to captured.second, dao.catalog() to dao.pending())
+            assertTrue(dao.history().isEmpty())
             assertTrue(requireNotNull(dao.control()).restorePaused)
         }
     }
@@ -124,10 +125,13 @@ class BackupReleaseRegressionInstrumentedTest {
             firstAdminAt = 100, lastBackupAt = 200, backupDismissedAt = 300)) }
         val identity = p.admin.transaction { it.deviceIdentity()!!.id }
         p.admin.saveMedication(med.copy(note = "later local edit"))
+        val history = p.admin.transaction { it.history() }
+        assertTrue(history.any { it.newValue?.contains("later local edit") == true })
         p.backups.restore(Uri.fromFile(file), password, "صيدلية الاختبار", true)
         p.admin.transaction { dao ->
             assertEquals(identity, dao.deviceIdentity()!!.id); assertFalse(dao.deviceIdentity()!!.adminMode)
             assertNull(dao.catalog().medications.single().note)
+            assertEquals(history, dao.history())
             assertEquals(100L, dao.control()!!.firstAdminAt); assertEquals(200L, dao.control()!!.lastBackupAt)
             assertEquals(300L, dao.control()!!.backupDismissedAt); assertTrue(dao.control()!!.restorePaused)
         }
@@ -140,6 +144,7 @@ class BackupReleaseRegressionInstrumentedTest {
         val targetId = target.admin.transaction { it.pharmacy()!!.pharmacyId }
         assertNotEquals(donorId, targetId)
         val identity = target.admin.transaction { it.deviceIdentity()!!.id }
+        assertTrue(target.admin.transaction { it.historyCount() } > 0)
         target.backups.restore(Uri.fromFile(file), password, "صيدلية الاختبار", true)
         target.admin.transaction { dao ->
             assertEquals(donorId, dao.pharmacy()!!.pharmacyId); assertEquals(identity, dao.deviceIdentity()!!.id)
@@ -147,6 +152,7 @@ class BackupReleaseRegressionInstrumentedTest {
             assertNull(dao.control()!!.firstAdminAt); assertNull(dao.control()!!.lastBackupAt)
             assertNull(dao.control()!!.backupDismissedAt)
             assertEquals("donor", dao.catalog().medications.single().genericEn)
+            assertTrue(dao.history().isEmpty())
         }
     }
 
@@ -207,7 +213,10 @@ class BackupReleaseRegressionInstrumentedTest {
 
         val restored = profile(false)
         restored.backups.restore(Uri.fromFile(file), password, "", false)
-        assertEquals(capture, restored.admin.transaction { Triple(it.catalog(), it.pending(), it.history()) })
+        restored.admin.transaction { dao ->
+            assertEquals(capture.first to capture.second, dao.catalog() to dao.pending())
+            assertTrue(dao.history().isEmpty())
+        }
         val known = requireNotNull(restored.requirements.read(pharmacy.pharmacyId))
         assertEquals(compatibility.schemaVersion, known.schemaVersion)
         assertEquals(compatibility.minVersionCode, known.minVersionCode)

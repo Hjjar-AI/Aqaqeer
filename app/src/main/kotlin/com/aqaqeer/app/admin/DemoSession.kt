@@ -52,13 +52,13 @@ internal object DemoSession {
     }
     @Synchronized fun resumeRestore() { mutable.value = authorized().copy(restorePaused = false) }
     @Synchronized fun rotateConnection() { val current = authorized(); mutable.value = current.copy(connected = true, keyVersion = current.keyVersion + 1) }
-    @Synchronized fun restore(catalog: CatalogSnapshot, confirmed: CatalogSnapshot, history: List<HistoryEntry>, expectedWorkspace: String, publishedAt: Instant, revision: Long) {
+    @Synchronized fun restore(catalog: CatalogSnapshot, confirmed: CatalogSnapshot, expectedWorkspace: String, publishedAt: Instant, revision: Long) {
         val current = authorized()
         adminCheck(current.workspaceId == expectedWorkspace)
         CatalogRules.validate(catalog); CatalogRules.validate(confirmed)
         adminCheck(catalog.pharmacy?.pharmacyId == current.catalog.pharmacy?.pharmacyId && confirmed.pharmacy?.pharmacyId == catalog.pharmacy?.pharmacyId)
         val now = Instant.now()
-        mutable.value = current.copy(catalog = catalog, initial = confirmed, history = history, admin = false, restorePaused = true,
+        mutable.value = current.copy(catalog = catalog, initial = confirmed, admin = false, restorePaused = true,
             publishedAt = publishedAt, revision = revision, refreshedAt = now, reconnectQueued = false,
             workspaceId = UUID.randomUUID().toString(), pending = CatalogEdits.diff(confirmed, catalog, now, null, UUID.randomUUID().toString()))
     }

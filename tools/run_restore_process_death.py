@@ -19,11 +19,11 @@ PACKAGE = "com.aqaqeer.app.verification.creation.debug"
 TEST_PACKAGE = PACKAGE + ".test"
 RUNNER = TEST_PACKAGE + "/com.aqaqeer.app.SuiteRunner"
 CLASS = "com.aqaqeer.app.RestoreProcessDeathInstrumentedTest#phase"
-RESOURCE_METHODS = ("measuredHistoryRoundTripsBelowBackupCap", "controlledHeapPressureRejectsBeforeReplacementAndRecoversAfterRelease")
+RESOURCE_METHODS = ("measuredLegacyHistoryRestoresBelowBackupCap", "controlledHeapPressureRejectsBeforeReplacementAndRecoversAfterRelease")
 CHECKPOINTS = ("during_input", "before_journal", "after_journal", "before_activation",
                "after_active", "after_setup", "after_pending", "after_requirements", "before_stage_cleanup",
-               "inside_sql_insert", "inside_sql_history")
-EARLY = frozenset((*CHECKPOINTS[:3], "inside_sql_insert", "inside_sql_history"))
+               "inside_sql_insert", "inside_sql_pending")
+EARLY = frozenset((*CHECKPOINTS[:3], "inside_sql_insert", "inside_sql_pending"))
 APKS = ("app/build/outputs/apk/standard/debug/app-standard-debug.apk",
         "app/build/outputs/apk/androidTest/standard/debug/app-standard-debug-androidTest.apk")
 
@@ -277,7 +277,7 @@ def main():
                            "api": adb("shell", "getprop", "ro.build.version.sdk").stdout.strip(),
                            "dalvikHeapSize": adb("shell", "getprop", "dalvik.vm.heapsize").stdout.strip(),
                            "dalvikHeapGrowthLimit": adb("shell", "getprop", "dalvik.vm.heapgrowthlimit").stdout.strip()})
-        if args.hosted_emulator and args.resource_tests and "measuredHistoryRoundTripsBelowBackupCap" in resource_methods:
+        if args.hosted_emulator and args.resource_tests and "measuredLegacyHistoryRestoresBelowBackupCap" in resource_methods:
             (evidence / "provenance.json").write_text(json.dumps(provenance, indent=2) + "\n")
             provenance["resourceHeapSetup"] = configure_hosted_resource_heap(adb, args.serial)
             provenance["dalvikHeapGrowthLimit"] = adb("shell", "getprop", "dalvik.vm.heapgrowthlimit").stdout.strip()

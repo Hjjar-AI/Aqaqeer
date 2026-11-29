@@ -12,7 +12,7 @@
 
 Aqaqeer is an Android app with an Arabic RTL interface and support for Arabic and English medication names. Each phone holds one pharmacy, with independent availability states across 1–5 sections. Browsing and local administration work offline; connected phones exchange encrypted snapshots through a dedicated private Telegram group and bot.
 
-The app tracks availability, not quantities or inventory transactions. It does not manage patients, prescribing or billing. The **Android 6.0 / API 23 preview** passed emulator verification. Production-signed APKs are pending. When available, choose the universal APK if you are unsure which ARM version your phone uses.
+The app tracks availability, not quantities or inventory transactions. It does not manage patients, prescribing or billing. The **Android 6.0 / API 23 preview** passed emulator verification. A historical production-signed candidate (0.0.33) passed signing and APK checks. The first public release and an in-place signed update rehearsal are pending. [Candidate evidence](docs/validation.md#hosted-completion-batch--2026-11-24) When available, choose the universal APK if you are unsure which ARM version your phone uses.
 
 ## What you can do
 
@@ -90,7 +90,7 @@ See the [complete workflow guide](docs/build.md#manual-quality-and-security-work
 - **Encrypted local storage:** Room/SQLCipher stores pharmacy data, with keys protected by Android Keystore. Explicit encrypted backups are separate from connection files.
 - **Coordinated publication:** admins must coordinate publishing. Telegram sharing provides no distributed lock or guaranteed atomic concurrent writes.
 - **Trusted participants:** connected phones share Telegram credentials and a snapshot key. Reader/admin restrictions are enforced by the app, not cryptographically by Telegram.
-- **Local History:** History belongs to each installation and is included in its explicit backup, not shared snapshots. A newly joined phone receives the current catalog without earlier History.
+- **Local History:** History stays on the phone where it was recorded. A newly joined or restored phone starts without another phone’s History.
 - **Initial version-1 formats:** the current database and file definitions target fresh installations. Earlier development databases/files have no conversion path; incompatible data is rejected without automatic wiping.
 
 Exact compatibility, encryption, size limits and recovery rules live in the [requirements](docs/requirements.md) and [file contracts](docs/crypto/READERS.md).

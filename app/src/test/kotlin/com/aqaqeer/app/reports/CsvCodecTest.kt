@@ -29,9 +29,10 @@ class CsvCodecTest {
         }
     }
     @Test fun invalidUtf8IsNotReplaced() {
-        assertThrows(java.nio.charset.CharacterCodingException::class.java) {
+        val error = assertThrows(CsvProblem::class.java) {
             CsvCodec.read(("nameEn\n".toByteArray() + byteArrayOf(0xc3.toByte(), 0x28)).inputStream()) {}
         }
+        assertTrue(error.reason.contains("CSV UTF-8"))
     }
     @Test fun cellLimitUsesUtf8BytesAndAcceptsExactBoundary() {
         assertEquals(65536, read("note\n" + "a".repeat(65536)).records.single().cells.single().length)

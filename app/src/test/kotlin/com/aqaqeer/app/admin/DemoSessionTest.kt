@@ -127,7 +127,11 @@ class DemoSessionTest {
     }
     @Test fun restoredWorkRevokesAdminAndRequiresReviewBeforePublishing() {
         DemoSession.setAdmin(true); editNote("restored draft"); val archive = state()
-        DemoSession.restore(archive.catalog, archive.initial, archive.history, archive.workspaceId, archive.publishedAt, archive.revision)
+        editNote("kept only in local history")
+        val localHistory = state().history
+        assertNotEquals(archive.history, localHistory)
+        DemoSession.restore(archive.catalog, archive.initial, archive.workspaceId, archive.publishedAt, archive.revision)
+        assertEquals(localHistory, state().history)
         assertFalse(state().admin); assertTrue(state().restorePaused); assertNotEquals(archive.workspaceId, state().workspaceId)
         assertEquals(archive.catalog, visible().catalog)
         DemoSession.promote("1234".toCharArray())

@@ -6,7 +6,7 @@
     <string name="maintenance_admin_pin_propagation_help" formatted="false">"يبقى هذا الجهاز مفوضاً بعد التحقق من نشر تغييره نفسه. الأجهزة الأخرى تخرج من الإدارة عندما ترصد الرمز الجديد؛ الأجهزة غير المتصلة لا تُقفل فوراً."</string>
     <string name="maintenance_authorize_admin_action" formatted="false">"تفعيل الإدارة بالرمز الحالي ثم العودة للصيانة"</string>
     <string name="maintenance_backup_completed_message" formatted="false">"اكتمل حفظ نسخة داخل هذه الصيانة؛ سيُفحص المصدر مجدداً قبل المتابعة."</string>
-    <string name="maintenance_backup_limits_help" formatted="false">"يشمل الحد المشفر 64 ميبيبايت كامل السجل. الفشل أو الإلغاء أو تغير المصدر لا يجيز المتابعة؛ لا تُحفظ عبارة المرور."</string>
+    <string name="maintenance_backup_limits_help" formatted="false">"الحد الأقصى للملف المشفّر كاملاً 64 ميبيبايت. الفشل أو الإلغاء أو تغير المصدر لا يجيز المتابعة؛ لا تُحفظ عبارة المرور."</string>
     <string name="maintenance_bot_label" formatted="false">"البوت"</string>
     <string name="maintenance_cancel_safely_action" formatted="false">"إلغاء الصيانة إذا أمكن الرجوع بأمان"</string>
     <string name="maintenance_change_admin_pin_title" formatted="false">"تغيير رمز الإدارة"</string>

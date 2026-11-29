@@ -18,7 +18,7 @@
 
 ## Start here
 
-1. **Select the next V1 backup/restore batch.** Use the [BR01–BR20 audit](validation.md#backuprestore-requirement-to-evidence-audit--2026-11-22) to pick only open boundaries. For each case, identify the missing evidence, required fixture or artifact, and execution environment.
+1. **Verify privately with synthetic pharmacy data.** Use the [BR01–BR20 audit](validation.md#backuprestore-requirement-to-evidence-audit--2026-11-22) for open backup/restore boundaries and reverify the changed History behavior. Proceed from private verification to the first public release.
 2. **Check the prerequisites for the selected work (C1).** Use relevant retained passes. Confirm compilation on the selected revision and affected variants where evidence is missing. For storage work, check the matching schema export and applicable fresh-open, reopen, or incompatible-schema rejection evidence. Obtain the applicable authorization before authoring tests or running builds, packaging, workflows, or devices.
 3. **Run and close the selected batch.** Record the source, artifact, environment, and per-case outcomes in [validation](validation.md). Keep failed, blocked, and unexecuted items here. Retry only those cases or cases invalidated by a relevant change.
 
@@ -34,9 +34,9 @@ Workflow 04 #3 on `7d52226` passed production lint for both flavors at minimum A
 
 The drawer repair at `e460015` passed workflow 04 #4 lint for both flavors, the configured Home drawer-to-Settings case on APIs 29 and 35 in workflow 07 #37, and minified Standard release startup on APIs 23 and 35 in workflow 08 #8. [Retried checks](validation.md#android-6-preview-source-review--2026-11-28)
 
-1. When authorized, run workflow 11 with `publication=draft` and blank `version_code` for the verified preview revision. Confirm the production certificate, API 23 v1 verification for each distributed APK, and APK selection guidance before publishing the same draft as a prerelease. [Build and signing guide](build.md#hosted-emulator-screenshots-and-recordings)
+1. For separately authorized preview signing, use workflow 11 with `publication=artifacts` and blank `version_code`. Verify the production certificate, API 23 v1 signature for each APK and APK selection guidance. Publication follows REL1.
 2. Keep the manual UI review open for separate verification. Check navigation-bar icon contrast and splash appearance, Arabic PDF shaping and pagination, keyboard clearance in medication/PIN/search/password forms, all drawer routes, connection-file generation and the clipboard warning on Android 7–9, and spoken Arabic TalkBack. Keep automated results scoped to their selected cases and API levels.
-3. On separately authorized low-memory physical ARM hardware, install the signed release, measure cold start, large-catalog scrolling and the largest realistic backup/restore with KDF and peak-heap observations. Verify Keystore reopen after reboot and a screen-lock change, rehearse an in-place update once a same-signer artifact pair exists, and check live Telegram fetch and publish. These remain beyond the emulator preview. Local builds, tests and lint are stopped for this work. The owner will push and run GitHub Actions.
+3. On separately authorized low-memory physical ARM hardware, install the signed release, measure cold start, large-catalog scrolling and the largest realistic backup/restore with KDF and peak-heap observations. Verify Keystore reopen after reboot and a screen-lock change, and check live Telegram fetch and publish. The in-place update rehearsal is part of REL1 on an owned emulator. These remain beyond the emulator preview. Local builds, tests and lint are stopped for this work. The owner will push and run GitHub Actions.
 
 <a id="v1--deferred-backuprestore-validation-gate--p1"></a>
 
@@ -46,7 +46,7 @@ The drawer repair at `e460015` passed workflow 04 #4 lint for both flavors, the 
 
 | Remaining work | Completion criterion |
 | --- | --- |
-| Payload and backup UI | Resolve only unestablished concurrent-capture combinations and complete typed-name/pending-warning/SAF UI acceptance identified in BR01/02/09. Retain current round trips, complete large histories, exact envelope cap, identity/reminder exclusions and protected-requirement passes. |
+| Payload and backup UI | Resolve only unestablished concurrent-capture combinations and complete typed-name/pending-warning/SAF UI acceptance identified in BR01/02/09. Verify empty History in new Standard and Demo exports, readable legacy v1 archives, local History preservation for the same pharmacy and clearing for confirmed different-pharmacy replacement. Recheck related recovery conditions and retain exact-cap, identity/reminder exclusion and protected-requirement evidence where applicable. |
 | Failure and restore recovery | Use BR04/05/10–12 to identify any unestablished validation/provider/storage combination. Retain current Unicode/encryption, malformed/unsupported/chunk, cap/workspace/pressure, close/cancellation and verified SIGKILL passes; do not repeat them without relevant changes. OS termination and power loss remain separate unavailable boundaries. |
 | Reconciliation and live PIN | Establish the complete offline restore-to-review-to-separate-publication matrix, restored-backup/current-live-PIN/pending-PIN preservation, repeated reauthorization and replacement lineage (BR14–17). Retain separate restore-pause, connection-replacement, uncertainty/conflict and changed-verifier passes without treating them as this end-to-end result. Live execution remains stopped. |
 | Reminder and maintenance backup | Establish role/day/leave/success-versus-failure reminder boundaries and operation/source-bound fresh-backup receipts. Current hosted simulated maintenance PREPARING retry, post-active verification and logical-cleanup interruption passed within the 38-scenario run. Retain earlier evidence within its dated scope; remaining runtime boundaries must come from failed or unexecuted cases. |
@@ -90,11 +90,23 @@ After C1, and after V1 for restore-dependent cases, cover conflict choices, rena
 
 ### 6. REL1 / P1 — Release and installed-update continuity
 
-After the applicable V1/UI/functional gates, identify an eligible same-signer artifact pair and obtain separate emulator authorization for the [installed-update rehearsal](build.md#installed-update-rehearsal). Confirm an in-place upgrade preserves installation identity and data. Keep Windows wrapper verification and applicable process, Keystore, resource, native-library, and workstation acceptance tied to their actual environments. Inspect native-strip diagnostics on an authorized build before changing packaging. Preserve the original signed artifacts and version receipts. [Earlier signing evidence](validation.md#hosted-completion-batch--2026-11-24)
+After source changes are on the candidate revision and execution is authorized, use workflow 03 with `scope=all`, `coverage=false` for affected suites and compilation. Run the affected 07 selections and 16 restore/recovery scenarios below. Require per-case results for each nonempty selection. Reuse earlier evidence where the exercised paths and prerequisites still apply.
+
+- Use workflow 11 with `publication=artifacts` and blank `version_code` for private signing. On a separately authorized owned emulator, verify the minified production-signed candidate with synthetic data. Cover backup/restore, in-app `.aqz` import to the offline pending stage, Arabic PDF shaping/pagination, XLSX content and the affected Arabic UI. Offline import verifies staging. Live activation remains deferred.
+- Select two retained Standard APKs with the permanent production signer and increasing codes, ending at the verified candidate. The earlier 32/33 receipts predate the reset and the current source. Obtain separate emulator authorization for the [installed-update rehearsal](build.md#installed-update-rehearsal). Compare installation identity, catalog, History, pending edits and protected state across the update.
+- When private acceptance is complete, prepare the versioned changelog entry for the exact public APK and obtain publication authorization. Use the verified bytes and signing receipts for the first public release.
+
+Keep Windows wrapper verification and applicable process, Keystore, resource, native-library, and workstation acceptance tied to their actual environments. Inspect native-strip diagnostics on an authorized build before changing packaging. Preserve the original signed artifacts and version receipts. [Earlier signing evidence](validation.md#hosted-completion-batch--2026-11-24)
 
 ### 7. CI1 / P2 — Hosted tooling and portability
 
-On relevant authorized runs, confirm direct instrumentation-cache restore, dependency and system-image cache behavior, hosted memory settings, cross-job configuration-cache reuse, revised signing setup, and test-worker CDS suppression. Verify redacted history scanning, preview-first debug-release cleanup, actionlint proposals, and the open CodeQL certificate-pinning findings. Check harness/init-script portability and Demo wrapper failure isolation. Treat editor-picker interaction as a separate workstation task. [Commands and workflow selections](build.md#manual-quality-and-security-workflows)
+On relevant authorized runs, confirm direct instrumentation-cache restore, dependency and system-image cache behavior, hosted memory settings, cross-job configuration-cache reuse, revised signing setup, and test-worker CDS suppression. Verify redacted history scanning, preview-first debug-release cleanup, actionlint proposals, and record the disposition of the CodeQL certificate-pinning findings using the [platform TLS rationale](architecture.md#telegram-reads-and-refresh). Check harness/init-script portability and Demo wrapper failure isolation. Treat editor-picker interaction as a separate workstation task. [Commands and workflow selections](build.md#manual-quality-and-security-workflows)
+
+#### Next hosted selections for this change
+
+- **07** Standard backup and UI retry. Set `demo_checks=false`, `standard_functional=true`, `android6_checks=false`, `android7_boundary=false` and supply the affected [Standard selectors](test-coverage.md#history-and-backup-policy).
+- **07** Demo backup retry. Set `demo_checks=true`, `standard_functional=false`, `android6_checks=false`, `android7_boundary=false` and `demo_retry_methods=DemoParityInstrumentedTest#demoBackupRestoreDoesNotAuthorizeOrMutateInstalledCatalog`. For the separate API 23 backup exchange, set `demo_checks=false`, `standard_functional=false`, `android7_boundary=false`, `android6_checks=true` and `android6_exchange_only=true`.
+- **16** Use `resources=true` with blank `resource_methods`. Use blank `scenarios` for all recovery checks or select only the affected empty/configured restore and export scenarios from the current orchestrator. The SQL interruption now targets pending-operation insertion. Inspect the per-case results and keep incomplete boundaries open.
 
 <a id="baseline-profile-proposal--prioritized-separate-future-project"></a>
 <a id="performance-tooling--planned"></a>

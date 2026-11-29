@@ -9,7 +9,7 @@ on:
         required: false
         default: ''
       resource_methods:
-        description: "Optional comma-separated exact method names measuredHistoryRoundTripsBelowBackupCap or controlledHeapPressureRejectsBeforeReplacementAndRecoversAfterRelease, without spaces or duplicates. Default: blank = both resource checks. Applies only when resources=true."
+        description: "Optional comma-separated exact method names measuredLegacyHistoryRestoresBelowBackupCap or controlledHeapPressureRejectsBeforeReplacementAndRecoversAfterRelease, without spaces or duplicates. Default: blank = both resource checks. Applies only when resources=true."
         type: string
         required: false
         default: ''
