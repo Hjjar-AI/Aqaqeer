@@ -4,13 +4,17 @@ Results apply to the named source, artifact and environment. [Requirements](requ
 
 ## Private release preparation
 
-On November 29, 2026, `6fe914b` passed source integrity, links, parsed CI policy, selector resolution and `git diff --check`. It changes History export/restore and CSV feedback and includes updated tests. GitHub accepted three hosted runs for that revision. Monitoring paused at the owner's request.
+On November 29, 2026, all three hosted runs completed on `6fe914b`. Each workflow failed at least one check.
 
-| Workflow | Last observed at dispatch, Asia/Damascus | Scope |
-| --- | --- | --- |
-| [03 #29](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46234661081) | 09:42, in progress | Standard and Demo JVM, JDK vectors, debug/instrumentation and Standard release compilation. |
-| [07 #38](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46234664561) | 09:42, queued | 11 Standard API 35 selections, one Demo case on each of APIs 29 and 35, and three Standard API 23/35 backup exchange invocations. |
-| [16 #7](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46234667261) | 09:42, in progress | Full offline restore, export and simulated maintenance matrix, with both resource checks selected. |
+| Workflow | Verified outcome |
+| --- | --- |
+| [03 #29](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46234661081) | Standard JVM, JDK vectors, both app/test compilations and release compilation passed. Demo JVM recorded 678 passes, 15 skips and one failure. `DemoFilesTest` still expects History from the export snapshot to replace newer local History. |
+| [07 #38](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46234664561) | 15 of 16 invocations passed, including all 11 Standard API 35 cases, the three API 23/35 exchange legs and Demo API 35. Demo API 29 failed in export self-validation with `RESOURCE_LIMIT`. Two explicit retry subsets were empty. No capture errors were reported. |
+| [16 #7](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46234667261) | 37 of 38 recovery scenarios passed. In the interrupted-write scenario the output authenticated, so the fixture failed to establish partial output. The large legacy archive check passed. The controlled-pressure restore did not reject as expected. Owned packages were removed and the version counter stayed unchanged. |
+
+Per-case reports, failure logs and original recovery evidence are indexed under the three run IDs in the local evidence manifest.
+
+The follow-up source uses the streaming v1 reader for Demo backups. The revised JVM fixture checks both an empty exported History array and preservation of local History while restoring a legacy archive. The recovery fixtures now record a partial destination write and establish pressure with retained allocations. The fixes await an executed targeted retry.
 
 The owner confirmed access to a copy of the original production signing key on separate storage and its recovery password. The private signed feature pass and installed-update rehearsal remain open. Signing evidence below predates the History policy change.
 

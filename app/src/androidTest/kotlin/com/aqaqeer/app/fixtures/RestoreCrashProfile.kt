@@ -147,8 +147,15 @@ internal class RestoreCrashProfile(val base: Context, val root: File, val namesp
             if (output == null || gate?.exporting != true) output else object : FilterOutputStream(output) {
                 private val first = AtomicBoolean(true)
                 override fun write(bytes: ByteArray, offset: Int, count: Int) {
-                    out.write(bytes, offset, count)
-                    if (first.getAndSet(false)) gate.hit("export_during_write")
+                    if (gate.matches("export_during_write") && first.getAndSet(false)) {
+                        val prefix = count / 2
+                        check(prefix > 0)
+                        out.write(bytes, offset, prefix)
+                        gate.hit("export_during_write", mapOf("partialDestinationWrite" to true))
+                        out.write(bytes, offset + prefix, count - prefix)
+                    } else {
+                        out.write(bytes, offset, count)
+                    }
                 }
                 override fun close() {
                     out.close()

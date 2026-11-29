@@ -101,13 +101,16 @@ class AcceptanceResourceInstrumentedTest {
         val current=File(donor.root,"current-pressure.aqbak");donor.backups.export(Uri.fromFile(current),password,password)
         val file=File(donor.root,"legacy-pressure.aqbak")
         legacyBackupWithHistory(donor.factory,current,file,password)
+        // Over 20 MiB on disk implies more than 14 MiB of ciphertext in this v1 fixture.
+        // The provider budget needs over 82 MiB of heap headroom, including its reserve.
+        assertTrue("Pressure fixture must exceed 20 MiB", file.length() > 20L * 1024 * 1024)
         val target=profile();target.medication("Existing data must survive")
         val before=target.admin.transaction { dao ->
             listOf(dao.catalog(),dao.pending(),dao.attempts(),dao.historyCount(),dao.deviceIdentity(),dao.control(),dao.snapshotState())
         }
         Runtime.getRuntime().gc();delay(250)
         val sampler=MemorySampler(base)
-        val observation=AtomicReference<Pair<Long,Boolean>>()
+        val observation=AtomicReference<Long>()
         val failure=AtomicReference<Throwable?>()
         val releasedAllocations=mutableListOf<WeakReference<ByteArray>>()
         // Exit the allocation stack entirely before measuring released headroom. A
@@ -117,30 +120,49 @@ class AcceptanceResourceInstrumentedTest {
             try {
                 val runtime=Runtime.getRuntime();val chunk=8192
                 fun headroom()=runtime.maxMemory()-(runtime.totalMemory()-runtime.freeMemory())
-                while(headroom()>48L*1024*1024) {
+                val maximumHeadroom = 80L * 1024 * 1024
+                val bytesToRetain = runtime.maxMemory() - maximumHeadroom
+                assertTrue("Heap must leave room for the app and retained allocations",
+                    bytesToRetain > 0 && headroom() - bytesToRetain > 24L * 1024 * 1024)
+                var retainedBytes = 0L
+                while (retainedBytes < bytesToRetain) {
                     val block=ByteArray(chunk)
                     for(i in block.indices step 4096) block[i]=1
                     pressure+=block
                     releasedAllocations+=WeakReference(block)
+                    retainedBytes += block.size
                 }
-                val headroom=headroom();assertTrue(headroom<56L*1024*1024)
-                var rejected=false
+                runtime.gc()
+                val observedHeadroom = headroom()
+                assertTrue("Retained allocations alone must bound headroom",
+                    runtime.maxMemory() - retainedBytes <= maximumHeadroom && observedHeadroom <= maximumHeadroom)
+                report("pressure-precondition", buildJsonObject {
+                    put("envelopeBytes", file.length()); put("maxHeapBytes", runtime.maxMemory())
+                    put("retainedAllocationBytes", retainedBytes); put("headroomAtAttemptBytes", observedHeadroom)
+                })
                 try {
                     runBlocking { target.backups.restore(Uri.fromFile(file),password,"صيدلية الاختبار",true) }
                     fail("Actual low-headroom restore must fail before replacing existing data")
                 } catch(error:EnvelopeException) {
-                    assertEquals(EnvelopeError.RESOURCE_LIMIT,error.error);rejected=true
+                    assertEquals(EnvelopeError.RESOURCE_LIMIT,error.error)
                 }
-                observation.set(headroom to rejected)
+                assertEquals("Keep pressure live through the reader's budget check",
+                    retainedBytes, pressure.sumOf { block -> if (block[0] == 1.toByte()) block.size.toLong() else 0L })
+                observation.set(observedHeadroom)
             } catch(error:Throwable) { failure.set(error) }
             finally { pressure.clear() }
         },"acceptance-controlled-pressure")
-        worker.start();worker.join(120000)
-        assertFalse("Controlled-pressure worker must finish",worker.isAlive)
+        try {
+            worker.start()
+            worker.join(120000)
+            assertFalse("Controlled-pressure worker must finish", worker.isAlive)
+        } finally {
+            if (worker.isAlive) worker.interrupt()
+            sampler.close()
+        }
         failure.get()?.let { throw it }
-        val (freeAtAttempt,rejected)=requireNotNull(observation.get())
-        Runtime.getRuntime().gc();delay(250);sampler.close()
-        assertTrue(rejected)
+        val freeAtAttempt = requireNotNull(observation.get())
+        Runtime.getRuntime().gc();delay(250)
         val after=target.admin.transaction { dao ->
             listOf(dao.catalog(),dao.pending(),dao.attempts(),dao.historyCount(),dao.deviceIdentity(),dao.control(),dao.snapshotState())
         }
@@ -150,7 +172,7 @@ class AcceptanceResourceInstrumentedTest {
         val runtime=Runtime.getRuntime()
         fun releasedHeadroom()=runtime.maxMemory()-(runtime.totalMemory()-runtime.freeMemory())
         report("pressure-before-retry",buildJsonObject {
-            put("resourceLimitObserved",rejected);put("existingStatePreserved",before==after)
+            put("resourceLimitObserved",true);put("existingStatePreserved",before==after)
             put("headroomAfterClearBytes",releasedHeadroom());put("allocationsStillReachable",releasedAllocations.count { it.get()!=null });put("memory",sampler.finish())
         })
         withTimeout(15000) {
@@ -163,7 +185,7 @@ class AcceptanceResourceInstrumentedTest {
         assertEquals(donor.ready().catalog,target.ready().catalog);assertTrue(target.ready().restorePaused)
         report("pressure",buildJsonObject {
             put("envelopeBytes",file.length());put("headroomAtAttemptBytes",freeAtAttempt)
-            put("resourceLimitObserved",rejected);put("existingStatePreserved",before==after)
+            put("resourceLimitObserved",true);put("existingStatePreserved",before==after)
             put("headroomBeforeRetryBytes",retryHeadroom);put("retryAfterReleaseSucceeded",true);put("memory",sampler.finish())
             put("mechanism","controlled in-process retained heap allocations; not OS low-memory termination")
         })

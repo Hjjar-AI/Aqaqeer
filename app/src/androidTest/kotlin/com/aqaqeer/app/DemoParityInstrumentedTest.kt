@@ -83,7 +83,8 @@ class DemoParityInstrumentedTest {
         val saved = DemoSession.authorized(); val target = document(); val files = DemoFiles(profile.context)
         files.exportBackup(target, "demo backup pass".toCharArray(), "demo backup pass".toCharArray())
         val input = requireNotNull(profile.context.contentResolver.openInputStream(target))
-        V1BackupEnvelope().read(input, profile.root, "demo backup pass".toCharArray()).use { archive ->
+        // Independently inspect the small synthetic file without applying the Standard app's reserve.
+        V1BackupEnvelope { 8L * 1024 * 1024 }.read(input, profile.root, "demo backup pass".toCharArray()).use { archive ->
             val payload = archive.input().bufferedReader(Charsets.UTF_8).use { it.readText() }
             assertTrue(Json.parseToJsonElement(payload).jsonObject.getValue("history").jsonArray.isEmpty())
         }

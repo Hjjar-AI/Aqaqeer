@@ -6,7 +6,7 @@ The private v1 campaign uses synthetic pharmacy data. Its target is the first pu
 
 ## V1 — Backup/restore verification gate / P1
 
-1. Confirm affected JVM suites and app/test compilation via workflow 03. Check the Standard, Demo, API 23 exchange and recovery results from workflows 07 and 16. Require per-case results for each nonempty selection. Reuse prior passes where source and fixtures still apply.
+1. Verify the Demo backup reader and the repaired recovery fixtures using the targeted reruns below. Require per-case results. Reuse earlier compilation and runtime passes where source and fixtures still apply. [Observed results](validation.md#private-release-preparation)
 2. Verify new archives omit History, valid legacy archives restore without importing it, same-pharmacy restore preserves it and confirmed different-pharmacy replacement clears it. Confirm consistent export capture, provider/close failure handling and typed-name, pending-work and History warnings.
 3. Close the offline restore → review → separate publication matrix. Cover backed-up, pending and live PIN differences, repeated reauthorization, uncertain attempts and replacement lineage. Verify reminder role/day/resume/leave boundaries and fresh maintenance backup receipts. [Backup acceptance and earlier evidence](validation.md#backuprestore-requirement-to-evidence-audit--2026-11-22)
 
@@ -29,6 +29,8 @@ The private v1 campaign uses synthetic pharmacy data. Its target is the first pu
 | 03 | `scope=all`, `coverage=false` |
 | 07 | `demo_checks=true`, `standard_functional=true`, `android6_checks=true`, `android6_exchange_only=true`, `android7_boundary=false`. Set `demo_retry_methods=DemoParityInstrumentedTest#demoBackupRestoreDoesNotAuthorizeOrMutateInstalledCatalog` and use the [exact Standard retry_methods](test-coverage.md#history-and-backup-policy). |
 | 16 | `resources=true`. Blank `scenarios` and `resource_methods` cover the recovery matrix and both resource checks. For an exact retry use the [recovery workflow reference](build.md#hosted-recovery-boundaries). |
+
+For the follow-up fixes, use 03 with `scope=jvm` and `coverage=false`. For 07, use `demo_checks=true`, `demo_retry_methods=DemoParityInstrumentedTest#demoBackupRestoreDoesNotAuthorizeOrMutateInstalledCatalog`, `standard_functional=false`, `android6_checks=false` and `android7_boundary=false`. This runs the Demo case on APIs 29 and 35. For 16, use `scenarios=export:export_during_write`, `resources=true` and `resource_methods=controlledHeapPressureRejectsBeforeReplacementAndRecoversAfterRelease`.
 
 <a id="ordered-packages"></a>
 <a id="remaining-verification"></a>

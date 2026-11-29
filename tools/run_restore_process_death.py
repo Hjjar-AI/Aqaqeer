@@ -202,6 +202,8 @@ def main():
                         raise RuntimeError("Checkpoint handshake failed")
                     if checkpoint.startswith("inside_sql_") and not (marker.get("transactionOpen") and marker.get("nativeSqlCallback")):
                         raise RuntimeError("Missing native SQL transaction evidence")
+                    if checkpoint == "export_during_write" and marker.get("partialDestinationWrite") is not True:
+                        raise RuntimeError("Missing partial destination write evidence")
                     before = identity(int(marker["pid"]))
                     if before["uid"] != marker["uid"]:
                         raise RuntimeError("Checkpoint UID mismatch")
@@ -387,7 +389,7 @@ def main():
                 passed = result.returncode == 0 and "OK (1 test)" in transcript and "INSTRUMENTATION_CODE: -1" in transcript
                 passed = passed and "FAILURES!!!" not in transcript and "INSTRUMENTATION_STATUS_CODE: -3" not in transcript
                 state["resourceCases"].append({"method": method, "status": "passed" if passed else "failed"})
-                for name in ("roundtrips", "roundtrips-progress", "pressure-before-retry", "pressure"):
+                for name in ("roundtrips", "roundtrips-progress", "pressure-precondition", "pressure-before-retry", "pressure"):
                     report = adb("shell", "run-as", PACKAGE, "cat", "no_backup/acceptance-" + run_id + "/" + name + ".json", check=False)
                     if report.returncode == 0:
                         (evidence / (name + ".json")).write_text(json.dumps(json.loads(report.stdout), indent=2) + "\n")

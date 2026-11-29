@@ -62,11 +62,6 @@ class AcceptanceProcessDeathInstrumentedTest {
     private suspend fun prepare() {
         val p=profile();check(!p.context.getDatabasePath(p.factory.databaseName).exists())
         p.create("صيدلية الصيانة");p.medication("Interruption verification only")
-        if(argument("Target")=="export") p.admin.transaction { dao ->
-            val medication=dao.medications().single()
-            dao.insertHistory(listOf(HistoryEntry(newId(),null,"medication",medication.id,MedicationPresentation.identity(medication),"note",null,
-                JsonPrimitive("Synthetic export interruption ".repeat(6000)).toString(),null,p.clock.instant(),null)))
-        }
         val remote=PersistentRecoveryRemote(p)
         val sharing=PharmacySharing(p.admin,p.secure,p.requirements,SnapshotReadClient(remote,EnvelopeReader(p.root)),remote,remote,p.context)
         sharing.saveSetup(M3Fixtures.token,M3Fixtures.groupId,remote.title);sharing.publish();assertTrue(sharing.status.value.verified)

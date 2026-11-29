@@ -83,14 +83,28 @@ class DemoFilesTest {
         val failure = assertThrows(EnvelopeException::class.java) { runBlocking { filesApi.importConnection(target, "654321".toCharArray()) } }
         assertEquals(EnvelopeError.AUTHENTICATION, failure.error); assertEquals(before, DemoSession.authorized())
     }
-    @Test fun encryptedBackupRestoresCatalogBaseHistoryAndPausedPendingWork(): Unit = runBlocking {
+    @Test fun encryptedBackupRestoresCatalogAndPausedPendingWorkWhileKeepingLocalHistory(): Unit = runBlocking {
         editNote("retained draft"); val saved = DemoSession.authorized(); val target = uri(); backup(target)
         assertFalse(files.getValue(target).toString(Charsets.UTF_8).contains("retained draft"))
+        val archive = EnvelopeReader(temporary.root).password(files.getValue(target).inputStream(), EnvelopeDomain.BACKUP,
+            "demo passphrase".toCharArray()).use { plain -> plain.withUtf8Reader { Json.parseToJsonElement(it.readText()).jsonObject } }
+        assertTrue(archive.getValue("history").jsonArray.isEmpty())
+        val archivedHistory = buildJsonArray {
+            add(buildJsonObject {
+                put("id", "legacy-demo-entry"); put("operationId", JsonNull); put("entityType", "medication")
+                put("entityId", saved.catalog.medications.first().id); put("entityName", "Old example")
+                put("field", "note"); put("oldValue", JsonNull); put("newValue", "archived only")
+                put("editedAt", JsonNull); put("observedAt", JsonNull); put("publishedRevision", JsonNull)
+            })
+        }
+        files[target] = encryptedBackup(JsonObject(archive + ("history" to archivedHistory)).toString())
         editNote("later edit")
+        val localHistory = DemoSession.authorized().history
+        assertNotEquals(saved.history, localHistory)
         filesApi.restoreBackup(target, "demo passphrase".toCharArray(), saved.catalog.pharmacy!!.name, true)
         val restored = DemoSession.initialize()
         assertEquals(saved.catalog, restored.catalog); assertEquals(saved.initial, restored.initial)
-        assertEquals(saved.history, restored.history); assertEquals(saved.publishedAt, restored.publishedAt)
+        assertEquals(localHistory, restored.history); assertEquals(saved.publishedAt, restored.publishedAt)
         assertEquals(saved.revision, restored.revision); assertFalse(restored.admin); assertTrue(restored.restorePaused)
         assertTrue(restored.pending.isNotEmpty()); assertNotEquals(saved.workspaceId, restored.workspaceId)
         assertEquals(saved.keyVersion, restored.keyVersion); assertEquals(saved.connected, restored.connected)
@@ -144,5 +158,16 @@ class DemoFilesTest {
             runBlocking { filesApi.restoreBackup(target, "demo passphrase".toCharArray(), before.catalog.pharmacy!!.name, true) }
         }
         assertEquals(before, DemoSession.authorized())
+    }
+    @Test fun authenticatedDuplicatePayloadKeyRejectsBeforeReplacement(): Unit = runBlocking {
+        val target = uri()
+        files[target] = encryptedBackup("""{"kind":"aqaqeer-demo-only-v1","kind":"aqaqeer-demo-only-v1"}""")
+        val before = DemoSession.authorized()
+        val failure = assertThrows(EnvelopeException::class.java) {
+            runBlocking { filesApi.restoreBackup(target, "demo passphrase".toCharArray(), before.catalog.pharmacy!!.name, true) }
+        }
+        assertEquals(EnvelopeError.INVALID_FORMAT, failure.error)
+        assertEquals(before, DemoSession.authorized())
+        assertFalse(temporary.root.walk().any { it.isFile })
     }
 }
