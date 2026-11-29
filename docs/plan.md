@@ -6,9 +6,8 @@ The private v1 campaign uses synthetic pharmacy data. Its target is the first pu
 
 ## V1 — Backup/restore verification gate / P1
 
-1. Verify the Demo backup reader and the repaired recovery fixtures using the targeted reruns below. Require per-case results. Reuse earlier compilation and runtime passes where source and fixtures still apply. [Observed results](validation.md#private-release-preparation)
-2. Verify new archives omit History, valid legacy archives restore without importing it, same-pharmacy restore preserves it and confirmed different-pharmacy replacement clears it. Confirm consistent export capture, provider/close failure handling and typed-name, pending-work and History warnings.
-3. Close the offline restore → review → separate publication matrix. Cover backed-up, pending and live PIN differences, repeated reauthorization, uncertain attempts and replacement lineage. Verify reminder role/day/resume/leave boundaries and fresh maintenance backup receipts. [Backup acceptance and earlier evidence](validation.md#backuprestore-requirement-to-evidence-audit--2026-11-22)
+1. Complete focused backup/restore acceptance on the signed candidate. Verify the typed-name, pending-work and History warnings, plus applicable export/provider boundaries still open after the hosted checks. Reuse scoped passes for new and legacy archives, same- and different-pharmacy History, Demo backup and recovery. [Hosted results](validation.md#private-release-preparation)
+2. Close the remaining offline restore → review → separate publication cases. Cover backed-up, pending and live PIN differences, repeated reauthorization, uncertain attempts and replacement lineage. Verify reminder role/day/resume/leave boundaries and fresh maintenance backup receipts. [Backup acceptance and earlier evidence](validation.md#backuprestore-requirement-to-evidence-audit--2026-11-22)
 
 <a id="repositoryrelease-follow-up--2026-11-14"></a>
 <a id="android-6-preview--p1"></a>
@@ -30,7 +29,7 @@ The private v1 campaign uses synthetic pharmacy data. Its target is the first pu
 | 07 | `demo_checks=true`, `standard_functional=true`, `android6_checks=true`, `android6_exchange_only=true`, `android7_boundary=false`. Set `demo_retry_methods=DemoParityInstrumentedTest#demoBackupRestoreDoesNotAuthorizeOrMutateInstalledCatalog` and use the [exact Standard retry_methods](test-coverage.md#history-and-backup-policy). |
 | 16 | `resources=true`. Blank `scenarios` and `resource_methods` cover the recovery matrix and both resource checks. For an exact retry use the [recovery workflow reference](build.md#hosted-recovery-boundaries). |
 
-For the follow-up fixes, use 03 with `scope=jvm` and `coverage=false`. For 07, use `demo_checks=true`, `demo_retry_methods=DemoParityInstrumentedTest#demoBackupRestoreDoesNotAuthorizeOrMutateInstalledCatalog`, `standard_functional=false`, `android6_checks=false` and `android7_boundary=false`. This runs the Demo case on APIs 29 and 35. For 16, use `scenarios=export:export_during_write`, `resources=true` and `resource_methods=controlledHeapPressureRejectsBeforeReplacementAndRecoversAfterRelease`.
+The completed follow-up used 03 with `scope=jvm` and `coverage=false`, 07 with just the Demo retry selector and both Android compatibility profiles disabled, and 16 with `scenarios=export:export_during_write`, `resources=true` and `resource_methods=controlledHeapPressureRejectsBeforeReplacementAndRecoversAfterRelease`. [Retry evidence](validation.md#private-release-preparation)
 
 <a id="ordered-packages"></a>
 <a id="remaining-verification"></a>

@@ -54,7 +54,7 @@ After verified activation, confirm completion, issue/distribute replacement `.aq
 
 ## Verification tools
 
-`local/verification/runs` keeps the latest delivery at the top level and older campaigns under `history/`. The evidence manifest (local-only: `../local/verification/manifest.json`) indexes their current paths. Historical result/log files retain their original bytes and execution paths; resolve an old recorded path before opening it:
+The local verification index is `local/verification/README.md`. Current hosted evidence is under `runs/current/`. Use the local `local/verification/manifest.json` to find retained files and receipts. Resolve an old recorded path before opening it:
 
 ```sh
 python3 local/verification/resolve_evidence.py 'runs/OLD-RUN/results.json'
