@@ -109,7 +109,6 @@ See [validation](docs/validation.md) for results by revision and the [release pl
 | [Requirements](docs/requirements.md) | Product behavior and acceptance rules |
 | [Architecture](docs/architecture.md) | Storage, synchronization, imports and presentation mechanisms |
 | [Plan](docs/plan.md) · [Validation](docs/validation.md) | Remaining work and executed evidence |
-| [GitHub Actions guide](docs/github-actions-guide.md) | Workflow concepts and examples |
 | [CI controls](docs/ci-free-tier.md) | Runner, cache, storage, cleanup and signing boundaries |
 | [File formats](docs/crypto/FORMATS.md) · [Reader contracts](docs/crypto/READERS.md) | Encryption, strict payload rules, bounds and public vectors |
 | [Demo catalog](docs/demo-data.md) · [Branding](docs/branding.md) | Sample-data provenance and selected artwork |
