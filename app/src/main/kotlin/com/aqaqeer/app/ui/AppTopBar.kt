@@ -9,6 +9,9 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.clearAndSetSemantics
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
@@ -26,32 +29,21 @@ import com.aqaqeer.app.data.*
             MaterialTheme.typography.labelMedium.lineHeight.toDp() + UiSpacing.related
     }.coerceAtLeast(UiSpacing.touch)
     TopAppBar(title = {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(UiSpacing.related)) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(UiSpacing.related)) {
             if (homeDestination && configured) BrandEmblem(Modifier.size(Space.xxl), description = null)
-            Column(Modifier.weight(1f).then(if (drawerEligible) Modifier
+            Box(Modifier.weight(1f).then(if (drawerEligible) Modifier
                 .heightIn(min = UiSpacing.touch)
                 .clickable(enabled = !homeModalOpen && !dataTimesOpen,
-                    onClickLabel = uiText(R.string.home_data_times_description)) {
-                    showDataTimes()
-                } else Modifier), verticalArrangement = Arrangement.Center) {
+                    onClickLabel = uiText(R.string.home_data_times_description), onClick = showDataTimes)
+                else Modifier), contentAlignment = Alignment.CenterStart) {
                 if (titleMedication != null && !dualPane) {
                     MedicationTitle(titleMedication, singleLine = true)
                 } else Text(title, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleLarge, modifier = Modifier.testTag("screen_title"))
-                if (drawerEligible) {
-                    val ready = requireNotNull(readyForTitle)
-                    val timeLabel = when {
-                        ready.isDemo -> uiText(R.string.home_demo_data_label)
-                        ready.lifecycle == "LOCAL_DRAFT" -> uiText(R.string.publication_unpublished_local_draft_label)
-                        else -> uiText(R.string.home_data_time_prefix) + (ready.publishedAt?.let {
-                            bidi(MedicationPresentation.timestamp(it, ready.catalog.pharmacy?.timezone ?: DEFAULT_PRESENTATION_TIMEZONE))
-                        } ?: uiText(R.string.publication_no_verified_publication_message))
-                    }
-                    Text(timeLabel, style = MaterialTheme.typography.labelMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                }
             }
+            if (drawerEligible) HomeRefreshBadge(requireNotNull(readyForTitle),
+                enabled = !homeModalOpen && !dataTimesOpen, showDataTimes = showDataTimes)
         }
     }, navigationIcon = {
         if (homeDestination) AppIconButton(
@@ -72,6 +64,53 @@ import com.aqaqeer.app.data.*
         }
         if (!dualPane && readyForTitle != null && titleMedication != null)
             medicationActions(readyForTitle, titleMedication)
-    }, expandedHeight = if (homeDestination && configured || titleMedication != null) homeBarHeight else TopAppBarDefaults.TopAppBarExpandedHeight,
+    }, expandedHeight = when {
+        homeDestination && configured -> with(LocalDensity.current) {
+            MaterialTheme.typography.titleLarge.lineHeight.toDp() + UiSpacing.related
+        }.coerceAtLeast(UiSpacing.touch)
+        titleMedication != null -> homeBarHeight
+        else -> TopAppBarDefaults.TopAppBarExpandedHeight
+    },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background))
+}
+
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable private fun HomeRefreshBadge(ready: CatalogState.Ready,
+    enabled: Boolean, showDataTimes: () -> Unit, modifier: Modifier = Modifier) {
+    val text = rememberUiText()
+    val timezone = ready.catalog.pharmacy?.timezone ?: DEFAULT_PRESENTATION_TIMEZONE
+    val now = rememberPresentationTime(timezone)
+    val last = ready.lastSuccessfulRefreshAt
+    val seconds = last?.let { java.time.Duration.between(it, now).seconds }
+    val description = when {
+        ready.isDemo -> text(R.string.home_demo_data_label)
+        ready.lifecycle == "LOCAL_DRAFT" -> text(R.string.publication_unpublished_local_draft_label)
+        last == null -> text(R.string.home_never_refreshed_label)
+        else -> text(R.string.home_last_refresh_label) + ": " + relativeTime(last, now, text)
+    }
+    val label = when {
+        ready.isDemo -> text(R.string.home_demo_short_label)
+        ready.lifecycle == "LOCAL_DRAFT" -> text(R.string.home_draft_short_label)
+        seconds == null -> text(R.string.home_refresh_missing_short_label)
+        seconds < 0 -> "—"
+        seconds < 86400 -> bidi(java.time.format.DateTimeFormatter.ofPattern("hh:mm a", java.util.Locale.US)
+            .format(requireNotNull(last).atZone(java.time.ZoneId.of(timezone))))
+        else -> null
+    }
+    TooltipBox(positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text(description) } }, state = rememberTooltipState()) {
+        Surface(onClick = showDataTimes, enabled = enabled,
+            modifier = modifier.sizeIn(minWidth = UiSpacing.touch, minHeight = UiSpacing.touch).semantics {
+                contentDescription = description + ". " + text(R.string.home_data_times_description)
+            }, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            contentColor = MaterialTheme.colorScheme.onSurfaceVariant) {
+            Box(Modifier.padding(horizontal = UiSpacing.hair), contentAlignment = Alignment.Center) {
+                if (label != null) Text(label, style = MaterialTheme.typography.labelSmall,
+                    maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.clearAndSetSemantics { })
+                else AppIcon(UiIcon.CLOCK, size = Size.iconS)
+            }
+        }
+    }
 }

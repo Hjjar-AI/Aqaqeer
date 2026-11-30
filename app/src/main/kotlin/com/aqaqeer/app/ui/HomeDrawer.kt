@@ -23,7 +23,7 @@ import com.aqaqeer.app.data.*
 /** Navigation only; callers close the drawer and recheck context before executing callbacks. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable internal fun HomeDrawer(ready: CatalogState.Ready?, filters: HomeFilters, busy: Boolean,
-    openRoute: (Route) -> Unit, chooseCategory: (String?) -> Unit, showDataTimes: () -> Unit) {
+    openRoute: (Route) -> Unit, chooseCategory: (String?) -> Unit) {
     val uiText = rememberUiText()
     val pharmacy = ready?.catalog?.pharmacy
     val categories = ready?.catalog?.categories.orEmpty()
@@ -58,7 +58,6 @@ import com.aqaqeer.app.data.*
             DrawerGroup(uiText(R.string.navigation_drawer_application_heading), applicationOpen, { applicationOpen = !applicationOpen }, UiIcon.APPLICATION) {
                 DrawerRow(uiText(R.string.reader_guide_title), { openRoute(Route.ReaderGuide) }, icon = UiIcon.GUIDE)
                 DrawerRow(uiText(R.string.navigation_about_title), { openRoute(Route.About) }, icon = UiIcon.INFO)
-                if (pharmacy != null) DrawerRow(uiText(R.string.home_drawer_data_times_label), showDataTimes, icon = UiIcon.CLOCK)
             }
         }
         Surface(shadowElevation = UiSpacing.hair) {

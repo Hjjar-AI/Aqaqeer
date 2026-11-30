@@ -69,4 +69,7 @@
     <string name="review_refresh_now">تحديث الآن</string>
     <string name="review_section_search_stock">توجد نتائج بحث متوفرة في هذا القسم</string>
     <string name="review_whats_new">ما الجديد</string>
+    <string name="home_refresh_missing_short_label">لم يُحدّث</string>
+    <string name="home_demo_short_label">تجريبي</string>
+    <string name="home_draft_short_label">مسودة</string>
 </resources>

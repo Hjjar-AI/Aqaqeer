@@ -14,7 +14,7 @@ The app continues with the same centered logo at about 190 dp. While the local c
 
 ## In-app placement
 
-Toolbar, drawer, onboarding and About load the logo through BrandAssets. PDF headers load the same bitmap through the report renderer. About displays the logo, version and contact without a repeated app-name title or separate decorative hexagon. [Home/navigation requirements](requirements.md#home-controls-and-filters) own toolbar, drawer, Add/search, grouping, pane and touch behavior; [architecture](architecture.md#responsive-browsing-and-navigation) owns their mechanisms. Android/OEM visual acceptance remains unverified, with additional hardware/human coverage outside required delivery in the [plan](plan.md); [validation](validation.md) owns dated evidence.
+Toolbar, drawer, onboarding and About load the logo through BrandAssets. The toolbar aligns the pharmacy name with the logo on one centered row; a compact refresh badge sits at the end of the title area (visible hh:mm AM/PM for refreshes under 24 hours old, clock icon at 24 hours or older), with Publish in its separate action slot. Exact refresh/publication times open from the title/badge; the drawer has no duplicate times shortcut. PDF headers load the same bitmap through the report renderer. About displays the logo, version and contact without a repeated app-name title or separate decorative hexagon. [Home/navigation requirements](requirements.md#home-controls-and-filters) own toolbar, drawer, Add/search, grouping, pane and touch behavior; [architecture](architecture.md#responsive-browsing-and-navigation) owns their mechanisms. Android/OEM visual acceptance remains unverified, with additional hardware/human coverage outside required delivery in the [plan](plan.md); [validation](validation.md) owns dated evidence.
 
 ## Typography, color and illustration
 
@@ -37,10 +37,11 @@ Navigation/actions use monochrome filled vectors on a 24 × 24 viewport, with sh
 | Application heading | App window |
 | Reader Guide | Open book |
 | About / informational notice | Info circle |
-| Data times | Clock |
+| Toolbar refresh time | Clock |
 | Settings | Gear |
 | Demo mode | Flask |
 | Filters | Funnel |
+| Clear filters | Funnel with a small X |
 | What’s new | Sparkles |
 | Admin authorization | Checked shield |
 | CSV import | Document with inward arrow |
@@ -48,7 +49,7 @@ Navigation/actions use monochrome filled vectors on a 24 × 24 viewport, with sh
 | Leave pharmacy | Exit door/arrow |
 | Warning | Warning triangle |
 
-Shared actions retain their symbol across placements; distinct destinations do not borrow symbols merely for decoration. The November 30 review covered all 33 navigation/action vectors, excluding dosage illustrations and branding, with no identical vector assets. The visually inspected contact sheet is retained as [PNG/SVG beside the formulation set](../assets/reference/navigation-icons/README.md); its paths were checked against the current production vectors. Android rendering remains unverified.
+Shared actions retain their symbol across placements; distinct destinations do not borrow symbols merely for decoration. The November 30 review covered all 34 navigation/action vectors, excluding dosage illustrations and branding, with no identical vector assets. The visually inspected contact sheet is retained as [PNG/SVG beside the formulation set](../assets/reference/navigation-icons/README.md); its paths were checked against the current production vectors. Android rendering remains unverified.
 
 ## Empty states and previews
 

@@ -226,8 +226,7 @@ import kotlinx.coroutines.flow.collect
             drawerContent = {
                 DrawerFiltersContent(viewModel) { filters -> HomeDrawer(readyForTitle, filters, adminBusy || sharing.busy,
                     openRoute = { route -> afterDrawer { if (route != state.destination) navigate(route) } },
-                    chooseCategory = { id -> afterDrawer { viewModel.setQuickCategory(id) } },
-                    showDataTimes = { afterDrawer { dataTimesOpen = true } }) }
+                    chooseCategory = { id -> afterDrawer { viewModel.setQuickCategory(id) } }) }
             },
             content = screen,
         )

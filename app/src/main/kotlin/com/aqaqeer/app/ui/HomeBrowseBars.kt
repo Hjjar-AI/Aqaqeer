@@ -107,7 +107,8 @@ import com.aqaqeer.app.data.*
     openFilters: () -> Unit, clearFilters: () -> Unit, compact: Boolean = false,
     showFetchedChip: Boolean = false, toggleFetched: () -> Unit = {},
     addMedication: (() -> Unit)? = null, addEnabled: Boolean = true) {
-    val compactWidth = LayoutTokens.searchControlsCompactWidth * maxOf(1f, LocalLayoutMetrics.current.fontScale)
+    val compactWidth = LayoutTokens.searchControlsCompactWidth * maxOf(1f, LocalLayoutMetrics.current.fontScale) +
+        if (filters.hasAny) UiSpacing.touch + UiSpacing.hair else Space.none
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         HomeSearchField(query, changeQuery, filters, openFilters, clearFilters, compact,
             showFetchedChip, maxWidth < compactWidth, toggleFetched, addMedication, addEnabled)
@@ -139,7 +140,7 @@ import com.aqaqeer.app.data.*
             AppIcon(UiIcon.CLOSE, description = uiText(R.string.home_clear_search_description))
         } else AppIcon(UiIcon.SEARCH)
     }
-    // Filters stay last; the optional What’s new chip sits immediately before them.
+    // Filters stay last, with their clear action alongside them inside the field.
     val filterAction: @Composable () -> Unit = {
         AppIconButton(onClick = openFilters, modifier = Modifier.size(UiSpacing.filterButton).semantics {
             contentDescription = uiText(R.string.home_filters_action) +
@@ -165,6 +166,15 @@ import com.aqaqeer.app.data.*
                         AppIcon(UiIcon.CHANGES, description = uiText(R.string.review_whats_new))
                     }
                 } else CompactFilterChip(filters.fetchedOnly, uiText(R.string.review_whats_new), toggleFetched)
+            }
+            if (hasFilters) TooltipBox(
+                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+                tooltip = { PlainTooltip { Text(uiText(R.string.history_clear_filters_action)) } },
+                state = rememberTooltipState()) {
+                AppIconButton(onClick = clearFilters,
+                    modifier = Modifier.size(UiSpacing.touch).testTag("clear_filters")) {
+                    AppIcon(UiIcon.FILTER_CLEAR, description = uiText(R.string.history_clear_filters_action))
+                }
             }
             filterAction()
         }
@@ -202,9 +212,6 @@ import com.aqaqeer.app.data.*
                     AppIcon(UiIcon.ADD, description = uiText(R.string.navigation_add_medication_title))
                 }
             }
-        }
-        if (hasFilters) AppButton(variant = AppButtonVariant.QUIET, onClick = clearFilters) {
-            Text(uiText(R.string.history_clear_filters_action))
         }
     }
 }
