@@ -117,7 +117,7 @@ private fun accentColors(accent: ThemeAccent, dark: Boolean, resources: Resource
         ThemeAccent.PURPLE -> AccentPalette(launchColor(resources, R.color.accent_violet_light),
             Color(0xFFFFDBC4), Color(0xFF351500), Color(0xFFFFB786), Color(0xFF663510))
         ThemeAccent.BLUE -> AccentPalette(launchColor(resources, R.color.accent_blue_light),
-            Color(0xFFDFE3FF), Color(0xFF191D54), Color(0xFFBBC2FF), Color(0xFF343D7A))
+            Color(0xFFD5E3F4), Color(0xFF081C34), Color(0xFFA9C8EF), Color(0xFF294564))
         ThemeAccent.GREEN -> AccentPalette(Color(0xFF007F5D),
             Color(0xFFC9F5E0), Color(0xFF003828), Color(0xFF83E3BA), Color(0xFF064C37))
         ThemeAccent.ROSE -> AccentPalette(Color(0xFF96323F),

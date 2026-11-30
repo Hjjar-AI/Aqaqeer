@@ -29,7 +29,7 @@ internal object UiSpacing {
     val pendingMarker = Space.sm
     val filterButton = Size.touchMin
     val fabClearance = Size.illustrationLarge
-    val tabMeasurementAllowance = Size.touchMin
+    val tabMeasurementAllowance = related * 2
     val touch = Size.touchMin
     val listDetailBreakpoint = LayoutTokens.expandedWidth
     val contentWidth = LayoutTokens.contentMaxWidth

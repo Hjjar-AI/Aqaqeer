@@ -142,12 +142,12 @@ import java.time.LocalDate
             Row(horizontalArrangement = Arrangement.spacedBy(UiSpacing.hair), verticalAlignment = Alignment.Top) {
                 // Swap the icon for a checkbox in the same slot so names stay aligned.
                 when {
-                    bulkSelected != null -> Box(Modifier.size(Size.checkbox)) {
+                    bulkSelected != null -> Box(Modifier.size(Size.dosageForm), contentAlignment = Alignment.Center) {
                         Checkbox(checked = bulkSelected, onCheckedChange = null, enabled = selectionEnabled,
                             modifier = Modifier.size(Size.checkbox).testTag("select_${medication.id}").clearAndSetSemantics { })
                     }
                     form != null -> DosageFormIcon(form)
-                    reserveSelectionSpace -> AppIcon(UiIcon.FORM_FORM, size = Size.checkbox)
+                    reserveSelectionSpace -> AppIcon(UiIcon.FORM_FORM, size = Size.dosageForm)
                 }
                 Column(Modifier.weight(1f)) {
                     if (compact) {

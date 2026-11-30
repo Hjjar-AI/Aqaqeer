@@ -21,7 +21,7 @@ class CatalogSearchIndex private constructor(val catalog: CatalogSnapshot, priva
     constructor(catalog: CatalogSnapshot) : this(catalog, catalog.medications.map(::index))
 
     private data class Entry(val medication: Medication, val fields: List<String>, val scientific: List<String>,
-        val arabic: List<String>, val english: List<String>, val letter: String)
+        val arabic: List<String>, val english: List<String>)
 
     private companion object {
         fun index(med: Medication): Entry {
@@ -31,8 +31,7 @@ class CatalogSearchIndex private constructor(val catalog: CatalogSnapshot, priva
                 .map { MedicationPresentation.normalizedSearch(it.orEmpty()) },
                 listOf(key(scientific), key(if (med.genericAr != null) med.genericEn else ""), key(med.strength)),
                 listOf(key(med.nameAr ?: med.nameEn ?: scientific), key(med.nameEn)),
-                listOf(key(med.nameEn ?: med.nameAr ?: med.genericEn ?: med.genericAr), key(med.nameAr)),
-                MedicationPresentation.letter(med))
+                listOf(key(med.nameEn ?: med.nameAr ?: med.genericEn ?: med.genericAr), key(med.nameAr)))
         }
     }
 
@@ -100,10 +99,15 @@ class CatalogSearchIndex private constructor(val catalog: CatalogSnapshot, priva
         return grouped(medications, mode, scores, tokens.isNotEmpty())
     }
     private fun grouped(medications: List<Medication>, mode: HomeGrouping, scores: Map<String, Int>, searching: Boolean): List<MedicationGroup> {
-        val letters = entries.associate { it.medication.id to it.letter }
-        val groups = medications.groupBy { if (mode == HomeGrouping.CATEGORY) it.categoryId else letters.getValue(it.id) }
+        val groups = medications.groupBy { med -> when (mode) {
+            HomeGrouping.CATEGORY -> med.categoryId
+            HomeGrouping.DOSAGE_FORM -> med.formId
+        } }
             .map { (key, members) -> MedicationGroup("group_${mode.name}_$key",
-                if (mode == HomeGrouping.CATEGORY) catalog.categoriesById[key]?.nameAr ?: "غير مصنف" else key, members) }
+                when (mode) {
+                    HomeGrouping.CATEGORY -> catalog.categoriesById[key]?.nameAr ?: "غير مصنف"
+                    HomeGrouping.DOSAGE_FORM -> catalog.formsById[key]?.nameAr ?: "شكل غير معروف"
+                }, members) }
         val labels = groups.associate { it.key to normalizedName(it.label) }
         val alphabetical = compareBy<MedicationGroup>({ labels.getValue(it.key) }, { it.label }, { it.key })
         return groups.sortedWith(if (searching) compareBy<MedicationGroup> { group ->

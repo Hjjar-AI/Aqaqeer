@@ -5,6 +5,7 @@ sealed interface Route {
     data object Home : Route
     data object Settings : Route
     data object About : Route
+    data object ReaderGuide : Route
     data object Connection : Route
     data object Maintenance : Route
     data object Backup : Route
@@ -42,6 +43,7 @@ internal object RouteStorage {
         value == "home" -> Route.Home
         value == "settings" -> Route.Settings
         value == "about" -> Route.About
+        value == "reader-guide" -> Route.ReaderGuide
         value == "connection" -> Route.Connection
         value == "maintenance" -> Route.Maintenance
         value == "backup" -> Route.Backup
@@ -65,6 +67,7 @@ internal object RouteStorage {
         Route.Home -> "home"
         Route.Settings -> "settings"
         Route.About -> "about"
+        Route.ReaderGuide -> "reader-guide"
         Route.Connection -> "connection"
         Route.Maintenance -> "maintenance"
         Route.Backup -> "backup"

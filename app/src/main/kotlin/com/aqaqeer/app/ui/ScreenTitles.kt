@@ -18,6 +18,7 @@ internal fun screenTitleResource(route: Route): Int = when (route) {
     Route.Backup -> R.string.navigation_backup_title
     Route.Settings -> R.string.navigation_settings_title
     Route.About -> R.string.navigation_about_title
+    Route.ReaderGuide -> R.string.reader_guide_title
     Route.Connection -> R.string.navigation_connection_file_title
     is Route.History -> R.string.navigation_history_title
     Route.CsvImport -> R.string.navigation_csv_import_title

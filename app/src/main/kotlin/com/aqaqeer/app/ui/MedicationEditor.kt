@@ -39,9 +39,10 @@ import kotlinx.serialization.json.*
     val scientificError = if (genericAr.isBlank() && genericEn.isBlank()) uiText(R.string.catalog_scientific_name_required_error) else null
     val comparison = Medication(id, en.trim().takeIf(String::isNotEmpty), strength, form, category,
         Instant.EPOCH, Instant.EPOCH, nameAr = ar.trim().takeIf(String::isNotEmpty),
-        genericAr = genericAr.trim().takeIf(String::isNotEmpty), genericEn = genericEn.trim().takeIf(String::isNotEmpty))
+        genericAr = genericAr.trim().takeIf(String::isNotEmpty), genericEn = genericEn.trim().takeIf(String::isNotEmpty),
+        brand = brand.trim().takeIf(String::isNotEmpty))
     val duplicates = MedicationDuplicates.find(comparison, remember(c.medications) { MedicationDuplicates.index(c.medications) }).toSet()
-    var duplicateConfirmed by rememberSaveable(en, ar, genericAr, genericEn, strength, form, duplicates) { mutableStateOf(false) }
+    var duplicateConfirmed by rememberSaveable(en, ar, genericAr, genericEn, brand, strength, form, duplicates) { mutableStateOf(false) }
     fun save() {
         submitted = true
         if (scientificError != null || strength.isBlank() || FormGuidance.date(expiry) != null || FormGuidance.threshold(threshold) != null) {

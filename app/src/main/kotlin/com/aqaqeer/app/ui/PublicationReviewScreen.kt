@@ -43,6 +43,26 @@ import kotlinx.serialization.json.*
                     NoticeStrip(Notice(uiText(R.string.publication_restore_review_block_message), NoticeSeverity.WARNING,
                         uiText(R.string.backup_complete_restore_review_action), { vm.navigate(Route.Backup) }))
                 }
+            }
+        }
+        item(key = "review_actions") {
+            Column(verticalArrangement = Arrangement.spacedBy(UiSpacing.group)) {
+                ConflictChoices(sharing.conflicts, choices, catalog) { choices = it }
+                val canPublish = !busy && !sharing.busy && !ready.requiresUpdate &&
+                    !ready.restorePaused && !ready.maintenancePaused
+                GroupedCard(title = uiText(R.string.admin_review_publish_heading)) {
+                    if (ready.isDemo) SupportingText(uiText(R.string.review_demo_local_only))
+                    AppButton(enabled = canPublish &&
+                        (ready.pendingCount > 0 || ready.uncertain || ready.lifecycle == "LOCAL_DRAFT"),
+                        onClick = { vm.publish(choices) }) { Text(uiText(R.string.publication_publish_verify_action)) }
+                }
+                if (!ready.isDemo && ready.lifecycle == "SHARED") {
+                    PinRecoveryAction(enabled = canPublish, recover = { vm.publish(choices, recoverPin = true) })
+                }
+            }
+        }
+        item(key = "review_summary") {
+            Column(verticalArrangement = Arrangement.spacedBy(UiSpacing.group)) {
                 GroupedCard(title = uiText(R.string.publication_pending_count_format,
                     MedicationPresentation.displayDigits(ready.pendingCount.toString()))) {
                     if (!ready.maintenancePaused && !ready.restorePaused) {
@@ -91,21 +111,6 @@ import kotlinx.serialization.json.*
                 }
             }
         }
-        item(key = "review_actions") {
-            Column(verticalArrangement = Arrangement.spacedBy(UiSpacing.group)) {
-                ConflictChoices(sharing.conflicts, choices, catalog) { choices = it }
-                val canPublish = !busy && !sharing.busy && !ready.requiresUpdate &&
-                    !ready.restorePaused && !ready.maintenancePaused
-                GroupedCard(title = uiText(R.string.admin_review_publish_heading)) {
-                    if (ready.isDemo) SupportingText(uiText(R.string.review_demo_local_only))
-                    AppButton(enabled = canPublish &&
-                        (ready.pendingCount > 0 || ready.uncertain || ready.lifecycle == "LOCAL_DRAFT"),
-                        onClick = { vm.publish(choices) }) { Text(uiText(R.string.publication_publish_verify_action)) }
-                }
-                if (!ready.isDemo && ready.lifecycle == "SHARED") {
-                    PinRecoveryAction(enabled = canPublish, recover = { vm.publish(choices, recoverPin = true) })
-                }
-            }
-        }
+
     }
 }

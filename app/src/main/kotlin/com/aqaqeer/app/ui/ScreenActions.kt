@@ -29,7 +29,8 @@ internal data class HomeCallbacks(
     val toggleExtraFilter: (String) -> Unit = {},
     val onBottomBarsHeightChanged: (Int) -> Unit = {},
     val toggleAvailableFilter: () -> Unit = {},
-    val editMedication: ((String) -> Unit)? = null
+    val editMedication: ((String) -> Unit)? = null,
+    val openGuide: () -> Unit = {}
 )
 
 @Stable
@@ -41,6 +42,7 @@ internal class HomeActions(private val current: State<HomeCallbacks>) {
     val clearFilters: () -> Unit get() = current.value.clearFilters
     val openMedication: (String) -> Unit get() = current.value.openMedication
     val openSettings: () -> Unit get() = current.value.openSettings
+    val openGuide: () -> Unit get() = current.value.openGuide
     val openConnection: (() -> Unit)? get() = current.value.openConnection
     val refresh: (() -> Unit)? get() = current.value.refresh
     val openCreate: (() -> Unit)? get() = current.value.openCreate

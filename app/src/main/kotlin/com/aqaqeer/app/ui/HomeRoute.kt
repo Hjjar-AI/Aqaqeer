@@ -62,6 +62,7 @@ import com.aqaqeer.app.data.*
                     clearFilters = viewModel::clearFilters,
                     openMedication = { navigate(Route.Medication(it)) },
                     openSettings = { navigate(Route.Settings) },
+                    openGuide = { navigate(Route.ReaderGuide) },
                     openConnection = { viewModel.openConnectionImport() },
                     refresh = if (!catalogState.canRefreshCatalog) null else ({ viewModel.refreshCatalog() }),
                     openCreate = { navigate(Route.Create) },

@@ -70,7 +70,10 @@ import com.aqaqeer.app.data.*
             ContentSection {
                 SwitchChoiceRow(preferences.groupingEnabled, uiText(R.string.settings_grouping_label), uiText(R.string.settings_grouping_help), change = setGroupingEnabled)
                 if (preferences.groupingEnabled) SettingsChoiceRows(uiText(R.string.settings_grouping_mode_label), HomeGrouping.entries,
-                    preferences.grouping, setGrouping, label = { uiText(if (it == HomeGrouping.CATEGORY) R.string.catalog_category_label else R.string.settings_grouping_scientific_letter_label) },
+                    preferences.grouping, setGrouping, label = { uiText(when (it) {
+                        HomeGrouping.CATEGORY -> R.string.catalog_category_label
+                        HomeGrouping.DOSAGE_FORM -> R.string.catalog_dosage_form_picker_label
+                    }) },
                     modifier = Modifier.testTag("grouping_preference"), choiceModifier = { Modifier.testTag("grouping_${it.name}") })
             }
             SettingsChoiceRows(uiText(R.string.settings_medication_name_display_label), NameDisplay.entries, preferences.names, setNames, label = {

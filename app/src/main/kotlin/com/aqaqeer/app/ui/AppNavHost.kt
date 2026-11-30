@@ -40,7 +40,7 @@ import kotlinx.coroutines.launch
         transitionSpec = { fadeIn(tween(Motion.standard)) togetherWith fadeOut(tween(Motion.standard)) }) { displayed ->
         val destinationContent: @Composable () -> Unit = {
             val state = displayed
-            if (state.catalog is CatalogState.RecoveryRequired && state.destination !in setOf(Route.Settings, Route.About)) {
+            if (state.catalog is CatalogState.RecoveryRequired && state.destination !in setOf(Route.Settings, Route.About, Route.ReaderGuide)) {
                 RecoveryScreen(viewModel::retryProtectedStorage) { navigate(Route.Settings) }
             } else when (state.destination) {
                 Route.Connection -> ConnectionImportScreen(connectionImport, state.catalog,
@@ -75,6 +75,7 @@ import kotlinx.coroutines.launch
                 Route.Backup -> BackupScreen(state, viewModel)
                 Route.CsvImport -> CsvImportScreen(state.catalog as? CatalogState.Ready, viewModel)
                 Route.Reports -> ReportsScreen(state.catalog as? CatalogState.Ready, viewModel, exportReport)
+                Route.ReaderGuide -> ReaderGuideScreen()
                 Route.About -> AboutScreen {
                     try {
                         context.startActivity(Intent(Intent.ACTION_SENDTO,

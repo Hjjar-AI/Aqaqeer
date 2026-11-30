@@ -553,7 +553,7 @@ class CatalogViewModel @Inject constructor(
     fun navigate(destination: String) = navigate(RouteStorage.decode(destination))
     fun navigate(destination: Route) = navigation.navigate(destination)
     private fun demoRouteAllowed(destination: Route): Boolean = when (destination) {
-        Route.Home, Route.Settings, Route.About, Route.Admin, Route.Maintenance, Route.Promote, Route.Leave, is Route.Medication -> true
+        Route.Home, Route.Settings, Route.About, Route.ReaderGuide, Route.Admin, Route.Maintenance, Route.Promote, Route.Leave, is Route.Medication -> true
         Route.Backup -> DemoSession.initialize().let { it.admin || it.restorePaused }
         Route.Taxonomy, Route.Review, Route.Reports, Route.CsvImport, Route.Setup, Route.ExportConnection, is Route.History, is Route.EditMedication -> DemoSession.initialize().admin
         else -> false

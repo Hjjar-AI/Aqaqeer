@@ -27,7 +27,6 @@ import com.aqaqeer.app.data.*
                     modifier = Modifier.size(Size.iconM), tint = MaterialTheme.colorScheme.outline)
             }
         }
-        item { ExpandableInformation(uiText(R.string.review_legend), uiText(R.string.review_legend_body) + "\n" + uiText(R.string.review_changed) + ": " + uiText(R.string.review_changed_help)) }
         item {
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(uiText(R.string.navigation_app_title), style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.Bold)

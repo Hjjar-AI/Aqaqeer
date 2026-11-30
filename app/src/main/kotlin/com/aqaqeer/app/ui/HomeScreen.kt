@@ -51,6 +51,7 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
     val clearFilters = actions.clearFilters
     val openMedication = actions.openMedication
     val openSettings = actions.openSettings
+    val openGuide = actions.openGuide
     val openConnection = actions.openConnection
     val refresh = actions.refresh
     val openCreate = actions.openCreate
@@ -74,7 +75,7 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
     val haptics = LocalHapticFeedback.current
     if (catalog.pharmacy == null) {
         LazyColumn(Modifier.fillMaxSize().testTag("home"), contentPadding = PaddingValues(UiSpacing.page)) {
-            item { WelcomeScreen(openSettings, if (ready.isDemo) null else openConnection, if (ready.isDemo) null else openCreate, if (ready.isDemo) null else openRestore) }
+            item { WelcomeScreen(openSettings, if (ready.isDemo) null else openConnection, if (ready.isDemo) null else openCreate, if (ready.isDemo) null else openRestore, openGuide) }
         }
         return
     }

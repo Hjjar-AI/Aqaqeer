@@ -12,7 +12,8 @@ import androidx.compose.ui.text.font.FontWeight
 import com.aqaqeer.app.R
 import com.aqaqeer.app.data.*
 
-@Composable internal fun WelcomeScreen(openSettings: () -> Unit, openConnection: (() -> Unit)? = null, openCreate: (() -> Unit)? = null, openRestore: (() -> Unit)? = null) {
+@Composable internal fun WelcomeScreen(openSettings: () -> Unit, openConnection: (() -> Unit)? = null, openCreate: (() -> Unit)? = null, openRestore: (() -> Unit)? = null,
+    openGuide: (() -> Unit)? = null) {
     val uiText = rememberUiText()
     val compactHeight = compactHeight(LayoutTokens.welcomeCompactHeight)
     Column(Modifier.fillMaxWidth().padding(vertical = UiSpacing.section), horizontalAlignment = Alignment.CenterHorizontally,
@@ -25,15 +26,24 @@ import com.aqaqeer.app.data.*
                 AppButton(onClick = action) { Text(uiText(R.string.connection_join_with_file_action)) }
             }
         }
-        openCreate?.let { action ->
-            GroupedCard(title = uiText(R.string.catalog_create_pharmacy_welcome_title)) {
+        if (openCreate != null || openRestore != null) {
+            GroupedCard(title = uiText(R.string.welcome_admin_heading)) {
                 Text(uiText(R.string.catalog_create_pharmacy_welcome_help))
-                AppButton(variant = AppButtonVariant.SECONDARY, onClick = action, modifier = Modifier.testTag("create_pharmacy")) { Text(uiText(R.string.navigation_create_pharmacy_title)) }
+                openCreate?.let { action ->
+                    AppButton(variant = AppButtonVariant.SECONDARY, onClick = action, modifier = Modifier.testTag("create_pharmacy")) { Text(uiText(R.string.navigation_create_pharmacy_title)) }
+                }
+                openRestore?.let { action ->
+                    AppDivider()
+                    SupportingText(uiText(R.string.welcome_admin_restore_help))
+                    AppButton(variant = AppButtonVariant.QUIET, onClick = action) { Text(uiText(R.string.backup_restore_welcome_action)) }
+                }
             }
         }
         ActionGroup {
-            openRestore?.let { action -> AppButton(variant = AppButtonVariant.QUIET, onClick = action) { Text(uiText(R.string.backup_restore_welcome_action)) } }
             AppButton(variant = AppButtonVariant.QUIET, onClick = openSettings) { Text(uiText(R.string.navigation_settings_about_action)) }
+        }
+        openGuide?.let { action ->
+            NavigationCard(uiText(R.string.reader_guide_title), action)
         }
     }
 }

@@ -56,6 +56,7 @@ import com.aqaqeer.app.data.*
                 DrawerRow(uiText(R.string.navigation_admin_tools_title), { openRoute(Route.Admin) }, icon = UiIcon.TOOLS)
             }
             DrawerGroup(uiText(R.string.navigation_drawer_application_heading), applicationOpen, { applicationOpen = !applicationOpen }, UiIcon.INFO) {
+                DrawerRow(uiText(R.string.reader_guide_title), { openRoute(Route.ReaderGuide) }, icon = UiIcon.INFO)
                 DrawerRow(uiText(R.string.navigation_about_title), { openRoute(Route.About) }, icon = UiIcon.INFO)
                 if (pharmacy != null) DrawerRow(uiText(R.string.home_drawer_data_times_label), showDataTimes, icon = UiIcon.CALENDAR)
             }

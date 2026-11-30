@@ -74,12 +74,9 @@ import com.aqaqeer.app.data.*
                             .testTag("section_${section.id}").semantics {
                             contentDescription = section.nameAr + if (searchMatch) " · " + uiText(R.string.review_section_search_stock) else ""
                         }) {
-                        Row(Modifier.heightIn(min = UiSpacing.touch).padding(horizontal = UiSpacing.related),
-                            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(UiSpacing.hair)) {
-                            Box(Modifier.size(Size.tabIconSlot)) { if (searchMatch) AppIcon(UiIcon.SEARCH, Modifier.fillMaxSize()) }
-                            Box(Modifier.widthIn(min = labelWidths.getValue(section.id)), contentAlignment = Alignment.Center) {
-                                Text(section.nameAr, style = style, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
-                            }
+                        Box(Modifier.heightIn(min = UiSpacing.touch).padding(horizontal = UiSpacing.related),
+                            contentAlignment = Alignment.Center) {
+                            Text(section.nameAr, style = style, fontWeight = if (selected) FontWeight.Bold else FontWeight.Medium)
                         }
                     }
                 }

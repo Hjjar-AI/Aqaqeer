@@ -19,7 +19,6 @@ internal object Space {
 internal object Size {
     val checkbox = 24.dp
     val stripeSpacing = 16.dp
-    val tabIconSlot = 16.dp
     val dotS = 8.dp
     val dotM = 12.dp
     val dotL = 16.dp
@@ -31,6 +30,7 @@ internal object Size {
     val iconM = 18.dp
     val iconControl = 20.dp
     val iconL = 24.dp
+    val dosageForm = iconL * 1.1f
     val iconXL = 32.dp
     val avatarS = 32.dp
     val avatarM = 40.dp
