@@ -1,6 +1,20 @@
 # Selected logo provenance
 
-## Current matte wordmark — 2026-11-29
+## Current Suggested.jpeg wordmark — 2026-11-30
+
+The user selected their new JPEG and authorized replacing the default, trimming the side gaps and making the background transparent. After three built-in imagegen attempts left edge noise, the user explicitly authorized local processing of the original. No generated redraw was installed. [Exact attempted prompts](logo-edit-prompts.txt)
+
+The [selected master](aqaqeer-logo-matte.png) is **1855 × 1855 RGBA**, alpha 0–255. It preserves the original deep-blue lettering, white outline, white-filled counters and dark-blue bonds, shaded blue/light-grey capsules and lower tablet. The legacy master filename is retained so all existing consumers select this artwork.
+
+Local Pillow extraction used the source region `[0,500,2048,1500]` to exclude the palette legend. A maximum-channel threshold of 200 identifies the white perimeter; an exterior flood fill identifies the black backdrop without erasing the enclosed lettering or white counters. A two-pixel exterior band retains antialiasing, clears values below 16 and removes the black matte from partially covered edge pixels. The resulting unscaled crop is `[117,573,1972,1453]` in source coordinates. It is centered on a square transparent canvas without resizing. Foreground bounds are `[0,487,1855,1367]` (exclusive right/bottom): zero left/right padding, 487 transparent rows above and 488 below. A temporary neutral-background preview was visually reviewed.
+
+- Original user JPEG SHA-256: `985ae98f8e1f1e84c9b0369e8236846f48a3a96855ae7a55ce09ef2b2f2fd7d2`. The supplied `Suggested.jpeg` remains unchanged.
+- Selected master SHA-256: `0bd95f30922ddc9bc4e51b090a3d158b6fc16ba224e652f74cded888dd55e64e`.
+
+Production-source review confirms `GenerateBrandingResources.copyArtwork` copies this file byte-for-byte into `aqaqeer_launcher.png` and `aqaqeer_logo.png`, and the generated directory feeds production resources. The launcher/splash and in-app/PDF references retain those names. Gradle was not executed; generated outputs, packaged rendering and device/human acceptance remain unverified. Earlier artwork records below are superseded and retain their original identities.
+
+
+## Superseded matte wordmark — 2026-11-29
 
 The [master](aqaqeer-logo-matte.png) is 1143 × 1143 RGBA with alpha 0–255. The borderless artwork uses cobalt #405F98 and matte silver-grey #A6ACB6. The two stroke-weight passes brought the center alif from 103 to 93 to 89 px. The upper contacts between ع–ق and ق–ي are open, with each baseline join retained. The capsule dots measure 194 × 75 and 190 × 74 px at alpha ≥128. Their centers have 11 and 14 fully transparent pixels of clearance above the rings, respectively. Each ring carries three evenly placed silver strokes on alternate sides, mirrored between counters. The two tablet halves keep their vertical split and measure 124 × 124 px together at alpha ≥128. Compared with the first November 29 revision (138 × 137 px, SHA-256 `bbf0f415746af13d181f13c5f9312b1f7d91c61a4baf4ebbc39b64344a1e1b1d`), the tablet is about 10% smaller and its center is 11.5 px higher. The November 29 entries record the imagegen prompts and finishing steps. [Edit prompts](logo-edit-prompts.txt)
 

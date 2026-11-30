@@ -4,6 +4,8 @@ Checked items apply to the listed revision or environment. [Remaining work](plan
 
 ## Completed
 
+- [x] November 30 branding source update: installed the user-selected JPEG design as a transparent 1855 × 1855 PNG with zero horizontal padding. Reviewed the neutral-background preview, verified alpha/bounds and master hash, and inspected production resource copy/consumer wiring. No Gradle, compilation, tests, lint or device execution; the published `0.0.13` APK retains its prior artwork. [Provenance](../assets/branding/launcher-revision.md)
+
 <a id="private-release-preparation"></a>
 <a id="backuprestore-requirement-to-evidence-audit--2026-11-22"></a>
 <a id="backup-and-restore-evidence"></a>

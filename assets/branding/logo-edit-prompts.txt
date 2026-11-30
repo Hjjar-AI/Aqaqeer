@@ -1,3 +1,22 @@
+November 30, 2026 — Suggested.jpeg selection (built-in imagegen)
+==============================================================
+
+Extraction prompt (candidate rejected for stray edge pixels):
+
+Use case: background-extraction. Asset type: production Android Aqaqeer logo PNG. Input image is the user-selected Suggested.jpeg edit target. Extract only the complete large Arabic wordmark عقاقير. Remove the black presentation background and the entire bottom COLOR CODES legend, swatches, hex values and English labels. Preserve the exact visible lettering design, wide proportions, deep-blue body, white perimeter outline, WHITE FILLED hexagonal counters with three dark-blue bond strokes each, two blue/light-gray horizontal capsules above and the vertically split blue/light-gray round tablet below. Preserve subtle existing shading and all joins/spacing in this new reference; do not apply the older matte design. All black background outside the wordmark and in its exterior gaps must become real alpha transparency. Do not remove the white outline or white filled counters. Crop all empty left/right margins tightly to the logo silhouette, keeping every edge intact. Use a square transparent canvas with the wide logo centered vertically, original proportions, reaching both side edges; transparent padding only above/below as needed for square Android framing. No legend, extra text, background, checkerboard, new symbol or redesign.
+
+Cleanup prompt (candidate rejected for edge noise and non-square framing):
+
+Use case: background-extraction. Clean up this transparent logo cutout. Remove ALL stray disconnected white/blue flecks, speckles, fragments and ragged halos outside the logo. Produce perfectly clean smooth antialiased silhouette edges with one continuous WHITE border. Keep the original deep blue Arabic عقاقير lettering, white filled hexagonal counters and their dark blue three bonds, blue/light-gray capsules, lower split round tablet, current layout and shading. Do not change the logo design. Entire area outside the clean white perimeter must have alpha ZERO; the background must be true clean transparency, no debris. Keep the full logo unclipped, square transparent canvas, centered vertically, trim left/right transparent gaps to the silhouette with original wide proportions. No caption, palette legend or extra elements.
+
+Final generation prompt (candidate rejected for remaining edge noise):
+
+Reproduce the provided Arabic عقاقير logo as a CLEAN polished transparent PNG production asset. Faithfully preserve the exact lettering geometry, white outline, dark-blue fill, white-filled benzene counters and dark-blue bond lines, upper blue/silver capsules and bottom split tablet of the reference. Remove all black backdrop, all palette captions/swatches and margins. Important: smooth clean vector-like edges, NO stray pixels, NO white dust, NO noise, NO fragmented extraction halo. Render the white outline crisply from the design rather than extracting JPEG noise. Genuine alpha transparency outside the logo. Square 1536x1536 canvas; wide wordmark centered vertically, fills full canvas width, transparent padding above and below. Original wide proportions, do not stretch. Only one logo, no labels or extras.
+
+Selected result: after explicit user authorization, local Pillow processing of the original JPEG replaced all generated candidates. See launcher-revision.md for the extraction recipe and hashes. No generated redraw was installed.
+
+Earlier prompts below apply to superseded artwork.
+
 Built-in imagegen — selected Gemini reference, transparent extraction and matte finish
 
 1. Transparent extraction
