@@ -27,6 +27,7 @@ class UiGuidanceTest {
             R.string.navigation_history_title to "السجل المحلي",
             R.string.navigation_medication_details_title to "تفاصيل الدواء",
             R.string.navigation_app_title to "عقاقير",
+            R.string.reader_guide_title to "دليل القارئ",
             R.string.shared_pin_digits_error to "أدخل أربعة أرقام عربية أو إنجليزية على الأقل",
             R.string.shared_timezone_invalid_error to "أدخل منطقة زمنية صحيحة مثل Asia/Damascus",
             R.string.shared_gregorian_date_invalid_error to "أدخل تاريخاً ميلادياً صحيحاً مثل 2026-11-12",
@@ -47,6 +48,12 @@ class UiGuidanceTest {
             "edit-med:id" to "تعديل الدواء", "history:id" to "السجل المحلي", "med:id" to "تفاصيل الدواء")
         expected.forEach { (route, title) -> assertEquals(route, title, screenTitle(route)) }
         assertEquals("عقاقير", screenTitle("home"))
+    }
+    @Test fun readerGuideHasItsOwnTitleAndSavedRoute() {
+        assertEquals(Route.ReaderGuide, RouteStorage.decode("reader-guide"))
+        assertEquals("reader-guide", RouteStorage.encode(Route.ReaderGuide))
+        assertEquals("دليل القارئ", screenTitle(Route.ReaderGuide))
+        assertEquals(Route.About, RouteStorage.decode("about"))
     }
     @Test fun pinHintsAcceptArabicDigitsAndRejectLengthAndText() {
         assertNull(FormGuidance.pin("١٢٣٤٥٦")); assertNull(FormGuidance.pin("123456"))

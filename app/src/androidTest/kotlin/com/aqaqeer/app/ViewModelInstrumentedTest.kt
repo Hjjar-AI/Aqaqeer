@@ -893,4 +893,33 @@ class ViewModelInstrumentedTest {
             assertEquals(catalog,p.ready().catalog)
         } finally { preferences.setSecondaryHijri(before.secondaryHijri) }
     }
+    @Test fun publicationActionsPrecedeChangesAndRetainPauseAndBusyGuards(): Unit = runBlocking {
+        p.medication("Pending review medicine")
+        val baseline = p.ready()
+        val pending = p.admin.transaction { it.pending() }
+        assertTrue(pending.isNotEmpty())
+        var current by mutableStateOf(baseline)
+        var busy by mutableStateOf(false)
+        var sharing by mutableStateOf(SharingStatus())
+        compose.setContent { AqaqeerTheme(ThemeChoice.LIGHT) {
+            PublicationReviewScreen(current, vm, busy, null, sharing, pending)
+        } }
+        val publish = compose.onNodeWithText(uiText(R.string.publication_publish_verify_action))
+        publish.assertIsDisplayed().assertIsEnabled()
+        val summary = compose.onNodeWithText(uiText(R.string.publication_pending_count_format,
+            MedicationPresentation.displayDigits(baseline.pendingCount.toString())))
+        assertTrue(publish.fetchSemanticsNode().boundsInRoot.bottom <= summary.fetchSemanticsNode().boundsInRoot.top)
+        for (blocked in listOf(baseline.copy(requiresUpdate = true), baseline.copy(restorePaused = true),
+            baseline.copy(maintenancePaused = true))) {
+            compose.runOnIdle { current = blocked }
+            publish.assertIsNotEnabled()
+        }
+        compose.runOnIdle { current = baseline; busy = true }
+        publish.assertIsNotEnabled()
+        compose.runOnIdle { busy = false; sharing = SharingStatus(busy = true) }
+        publish.assertIsNotEnabled()
+        compose.runOnIdle { sharing = SharingStatus() }
+        publish.assertIsEnabled()
+    }
+
 }

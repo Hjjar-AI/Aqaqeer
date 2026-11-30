@@ -56,18 +56,7 @@ class DisplayPreferences(private val context: Context) {
     suspend fun clearSection(pharmacyId: String) {
         context.displayDataStore.edit { it.remove(stringPreferencesKey("selected_section_$pharmacyId")) }
     }
-    val home: Flow<HomePreferences> = data.map { prefs -> HomePreferences(
-        HomeSort.entries.firstOrNull { it.name == prefs[SORT] } ?: HomeSort.SCIENTIFIC_NAME,
-        CardLayout.entries.firstOrNull { it.name == prefs[LAYOUT] } ?: CardLayout.COMPACT,
-        NameDisplay.entries.firstOrNull { it.name == prefs[NAMES] } ?: NameDisplay.BOTH,
-        prefs[SECONDARY_HIJRI] ?: false,
-        prefs[GROUPING_ENABLED] ?: true,
-        HomeGrouping.entries.firstOrNull { it.name == prefs[GROUPING] } ?: HomeGrouping.CATEGORY,
-        prefs[TWO_COLUMNS] ?: true,
-        prefs[SECTIONS_AT_BOTTOM] ?: true,
-        prefs[SEARCH_AT_BOTTOM] ?: true,
-        prefs[OTHER_SECTION_AVAILABILITY] ?: false,
-    ) }
+    val home: Flow<HomePreferences> = data.map { decodeHomePreferences(it) }
     suspend fun setTheme(value: ThemeChoice) { context.displayDataStore.edit { it[THEME] = value.name } }
     suspend fun setAccent(value: ThemeAccent) { context.displayDataStore.edit { it[ACCENT] = value.name } }
     suspend fun setSort(value: HomeSort) { context.displayDataStore.edit { it[SORT] = value.name } }
@@ -97,6 +86,20 @@ class DisplayPreferences(private val context: Context) {
             return (ThemeChoice.entries.firstOrNull { it.name == cache.getString("theme", null) } ?: ThemeChoice.SYSTEM) to
                 ThemeAccent.fromStoredName(cache.getString("accent", null))
         }
+
+        /** Decode only installation-local display values; shared by the real flow and isolated tests. */
+        internal fun decodeHomePreferences(prefs: androidx.datastore.preferences.core.Preferences): HomePreferences = HomePreferences(
+            HomeSort.entries.firstOrNull { it.name == prefs[SORT] } ?: HomeSort.SCIENTIFIC_NAME,
+            CardLayout.entries.firstOrNull { it.name == prefs[LAYOUT] } ?: CardLayout.COMPACT,
+            NameDisplay.entries.firstOrNull { it.name == prefs[NAMES] } ?: NameDisplay.BOTH,
+            prefs[SECONDARY_HIJRI] ?: false,
+            prefs[GROUPING_ENABLED] ?: true,
+            HomeGrouping.entries.firstOrNull { it.name == prefs[GROUPING] } ?: HomeGrouping.CATEGORY,
+            prefs[TWO_COLUMNS] ?: true,
+            prefs[SECTIONS_AT_BOTTOM] ?: true,
+            prefs[SEARCH_AT_BOTTOM] ?: true,
+            prefs[OTHER_SECTION_AVAILABILITY] ?: false,
+        )
 
         private val REPORT_OPTIONS = stringPreferencesKey("report_presentation")
         private val OTHER_SECTION_AVAILABILITY = booleanPreferencesKey("show_other_section_availability")

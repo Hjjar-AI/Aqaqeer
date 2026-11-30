@@ -51,6 +51,8 @@ DEMO_CASES = (
     ('bottom-layout-settings', 'BottomPlacementSettingsUiTest#independentSwitchesPersistAcrossActivityRecreationAndNewPreferenceReader', True),
     ('demo-LaunchSplashUiTest-readyDestinationTakesOverDuringSplashWithCurrentAnimationSetting', 'LaunchSplashUiTest#readyDestinationTakesOverDuringSplashWithCurrentAnimationSetting', False),
     ('demo-LaunchSplashUiTest-readyDestinationTakesOverDuringSplashWithNormalAnimationScale', 'LaunchSplashUiTest#readyDestinationTakesOverDuringSplashWithNormalAnimationScale', False),
+    ('demo-grouping-settings', 'BottomPlacementSettingsUiTest#dosageFormGroupingPersistsAcrossRecreationAndCanBeDisabled', False),
+    ('demo-reader-guide', 'BottomPlacementSettingsUiTest#readerGuideOpensFromDrawerSurvivesRecreationAndBackReturnsHome', False),
 )
 
 STANDARD_CASES = (
@@ -159,6 +161,9 @@ STANDARD_CASES = (
     ('Initial-Markers-changingAgainRenewsOnlyThatMedicationLifetime', 'FetchedChangesInstrumentedTest#changingAgainRenewsOnlyThatMedicationLifetime', False),
     ('Initial-Markers-repeatedActivityStartAndNoChangeDoNotAdvanceOrClearSession', 'FetchedChangesInstrumentedTest#repeatedActivityStartAndNoChangeDoNotAdvanceOrClearSession', False),
     ('Initial-Markers-pharmacyMarkersRemainIndependentAndReopenFromPersistedState', 'FetchedChangesInstrumentedTest#pharmacyMarkersRemainIndependentAndReopenFromPersistedState', False),
+    ('products-manual', 'CsvReportsInstrumentedTest#manualVariantsSaveWithoutConfirmationButExactProductsStillRequireReview', False),
+    ('products-csv', 'CsvReportsInstrumentedTest#csvProductVariantsCommitAsIndependentRecordsWithoutDuplicateChoices', False),
+    ('products-stale-commit', 'CsvReportsInstrumentedTest#newlyIntroducedExactVariantIsRejectedAtCommitWithoutPartialMutation', False),
 )
 
 
@@ -274,6 +279,7 @@ SHARING_CASES = (
 )
 
 UI_CASES = (
+    ('ui-recent-clearingFiltersPreservesHomeSectionAndGrouping', 'RecentUiUpdatesTest#clearingFiltersPreservesHomeSectionAndGrouping', False),
     ('ui-HomeBarPlacementUiTest-switchingTopSectionsWithKeyboardOpenPreservesQueryAndCursorAtLargeRtlText', 'HomeBarPlacementUiTest#switchingTopSectionsWithKeyboardOpenPreservesQueryAndCursorAtLargeRtlText', False),
     ('ui-HomeBarPlacementUiTest-groupedCrossSectionSearchReturnsToCurrentResultsAndCannotSelectStaleRows', 'HomeBarPlacementUiTest#groupedCrossSectionSearchReturnsToCurrentResultsAndCannotSelectStaleRows', False),
     ('ui-ViewModelInstrumentedTest-reportPickerRejectsLateResultAndBothFormatsExportTheCurrentSelection', 'ViewModelInstrumentedTest#reportPickerRejectsLateResultAndBothFormatsExportTheCurrentSelection', False),
@@ -317,6 +323,14 @@ UI_CASES = (
     ('ui-HiltGraphInstrumentedTest-fullGraphUsesReplacementStorageClockAndTransportBindings', 'HiltGraphInstrumentedTest#fullGraphUsesReplacementStorageClockAndTransportBindings', False),
     ('ui-LaunchSplashUiTest-readyDestinationTakesOverDuringSplashWithCurrentAnimationSetting', 'LaunchSplashUiTest#readyDestinationTakesOverDuringSplashWithCurrentAnimationSetting', False),
     ('ui-LaunchSplashUiTest-readyDestinationTakesOverDuringSplashWithNormalAnimationScale', 'LaunchSplashUiTest#readyDestinationTakesOverDuringSplashWithNormalAnimationScale', False),
+    ('ui-recent-clearFiltersLivesInsideSearchAndPreservesQueryInBothFieldVariants', 'RecentUiUpdatesTest#clearFiltersLivesInsideSearchAndPreservesQueryInBothFieldVariants', False),
+    ('ui-recent-pharmacyTitleTimeAndPublishStayCenteredAndDoNotOverlapAtLargeRtlText', 'RecentUiUpdatesTest#pharmacyTitleTimeAndPublishStayCenteredAndDoNotOverlapAtLargeRtlText', False),
+    ('ui-recent-sectionTitlesStayCenteredWhenSearchMatchesChange', 'RecentUiUpdatesTest#sectionTitlesStayCenteredWhenSearchMatchesChange', False),
+    ('ui-recent-readerGuideIsARegularScrollablePageWithAllTwentyHeadings', 'RecentUiUpdatesTest#readerGuideIsARegularScrollablePageWithAllTwentyHeadings', False),
+    ('ui-recent-welcomeKeepsRestoreInAdminAreaAndGuideAtTheBottom', 'RecentUiUpdatesTest#welcomeKeepsRestoreInAdminAreaAndGuideAtTheBottom', False),
+    ('ui-recent-aboutKeepsVersionAndContactWithoutRepeatingTheWordmarkTitleOrLegend', 'RecentUiUpdatesTest#aboutKeepsVersionAndContactWithoutRepeatingTheWordmarkTitleOrLegend', False),
+    ('ui-recent-dosageGroupingCollapsesWithoutHidingOtherFormsOrLosingSearch', 'RecentUiUpdatesTest#dosageGroupingCollapsesWithoutHidingOtherFormsOrLosingSearch', False),
+    ('ui-publication-order-guards', 'ViewModelInstrumentedTest#publicationActionsPrecedeChangesAndRetainPauseAndBusyGuards', False),
 )
 
 STANDARD_BATCHES = {'standard': STANDARD_CASES, 'storage': STORAGE_CASES,

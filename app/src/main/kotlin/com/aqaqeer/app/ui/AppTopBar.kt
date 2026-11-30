@@ -94,9 +94,7 @@ import com.aqaqeer.app.data.*
         ready.lifecycle == "LOCAL_DRAFT" -> text(R.string.home_draft_short_label)
         seconds == null -> text(R.string.home_refresh_missing_short_label)
         seconds < 0 -> "—"
-        seconds < 86400 -> bidi(java.time.format.DateTimeFormatter.ofPattern("hh:mm a", java.util.Locale.US)
-            .format(requireNotNull(last).atZone(java.time.ZoneId.of(timezone))))
-        else -> null
+        else -> homeRefreshTimeLabel(requireNotNull(last), now, timezone)?.let(::bidi)
     }
     TooltipBox(positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = { PlainTooltip { Text(description) } }, state = rememberTooltipState()) {

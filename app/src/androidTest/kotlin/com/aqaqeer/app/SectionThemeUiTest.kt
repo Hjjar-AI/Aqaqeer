@@ -53,11 +53,11 @@ class SectionThemeUiTest {
         assertEquals(ThemeAccent.ROSE, ThemeAccent.fromStoredName("CRIMSON"))
         assertEquals("أزرق", resources.getString(R.string.settings_accent_blue_label))
         assertEquals(Color(0xFF8B4C23), appColorScheme(ThemeChoice.LIGHT, copper, false, resources).primary)
-        assertEquals(Color(0xFF48549A), appColorScheme(ThemeChoice.LIGHT, ThemeAccent.BLUE, false, resources).primary)
-        assertEquals(Color(0xFFBBC2FF), appColorScheme(ThemeChoice.DARK, ThemeAccent.BLUE, false, resources).primary)
+        assertEquals(Color(0xFF0B2545), appColorScheme(ThemeChoice.LIGHT, ThemeAccent.BLUE, false, resources).primary)
+        assertEquals(Color(0xFFA9C8EF), appColorScheme(ThemeChoice.DARK, ThemeAccent.BLUE, false, resources).primary)
         assertEquals(Color(0xFF96323F), appColorScheme(ThemeChoice.LIGHT, ThemeAccent.ROSE, false, resources).primary)
         assertEquals(Color(0xFFFFA8AE), appColorScheme(ThemeChoice.DARK, ThemeAccent.ROSE, false, resources).primary)
-        for ((systemDark, background) in listOf(false to Color(0xFFF2F6FF), true to Color(0xFF131925))) {
+        for ((systemDark, background) in listOf(false to Color(0xFFF3F6FA), true to Color(0xFF111922))) {
             val configured = context.createConfigurationContext(resources.configuration.withSystemDark(systemDark)).resources
             assertEquals(background.toArgb(), configured.getColor(R.color.splash_background, null))
             assertEquals(background, appColorScheme(ThemeChoice.SYSTEM, ThemeAccent.BLUE, systemDark, configured).background)

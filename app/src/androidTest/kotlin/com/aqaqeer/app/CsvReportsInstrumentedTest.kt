@@ -195,7 +195,7 @@ class CsvReportsInstrumentedTest {
     }
     @Test fun duplicateChoiceUpdatesExactlyOneExistingMedication(): Unit = runBlocking {
         val med = p.medication("Existing"); val repo = importer()
-        val loaded = repo.load(document("genericEn,strength,formAr,note\nExisting,10mg,أخرى,Updated"))
+        val loaded = repo.load(document("genericEn,strength,formAr,nameEn,note\nExisting,10mg,أخرى,Existing,Updated"))
         assertNotNull(loaded.rows.single().error)
         val chosen = repo.selectValid(repo.chooseDuplicates(loaded, update = true))
         val results = mutableListOf<CsvRowResult>(); repo.commit(chosen) { results += it }
@@ -236,4 +236,49 @@ class CsvReportsInstrumentedTest {
             renderer.openPage(0).use { page -> assertEquals(420, page.width); assertEquals(595, page.height) }
         }
     }
+    @Test fun manualVariantsSaveWithoutConfirmationButExactProductsStillRequireReview(): Unit = runBlocking {
+        val original = p.medication("Variant base")
+        val variants = listOf(original.copy(id = com.aqaqeer.app.admin.newId(), brand = "Maker B"),
+            original.copy(id = com.aqaqeer.app.admin.newId(), nameAr = "تجاري"),
+            original.copy(id = com.aqaqeer.app.admin.newId(), nameEn = "Different commercial"))
+        variants.forEach { p.admin.saveMedication(it) }
+        val before = p.admin.transaction { Triple(it.catalog(), it.pending(), it.historyCount()) }
+        assertEquals(4, before.first.medications.size)
+        assertThrows(AdminProblem::class.java) { runBlocking {
+            p.admin.saveMedication(original.copy(id = com.aqaqeer.app.admin.newId()))
+        } }
+        assertEquals(before, p.admin.transaction { Triple(it.catalog(), it.pending(), it.historyCount()) })
+    }
+
+    @Test fun csvProductVariantsCommitAsIndependentRecordsWithoutDuplicateChoices(): Unit = runBlocking {
+        val original = p.medication("Variant base")
+        val repo = importer()
+        val session = repo.selectValid(repo.load(document("genericEn,strength,formAr,nameEn,nameAr,brand\n" +
+            "Variant base,10 mg,أخرى,Variant base,,Maker B\n" +
+            "Variant base,10 mg,أخرى,Variant base,تجاري,\n" +
+            "Variant base,10 mg,أخرى,Different commercial,,")))
+        assertTrue(session.rows.all { it.error == null && it.decision.action == CsvAction.CREATE && it.duplicates.isEmpty() })
+        val results = mutableListOf<CsvRowResult>()
+        repo.commit(session) { results += it }
+        assertEquals(listOf(CsvOutcome.CREATED, CsvOutcome.CREATED, CsvOutcome.CREATED), results.map { it.outcome })
+        val saved = p.ready().catalog.medications
+        assertEquals(4, saved.size); assertEquals(original, saved.single { it.id == original.id })
+        assertEquals(1, saved.count { it.brand == "Maker B" })
+        assertEquals(1, saved.count { it.nameAr == "تجاري" })
+        assertEquals(1, saved.count { it.nameEn == "Different commercial" })
+    }
+
+    @Test fun newlyIntroducedExactVariantIsRejectedAtCommitWithoutPartialMutation(): Unit = runBlocking {
+        val original = p.medication("Variant base")
+        val repo = importer()
+        val session = repo.selectValid(repo.load(document("genericEn,strength,formAr,nameEn,brand\nVariant base,10 mg,أخرى,Variant base,Maker B")))
+        assertNull(session.rows.single().error)
+        p.admin.saveMedication(original.copy(id = com.aqaqeer.app.admin.newId(), brand = "Maker B"))
+        val before = p.admin.transaction { Triple(it.catalog(), it.pending(), it.historyCount()) }
+        val results = mutableListOf<CsvRowResult>()
+        repo.commit(session) { results += it }
+        assertEquals(CsvOutcome.FAILED, results.single().outcome)
+        assertEquals(before, p.admin.transaction { Triple(it.catalog(), it.pending(), it.historyCount()) })
+    }
+
 }

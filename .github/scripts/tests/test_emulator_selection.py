@@ -64,8 +64,34 @@ class EmulatorSelectionTest(unittest.TestCase):
             self.assertEqual(cases, runner.select_cases(name))
             self.assertTrue(cases)
             combined.extend(case[1] for case in cases)
-        self.assertEqual(253, len(combined))
+        self.assertEqual(265, len(combined))
         self.assertEqual(len(combined), len(set(combined)))
+
+    def test_recent_product_and_ui_updates_are_explicitly_selectable(self):
+        required = {
+            'RecentUiUpdatesTest#clearingFiltersPreservesHomeSectionAndGrouping',
+            'CsvReportsInstrumentedTest#manualVariantsSaveWithoutConfirmationButExactProductsStillRequireReview',
+            'CsvReportsInstrumentedTest#csvProductVariantsCommitAsIndependentRecordsWithoutDuplicateChoices',
+            'CsvReportsInstrumentedTest#newlyIntroducedExactVariantIsRejectedAtCommitWithoutPartialMutation',
+            'RecentUiUpdatesTest#clearFiltersLivesInsideSearchAndPreservesQueryInBothFieldVariants',
+            'RecentUiUpdatesTest#pharmacyTitleTimeAndPublishStayCenteredAndDoNotOverlapAtLargeRtlText',
+            'RecentUiUpdatesTest#sectionTitlesStayCenteredWhenSearchMatchesChange',
+            'RecentUiUpdatesTest#readerGuideIsARegularScrollablePageWithAllTwentyHeadings',
+            'RecentUiUpdatesTest#welcomeKeepsRestoreInAdminAreaAndGuideAtTheBottom',
+            'RecentUiUpdatesTest#aboutKeepsVersionAndContactWithoutRepeatingTheWordmarkTitleOrLegend',
+            'RecentUiUpdatesTest#dosageGroupingCollapsesWithoutHidingOtherFormsOrLosingSearch',
+            'ViewModelInstrumentedTest#publicationActionsPrecedeChangesAndRetainPauseAndBusyGuards',
+        }
+        selected = [case[1] for batch in runner.STANDARD_BATCHES.values() for case in batch]
+        self.assertTrue(required.issubset(selected))
+        for method in required:
+            matches = [case[1] for batch in runner.STANDARD_BATCHES for case in runner.select_cases(batch, method)]
+            self.assertEqual([method], matches)
+        demo = {case[1] for case in runner.DEMO_CASES}
+        self.assertTrue({
+            'BottomPlacementSettingsUiTest#dosageFormGroupingPersistsAcrossRecreationAndCanBeDisabled',
+            'BottomPlacementSettingsUiTest#readerGuideOpensFromDrawerSurvivesRecreationAndBackReturnsHome',
+        }.issubset(demo))
 
     def test_exact_retry_keeps_only_requested_methods_in_their_original_batch(self):
         first = runner.STORAGE_CASES[0][1]

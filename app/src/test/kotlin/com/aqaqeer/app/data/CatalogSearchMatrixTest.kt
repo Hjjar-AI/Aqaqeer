@@ -41,8 +41,9 @@ class CatalogSearchMatrixTest(private val label: String, private val query: Stri
         assertEquals(expected, projected.groups.flatMap { it.medications }.map { it.id }.toSet())
         projected.rows.values.forEach { assertEquals(it.medication.id == a.id, it.unpublished) }
         val defaults = HomePreferences(sort = sort)
-        assertFalse(defaults.groupingEnabled)
-        val ungrouped = index.project(section, query, HomeFilters(statuses, categories), defaults, setOf(a.id))
+        assertTrue(defaults.groupingEnabled)
+        assertEquals(HomeGrouping.CATEGORY, defaults.grouping)
+        val ungrouped = index.project(section, query, HomeFilters(statuses, categories), defaults.copy(groupingEnabled = false), setOf(a.id))
         assertTrue(ungrouped.groups.isEmpty())
         assertEquals(projected.visible, ungrouped.visible)
         assertEquals(projected.rows, ungrouped.rows)

@@ -72,4 +72,49 @@ class BottomPlacementSettingsUiTest {
             }
         }
     }
+    @Test fun dosageFormGroupingPersistsAcrossRecreationAndCanBeDisabled() {
+        org.junit.Assume.assumeTrue(BuildConfig.IS_DEMO)
+        val preferences = DisplayPreferences(compose.activity.applicationContext)
+        val original = runBlocking { preferences.home.first() }
+        try {
+            runBlocking { preferences.setGroupingEnabled(true); preferences.setGrouping(com.aqaqeer.app.data.HomeGrouping.CATEGORY) }
+            compose.waitUntil(15000) { compose.onAllNodesWithTag("home").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("home_menu").performClick()
+            compose.onNodeWithText(uiText(R.string.navigation_settings_title)).performClick()
+            compose.onNodeWithTag("settings").performScrollToNode(hasText(uiText(R.string.review_list_display)))
+            compose.onNodeWithText(uiText(R.string.review_list_display)).performClick()
+            compose.onNodeWithTag("settings").performScrollToNode(hasTestTag("grouping_DOSAGE_FORM"))
+            compose.onNodeWithTag("grouping_DOSAGE_FORM").performClick().assertIsSelected()
+            compose.waitUntil(10000) { runBlocking { preferences.home.first() }.grouping == com.aqaqeer.app.data.HomeGrouping.DOSAGE_FORM }
+            compose.activityRule.scenario.recreate()
+            compose.waitUntil(15000) { compose.onAllNodesWithTag("settings").fetchSemanticsNodes().isNotEmpty() }
+            compose.onNodeWithTag("settings").performScrollToNode(hasTestTag("grouping_DOSAGE_FORM"))
+            compose.onNodeWithTag("grouping_DOSAGE_FORM").assertIsSelected()
+            compose.onAllNodesWithText(uiText(R.string.settings_grouping_scientific_letter_label)).assertCountEquals(0)
+            compose.onNodeWithTag("settings").performScrollToNode(hasText(uiText(R.string.settings_grouping_label)))
+            compose.onNodeWithText(uiText(R.string.settings_grouping_label)).assertIsOn().performClick()
+            compose.waitUntil(10000) { !runBlocking { preferences.home.first() }.groupingEnabled }
+            assertEquals(original.copy(grouping = com.aqaqeer.app.data.HomeGrouping.DOSAGE_FORM, groupingEnabled = false),
+                runBlocking { DisplayPreferences(compose.activity.applicationContext).home.first() })
+        } finally { runBlocking { preferences.setGrouping(original.grouping); preferences.setGroupingEnabled(original.groupingEnabled) } }
+    }
+
+    @Test fun readerGuideOpensFromDrawerSurvivesRecreationAndBackReturnsHome() {
+        org.junit.Assume.assumeTrue(BuildConfig.IS_DEMO)
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("home").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("home_menu").performClick()
+        compose.onNodeWithText(uiText(R.string.navigation_drawer_application_heading)).performScrollTo().performClick()
+        val guide = compose.onNodeWithText(uiText(R.string.reader_guide_title))
+        val about = compose.onNodeWithText(uiText(R.string.navigation_about_title))
+        about.performScrollTo().assertIsDisplayed()
+        guide.assertIsDisplayed()
+        assertTrue(guide.fetchSemanticsNode().boundsInRoot.bottom <= about.fetchSemanticsNode().boundsInRoot.top)
+        guide.performClick()
+        compose.onNodeWithTag("reader_guide").assertIsDisplayed()
+        compose.activityRule.scenario.recreate()
+        compose.waitUntil(15000) { compose.onAllNodesWithTag("reader_guide").fetchSemanticsNodes().isNotEmpty() }
+        compose.onNodeWithTag("back").performClick()
+        compose.onNodeWithTag("home").assertIsDisplayed()
+    }
+
 }

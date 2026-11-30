@@ -21,7 +21,7 @@ class CsvRowPlannerTest {
         CatalogRules.validate(row.plan.apply(catalog, F.time))
     }
     @Test fun duplicatesUseStrengthAndFormAndRepeatedUpdateTargetsAreRejected() {
-        val text = "genericEn,strength,formAr\n${med.genericEn},10 mg,أخرى\n${med.genericEn},10mg,أخرى"
+        val text = "genericEn,strength,formAr,nameEn\n${med.genericEn},10 mg,أخرى,${med.nameEn}\n${med.genericEn},10mg,أخرى,${med.nameEn}"
         assertTrue(preview(text).rows.all { it.error != null && it.warnings.isNotEmpty() })
         val update = CsvDecision(CsvAction.UPDATE, med.id)
         assertTrue(preview(text, mapOf(2 to update, 3 to update)).rows.all { it.error != null })

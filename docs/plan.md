@@ -20,6 +20,10 @@ The public `0.0.13` APK has passed package inspection. The remaining acceptance 
 
 <a id="next-hosted-selections-for-this-change"></a>
 
+## Recent regression batch — awaiting execution
+
+Test authoring is complete for the November 30 UI/product changes. The user authorized pushing the batch and dispatching hosted checks 01/02/03/04/05/07/12, then stopping monitoring while the runs remain active. Use Workflow 03 with `scope=all`, `coverage=false`, and Workflow 07 with the [focused Standard/Demo selectors and inputs](test-coverage.md#november-30-ui-and-product-regression-batch--authored-unexecuted). Retain source SHA, run IDs, inputs and last status for resumption; check those runs before any retry. Reconcile compilation and per-case results before closing UI1/UI2. Local builds/tests/lint, physical devices, live integration and release publication remain outside this authorization.
+
 ## Hosted test selections
 
 | Workflow | Inputs for the History/backup batch |

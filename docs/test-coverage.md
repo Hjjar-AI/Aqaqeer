@@ -2,6 +2,35 @@
 
 [Validation](validation.md) owns executed evidence; [plan](plan.md) owns remaining checks. A source inventory or selected class/method is not proof of execution or measured branch coverage.
 
+## November 30 UI and product regression batch — authored, unexecuted
+
+Added **20 JVM methods, 14 Android methods and one Python selector-contract method**. Updated four existing test methods for enabled grouping, the current blue palette and exact-product CSV fixtures. Counts are declarations, not executed scenarios or passes.
+
+- JVM: category defaults, dosage-form/custom-form grouping, alphabetical/relevance ordering, regrouping and taxonomy refresh; optional brand/commercial identity and exact-duplicate normalization; CSV preview/revision behavior; legacy preference decoding; reader-guide route/title; exact 24-hour, midnight/noon, AM/PM, timezone, locale and daylight-saving boundaries.
+- Android: filter reset placement and query/cursor/section/grouping preservation; toolbar alignment and Publish spacing through Light/Dark/AMOLED and large RTL text; centered section tabs; all 20 guide headings, Welcome actions and About simplification; real persisted grouping and guide navigation across activity recreation; guarded manual/CSV saves and stale exact-product rejection; publication action ordering and pause/busy guards.
+- Production changes are limited to the user-approved internal refresh-label and HomePreferences-decoder seams. UI content/behavior and storage keys remain unchanged. The decoder tests use in-memory preference values because the production DataStore delegate is shared; they do not reset installed settings. Android settings tests restore their original choices.
+
+Nothing in this batch has been compiled or executed. Static source/resource/selector review does not establish Kotlin/API compatibility, Android rendering or runtime success. Human print/TalkBack acceptance remains separate.
+
+For later hosted verification, use the [workflow procedures](build.md#hosted-emulator-screenshots-and-recordings):
+
+1. Workflow **03**, `scope=all`, `coverage=false`, compiles both flavors and runs JVM/Python checks.
+2. Workflow **07**, `demo_checks=true`, `standard_functional=true`, `android6_checks=false`, `android7_boundary=false`, `android6_exchange_only=false`, with the exact retry inputs below. This selects 14 Standard methods on API 35 and two Demo methods on each of APIs 29/35. It does not dispatch a run or authorize local builds/devices.
+
+`retry_methods`:
+
+```text
+CsvReportsInstrumentedTest#manualVariantsSaveWithoutConfirmationButExactProductsStillRequireReview,CsvReportsInstrumentedTest#csvProductVariantsCommitAsIndependentRecordsWithoutDuplicateChoices,CsvReportsInstrumentedTest#newlyIntroducedExactVariantIsRejectedAtCommitWithoutPartialMutation,RecentUiUpdatesTest#clearingFiltersPreservesHomeSectionAndGrouping,RecentUiUpdatesTest#clearFiltersLivesInsideSearchAndPreservesQueryInBothFieldVariants,RecentUiUpdatesTest#pharmacyTitleTimeAndPublishStayCenteredAndDoNotOverlapAtLargeRtlText,RecentUiUpdatesTest#sectionTitlesStayCenteredWhenSearchMatchesChange,RecentUiUpdatesTest#readerGuideIsARegularScrollablePageWithAllTwentyHeadings,RecentUiUpdatesTest#welcomeKeepsRestoreInAdminAreaAndGuideAtTheBottom,RecentUiUpdatesTest#aboutKeepsVersionAndContactWithoutRepeatingTheWordmarkTitleOrLegend,RecentUiUpdatesTest#dosageGroupingCollapsesWithoutHidingOtherFormsOrLosingSearch,ViewModelInstrumentedTest#publicationActionsPrecedeChangesAndRetainPauseAndBusyGuards,SectionThemeUiTest#retainedAccentKeysAndSectionIndicatorUseTheNewPalette,CsvReportsInstrumentedTest#duplicateChoiceUpdatesExactlyOneExistingMedication
+```
+
+`demo_retry_methods`:
+
+```text
+BottomPlacementSettingsUiTest#dosageFormGroupingPersistsAcrossRecreationAndCanBeDisabled,BottomPlacementSettingsUiTest#readerGuideOpensFromDrawerSurvivesRecreationAndBackReturnsHome
+```
+
+The full Standard allowlist is now 265 methods. Full Demo remains 20 invocations per API, including three theme invocations of one method; a focused retry does not execute that whole inventory.
+
 ## Evidence by revision and environment
 
 [Build](build.md#hosted-emulator-screenshots-and-recordings) owns workflow inputs. [Validation](validation.md) records execution and [maps backup evidence](validation.md#backuprestore-requirement-to-evidence-audit--2026-11-22) to acceptance boundaries.
