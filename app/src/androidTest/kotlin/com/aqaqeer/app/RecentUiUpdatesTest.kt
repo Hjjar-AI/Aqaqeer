@@ -102,7 +102,7 @@ class RecentUiUpdatesTest {
         for (theme in listOf(ThemeChoice.LIGHT, ThemeChoice.DARK, ThemeChoice.AMOLED)) {
             for (fontScale in listOf(1f, 1.6f)) {
                 compose.runOnIdle { mode = theme; scale = fontScale }
-                val title = compose.onNodeWithTag("screen_title")
+                val title = compose.onNodeWithTag("screen_title", useUnmergedTree = true)
                 val time = compose.onNodeWithContentDescription(uiText(R.string.home_data_times_description), substring = true)
                 val publish = compose.onNodeWithText(uiText(R.string.publication_toolbar_pending_count_format, "3"))
                 title.assertIsDisplayed(); time.assertIsDisplayed(); publish.assertIsDisplayed()
@@ -188,7 +188,8 @@ class RecentUiUpdatesTest {
 
     @Test fun dosageGroupingCollapsesWithoutHidingOtherFormsOrLosingSearch() {
         val seed = F.catalog(); val original = seed.medications.single()
-        val another = original.copy(id = F.otherPharmacyId, genericEn = "Fixture tablet", formId = CatalogSeeds.TABLET_FORM_ID)
+        val another = original.copy(id = F.otherPharmacyId, nameEn = "Fixture tablet",
+            genericEn = "Fixture tablet", formId = CatalogSeeds.TABLET_FORM_ID)
         val catalog = seed.copy(medications = listOf(original, another), availability = seed.availability +
             Availability(another.id, seed.sections.single().id, AvailabilityStatus.AVAILABLE, F.time))
         val state = AppUiState(sectionId = seed.sections.single().id, query = "Fixture", appliedQuery = "Fixture",

@@ -54,7 +54,11 @@ All seven runs completed on `Final` at `bcac934`. At that revision the preview p
 | 12 Build tooling | Passed. [Run 46475628966](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46475628966) |
 | 07 Emulator with visual evidence | Packaging stopped on the preview error for Standard functional/UI on API 35 and Demo on APIs 29 and 35. Four Standard functional, ten Standard UI and two Demo methods per API were selected. Zero of the 18 selected invocations ran. The successful sharing and storage jobs each selected and executed zero cases. Android 6/7 compatibility was skipped. [Run 46475637259](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46475637259) |
 
-The source follow-up removed the extra preview callback and corrected the Demo selector assertions to 20 invocations and 18 distinct methods, including three theme invocations. Reviewed the drawer call sites and checked the counts against the selector source. Compilation and test results for the follow-up are pending.
+The retry on `6fd7901` confirmed the preview and selector fixes.
+
+- Workflow 03 passed all 39 offline CI helper tests, public JDK crypto vectors, Standard release compilation and both flavors' debug/instrumentation compilation. Both JVM jobs first failed at the selected Gradle check, during test-source compilation in `HomeGroupingRegressionTest` and `CsvProductVariantsTest`. Neither JVM suite ran. The source follow-up added explicit fixture types. Hosted verification of those changes remains pending. [Run 46520272538](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46520272538)
+- Workflow 04 passed workflow validation and Android lint for both debug flavors. Workflow 05 passed Java/Kotlin, Actions and Python CodeQL. [Run 46520279212](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46520279212) · [Run 46520287046](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46520287046)
+- Workflow 07 completed all 18 selected invocations. Sixteen passed and two Standard UI assertions failed in the offline regressions step. Sharing and storage selected zero cases. There were no reported capture errors. The pharmacy title lookup used merged semantics inside a clickable container. The grouping fixture gave both cards the same English name and test tag. The source follow-up targets the title in the unmerged tree and gives the second card a distinct English name. The original instrumentation logs and host fallback captures are retained locally. [Run 46520294105](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46520294105)
 
 <a id="open-before-release"></a>
 

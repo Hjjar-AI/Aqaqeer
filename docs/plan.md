@@ -20,11 +20,17 @@ The public `0.0.13` APK has passed package inspection. The remaining acceptance 
 
 <a id="next-hosted-selections-for-this-change"></a>
 
-## Recent regression batch — awaiting hosted retry
+## Recent regression batch — targeted verification pending
 
-The November 30 hosted batch on `bcac934` passed 01, 02 and 12. Workflows 03, 04, 05 and 07 were blocked by an extra argument at the `HomeDrawer` preview call. Workflow 03 also found a Demo selection count assertion that expects 18 instead of the current 20 full-batch invocations per API. [Run results](validation.md#november-30-hosted-regression-batch)
+The hosted retry on `6fd7901` passed Android quality, CodeQL, release and debug/instrumentation compilation, the offline CI helper suite and public JDK crypto vectors. Both JVM suites stopped at test-source compilation. The fixture declarations now have explicit types. Use workflow 03 with `scope=jvm` and `coverage=false` on the ref containing the fixture fixes. [Run results](validation.md#november-30-hosted-regression-batch)
 
-The source fixes are ready for a hosted retry of 03, 04, 05 and 07. Use 03 with `scope=all` and `coverage=false`, and 07 with the [focused Standard/Demo selectors and inputs](test-coverage.md#november-30-ui-and-product-regression-batch--authored-unexecuted). Reconcile compilation and per-case results before closing UI1/UI2. The authorization for the November 30 push and dispatch covered hosted CI. Local builds, tests and lint, physical devices, live integration and release publication require separate authorization.
+Workflow 07 passed 16 of 18 selected invocations on `6fd7901`. Retry the two failed Standard UI cases with `standard_functional=true`, `demo_checks=false`, `android6_checks=false`, `android6_exchange_only=false` and `android7_boundary=false`. Leave `demo_retry_methods` and `android7_retry_methods` blank. For `retry_methods`, enter both exact method selectors on one line.
+
+```text
+RecentUiUpdatesTest#pharmacyTitleTimeAndPublishStayCenteredAndDoNotOverlapAtLargeRtlText,RecentUiUpdatesTest#dosageGroupingCollapsesWithoutHidingOtherFormsOrLosingSearch
+```
+
+Reconcile the remaining results before closing UI1/UI2. Local builds, tests and lint, physical devices, live integration and release publication require separate authorization.
 
 ## Hosted test selections
 

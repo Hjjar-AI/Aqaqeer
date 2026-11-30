@@ -6,8 +6,9 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class CsvProductVariantsTest {
-    private val med = F.catalog().medications.single().copy(genericEn = "Paracetamol", nameEn = null, nameAr = null, brand = null)
-    private val catalog = F.catalog().copy(medications = listOf(med))
+    private val seed: CatalogSnapshot = F.catalog()
+    private val med: Medication = seed.medications.single().copy(genericEn = "Paracetamol", nameEn = null, nameAr = null, brand = null)
+    private val catalog: CatalogSnapshot = seed.copy(medications = listOf(med))
     private fun preview(csv: String) = CsvRowPlanner.preview(F.publishId, catalog,
         CsvCodec.read(csv.byteInputStream()) {}, emptyMap()) {}
 

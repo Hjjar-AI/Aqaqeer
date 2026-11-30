@@ -6,15 +6,15 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class HomeGroupingRegressionTest {
-    private val seed = F.catalog()
+    private val seed: CatalogSnapshot = F.catalog()
     private val tablet = MedicationForm(CatalogSeeds.TABLET_FORM_ID, "أقراص")
     private val custom = MedicationForm(F.otherPharmacyId, "جل مخصص")
     private val syrup = MedicationForm(F.installationId, "شراب")
-    private val a = seed.medications.single().copy(genericEn = "Alpha", nameEn = "Alpha", formId = tablet.id)
+    private val a: Medication = seed.medications.single().copy(genericEn = "Alpha", nameEn = "Alpha", formId = tablet.id)
     private val z = a.copy(id = F.publishId, genericEn = "Zulu", nameEn = "Zulu")
     private val b = a.copy(id = F.otherPharmacyId, genericEn = "Beta", nameEn = "Beta", formId = custom.id)
     private val c = a.copy(id = F.installationId, genericEn = "Gamma", nameEn = "Gamma", formId = syrup.id)
-    private val catalog = seed.copy(forms = listOf(syrup, custom, tablet), medications = listOf(z, c, b, a),
+    private val catalog: CatalogSnapshot = seed.copy(forms = listOf(syrup, custom, tablet), medications = listOf(z, c, b, a),
         availability = listOf(a, z, b, c).map { Availability(it.id, seed.sections.single().id, AvailabilityStatus.AVAILABLE, F.time) })
 
     @Test fun defaultsEnableCategoryGroupingAndScientificAlphabeticalOrder(): Unit = runBlocking {
