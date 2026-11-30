@@ -2,7 +2,9 @@
 
 [Validation](validation.md) owns executed evidence; [plan](plan.md) owns remaining checks. A source inventory or selected class/method is not proof of execution or measured branch coverage.
 
-## November 30 UI and product regression batch — authored, unexecuted
+<a id="november-30-ui-and-product-regression-batch--authored-unexecuted"></a>
+
+## November 30 UI and product regression batch
 
 Added **20 JVM methods, 14 Android methods and one Python selector-contract method**. Updated four existing test methods for enabled grouping, the current blue palette and exact-product CSV fixtures. Counts are declarations, not executed scenarios or passes.
 
@@ -10,7 +12,7 @@ Added **20 JVM methods, 14 Android methods and one Python selector-contract meth
 - Android: filter reset placement and query/cursor/section/grouping preservation; toolbar alignment and Publish spacing through Light/Dark/AMOLED and large RTL text; centered section tabs; all 20 guide headings, Welcome actions and About simplification; real persisted grouping and guide navigation across activity recreation; guarded manual/CSV saves and stale exact-product rejection; publication action ordering and pause/busy guards.
 - Production changes are limited to the user-approved internal refresh-label and HomePreferences-decoder seams. UI content/behavior and storage keys remain unchanged. The decoder tests use in-memory preference values because the production DataStore delegate is shared; they do not reset installed settings. Android settings tests restore their original choices.
 
-Nothing in this batch has been compiled or executed. Static source/resource/selector review does not establish Kotlin/API compatibility, Android rendering or runtime success. Human print/TalkBack acceptance remains separate.
+The November 30 hosted attempt stopped before either JVM suite or any Android case could run. The offline Python suite ran 39 checks and reported one Demo selection count failure. [Hosted results](validation.md#november-30-hosted-regression-batch)
 
 For later hosted verification, use the [workflow procedures](build.md#hosted-emulator-screenshots-and-recordings):
 

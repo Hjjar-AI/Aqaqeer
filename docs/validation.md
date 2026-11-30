@@ -40,6 +40,22 @@ Checked items apply to the listed revision or environment. [Remaining work](plan
 - [x] Standard `0.0.13` built, signed, inspected and published from `436022e`. All three APKs passed the expected signer, ABI, 16 KiB alignment and API 23 v1 signature checks. All eight checksum manifest entries match the published asset digests. [Release](https://github.com/Hjjar-AI/Aqaqeer/releases/tag/v0.0.13) · [Workflow 11](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46239334828) · [Release notes](../CHANGELOG.md#0013--2026-11-29)
 - [x] Hosted retention run `46238963788` confirmed 39 completed runs absent with zero cleanup errors. The previous retry records remain available through local evidence lookup.
 
+## November 30 hosted regression batch
+
+All seven runs completed on `Final` at `bcac934`. At that revision the preview passed six arguments and `HomeDrawer` accepted five. Failure diagnostics and the two empty emulator result files are indexed by run ID in the local evidence manifest.
+
+| Workflow | Result and first failing step |
+| --- | --- |
+| 01 Repository integrity | Passed. [Run 46475585522](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46475585522) |
+| 02 Dependency vulnerabilities | Passed. [Run 46475594677](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46475594677) |
+| 03 Tests and compilation | Standard stopped at the offline CI helper step, with 39 Python tests run and one failure. The selector assertion expected 18 Demo invocations and got 20. The Demo JVM, release compilation and debug/instrumentation compilation jobs stopped at the selected Gradle check with the preview error. Neither JVM suite ran. Public JDK crypto vectors passed. [Run 46475603533](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46475603533) |
+| 04 Android quality | Both debug flavors failed to compile during the Android lint step. Workflow validation passed. [Run 46475612400](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46475612400) |
+| 05 Security analysis | Java/Kotlin CodeQL stopped at production compilation before extraction. Actions and Python CodeQL jobs passed. [Run 46475620231](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46475620231) |
+| 12 Build tooling | Passed. [Run 46475628966](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46475628966) |
+| 07 Emulator with visual evidence | Packaging stopped on the preview error for Standard functional/UI on API 35 and Demo on APIs 29 and 35. Four Standard functional, ten Standard UI and two Demo methods per API were selected. Zero of the 18 selected invocations ran. The successful sharing and storage jobs each selected and executed zero cases. Android 6/7 compatibility was skipped. [Run 46475637259](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46475637259) |
+
+The source follow-up removed the extra preview callback and corrected the Demo selector assertions to 20 invocations and 18 distinct methods, including three theme invocations. Reviewed the drawer call sites and checked the counts against the selector source. Compilation and test results for the follow-up are pending.
+
 <a id="open-before-release"></a>
 
 ## Open acceptance checks

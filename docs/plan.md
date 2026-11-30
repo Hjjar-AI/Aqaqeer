@@ -20,9 +20,11 @@ The public `0.0.13` APK has passed package inspection. The remaining acceptance 
 
 <a id="next-hosted-selections-for-this-change"></a>
 
-## Recent regression batch — awaiting execution
+## Recent regression batch — awaiting hosted retry
 
-Test authoring is complete for the November 30 UI/product changes. The user authorized pushing the batch and dispatching hosted checks 01/02/03/04/05/07/12, then stopping monitoring while the runs remain active. Use Workflow 03 with `scope=all`, `coverage=false`, and Workflow 07 with the [focused Standard/Demo selectors and inputs](test-coverage.md#november-30-ui-and-product-regression-batch--authored-unexecuted). Retain source SHA, run IDs, inputs and last status for resumption; check those runs before any retry. Reconcile compilation and per-case results before closing UI1/UI2. Local builds/tests/lint, physical devices, live integration and release publication remain outside this authorization.
+The November 30 hosted batch on `bcac934` passed 01, 02 and 12. Workflows 03, 04, 05 and 07 were blocked by an extra argument at the `HomeDrawer` preview call. Workflow 03 also found a Demo selection count assertion that expects 18 instead of the current 20 full-batch invocations per API. [Run results](validation.md#november-30-hosted-regression-batch)
+
+The source fixes are ready for a hosted retry of 03, 04, 05 and 07. Use 03 with `scope=all` and `coverage=false`, and 07 with the [focused Standard/Demo selectors and inputs](test-coverage.md#november-30-ui-and-product-regression-batch--authored-unexecuted). Reconcile compilation and per-case results before closing UI1/UI2. The authorization for the November 30 push and dispatch covered hosted CI. Local builds, tests and lint, physical devices, live integration and release publication require separate authorization.
 
 ## Hosted test selections
 

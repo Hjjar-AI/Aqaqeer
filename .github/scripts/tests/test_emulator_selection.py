@@ -123,8 +123,8 @@ class EmulatorSelectionTest(unittest.TestCase):
 
     def test_demo_selection_retains_repeated_theme_invocations(self):
         cases = runner.select_cases('demo')
-        self.assertEqual(18, len(cases))
-        self.assertEqual(16, len({case[1] for case in cases}))
+        self.assertEqual(20, len(cases))
+        self.assertEqual(18, len({case[1] for case in cases}))
         self.assertEqual(3, sum(case[1].startswith('CiPresentationUiTest#') for case in cases))
 
     def test_demo_retry_selects_exact_methods_and_preserves_theme_variants(self):

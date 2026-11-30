@@ -64,7 +64,7 @@ import java.time.LocalDate
 @Preview(name = "Drawer RTL 2x", locale = "ar", widthDp = 360, heightDp = 800, fontScale = 2f)
 @Composable private fun DrawerPreview() {
     AqaqeerTheme(ThemeChoice.LIGHT) {
-        HomeDrawer(previewReady(), HomeFilters(), false, {}, {}, {})
+        HomeDrawer(previewReady(), HomeFilters(), false, {}, {})
     }
 }
 
