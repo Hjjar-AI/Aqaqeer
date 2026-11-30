@@ -4,6 +4,8 @@ Checked items apply to the listed revision or environment. [Remaining work](plan
 
 ## Completed
 
+- [x] November 30 About-header source update: removed the repeated app-name title and separate decorative hexagon, retaining the logo, version, Demo label and existing information/contact/update content. Production-source, local document-link and whitespace checks pass; no compilation, tests, lint or rendered/device verification.
+
 - [x] November 30 navigation/action icon source review: inspected all 33 vectors and a rendered SVG contact sheet, now retained as [PNG/SVG beside the formulation set](../assets/reference/navigation-icons/README.md), with paths compared against current production sources and export hashes recorded. Standardized on filled monochrome 24 dp assets; assigned distinct symbols to Application/Guide/About, catalog heading, data times, Demo, authorization/import/leave and fetched changes, and changed Filters to a funnel. The filled Settings gear is retained; Back/Leave mirror in RTL. No identical vector assets or repeated icon assignments across distinct drawer entries remain. XML/reference, local document-link and whitespace checks pass. No compilation, tests, lint or Android/device rendering.
 
 - [x] November 30 dosage-emblem source update: increased the shared medication-card illustration size from 24 dp to 26.4 dp (×1.1), including custom forms; matched checkbox/placeholder slot width and centered the existing checkbox to retain name alignment. Production call-site, local document-link and whitespace checks pass. No compilation, tests, lint or runtime rendering.
