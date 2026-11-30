@@ -162,7 +162,7 @@ import com.aqaqeer.app.data.*
                     state = rememberTooltipState()) {
                     IconToggleButton(checked = filters.fetchedOnly, onCheckedChange = { toggleFetched() },
                         modifier = Modifier.size(UiSpacing.touch).semantics { selected = filters.fetchedOnly }) {
-                        AppIcon(UiIcon.HISTORY, description = uiText(R.string.review_whats_new))
+                        AppIcon(UiIcon.CHANGES, description = uiText(R.string.review_whats_new))
                     }
                 } else CompactFilterChip(filters.fetchedOnly, uiText(R.string.review_whats_new), toggleFetched)
             }

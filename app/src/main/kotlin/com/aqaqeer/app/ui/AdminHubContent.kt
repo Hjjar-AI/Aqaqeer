@@ -13,7 +13,7 @@ import com.aqaqeer.app.data.CatalogState
 
     if (!ready.admin) {
         AdminToolGroup(uiText(R.string.admin_hub_access_heading)) {
-            AdminTool(R.string.navigation_promote_admin_title, UiIcon.SETUP,
+            AdminTool(R.string.navigation_promote_admin_title, UiIcon.AUTHORIZE,
                 supporting = R.string.admin_hub_authorize_help) { vm.navigate(Route.Promote) }
             AppDivider()
             AdminTool(R.string.navigation_maintenance_title, UiIcon.TOOLS) { vm.navigate(Route.Maintenance) }
@@ -43,7 +43,7 @@ import com.aqaqeer.app.data.CatalogState
                 AppDivider()
                 AdminTool(R.string.navigation_taxonomy_title, UiIcon.CATEGORY) { vm.navigate(Route.Taxonomy) }
                 AppDivider()
-                AdminTool(R.string.exchange_csv_import_navigation_label, UiIcon.EDIT) { vm.navigate(Route.CsvImport) }
+                AdminTool(R.string.exchange_csv_import_navigation_label, UiIcon.IMPORT) { vm.navigate(Route.CsvImport) }
             }
         }
         AdminToolGroup(uiText(R.string.admin_hub_activity_heading)) {
@@ -77,7 +77,7 @@ import com.aqaqeer.app.data.CatalogState
         }
     }
     AdminToolGroup(uiText(R.string.admin_hub_device_heading)) {
-        AdminTool(R.string.navigation_leave_pharmacy_title, UiIcon.WARNING,
+        AdminTool(R.string.navigation_leave_pharmacy_title, UiIcon.LEAVE,
             supporting = R.string.admin_hub_leave_help, destructive = true) { vm.navigate(Route.Leave) }
     }
 }

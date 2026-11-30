@@ -20,9 +20,35 @@ Toolbar, drawer, onboarding and About load the logo through BrandAssets. PDF hea
 
 Presentation uses Noto Sans Arabic UI weights 400/500/600/700, Noto Naskh Arabic medication headings and Latin sans-serif names. Small labels are at least 12 sp. Scientific names lead; optional commercial names use a secondary Arabic label. Deep Blue is the default interface accent, matching the source image’s #0B2545 in Light and using #A9C8EF in Dark/AMOLED for readable controls. The existing BLUE preference and Arabic أزرق label are retained. Light/dark selection containers use #D5E3F4 / #294564 with foregrounds #081C34 / #D5E3F4. Native splash and app backgrounds share #F3F6FA in Light and #111922 in Dark; AMOLED remains black. The other primary choices are Copper (#8B4C23 / #FFB786), Green (#007F5D / #83E3BA) and warm Rose (#96323F / #FFA8AE). Light mode uses white cards and faintly tinted backgrounds. Dark mode uses tinted near-black backgrounds and shared neutral cards. The separate «أسود» AMOLED mode makes neutral content surfaces pure black with transparent surface tint, keeping the artwork and semantic badge colors. The logo palette is shared across theme choices. Logo colors serve a decorative role. Stock uses blue, gold and vermilion with written labels. Expiry uses purple and magenta with calendar icons. PDF and Excel availability cells use print shades #D8F0FF, #F0D589 and #EFB594 with black labels. The PDF rule uses logo navy #14213C. Grouped surfaces retain outlineVariant boundaries; medication cards use the lighter outlineVariant role and a 4 dp status edge with colors independent of badge text. Compact strength wraps beneath the first scientific name; availability stays text-only beside expiry. Major group spacing is 24 dp; action-blocking text and medium labels have a 14 sp floor. Compose status/list transitions follow system animation scaling.
 
-All displayed digits use Western 123, including counts and days. Bidi-isolate Latin/date runs; digit formatting never changes stored values. About intentionally retains its separate app name alongside the emblem. Seeded dosage forms use flat VectorDrawable illustrations alongside their labels. Custom forms use a neutral Other illustration. Light mode uses navy #14213C, silver #D9E1EC and muted blue #617DA5. Dark and AMOLED use pale blue-grey #B8C7D9, slate #34455D and muted blue #7B9AC4. Dosage artwork uses the app’s selected mode. Medication-card dosage emblems measure 26.4 dp (10% larger than the previous 24 dp); the selection slot matches that width, keeping names aligned when its centered checkbox replaces the emblem. Navigation and action icons retain their normal theme tint.
+All displayed digits use Western 123, including counts and days. Bidi-isolate Latin/date runs; digit formatting never changes stored values. About intentionally retains its separate app name alongside the emblem. Seeded dosage forms use flat VectorDrawable illustrations alongside their labels. Custom forms use a neutral Other illustration. Light mode uses navy #14213C, silver #D9E1EC and muted blue #617DA5. Dark and AMOLED use pale blue-grey #B8C7D9, slate #34455D and muted blue #7B9AC4. Dosage artwork uses the app’s selected mode. Medication-card dosage emblems measure 26.4 dp (10% larger than the previous 24 dp); the selection slot matches that width, keeping names aligned when its centered checkbox replaces the emblem. Navigation and action icons retain their normal theme tint. The Settings gear uses a solid silhouette with a transparent center, matching the filled navigation icon style at the same 24 dp size.
 
 The capsule has a straight two-piece body, rounded ends and a crosswise seam; the suppository has a rounded tip. Syrup/suspension and cream/ointment/gel have distinct illustrative silhouettes/details. Spray uses a nozzle and visible mist. Containers are representative, while written dosage-form labels remain authoritative. The [saved reference](../assets/reference/dosage-forms/README.md) includes the final-set PNG/SVG and the separate gel-material candidate.
+
+## Navigation and action symbols
+
+Navigation/actions use monochrome filled vectors on a 24 × 24 viewport, with shared theme tint. Menu bars use filled rounded contours. Negative space in a gear, book or clock is part of the filled silhouette. Directional Back and Leave mirror in RTL. The separate colored dosage illustrations retain their established palette and 26.4 dp presentation.
+
+| Role | Symbol |
+| --- | --- |
+| Home | House |
+| Categories heading | Four tiles |
+| Catalog/tools heading | Folder |
+| Admin tools / maintenance | Wrench |
+| Application heading | App window |
+| Reader Guide | Open book |
+| About / informational notice | Info circle |
+| Data times | Clock |
+| Settings | Gear |
+| Demo mode | Flask |
+| Filters | Funnel |
+| What’s new | Sparkles |
+| Admin authorization | Checked shield |
+| CSV import | Document with inward arrow |
+| Edit | Pencil |
+| Leave pharmacy | Exit door/arrow |
+| Warning | Warning triangle |
+
+Shared actions retain their symbol across placements; distinct destinations do not borrow symbols merely for decoration. The November 30 review covered all 33 navigation/action vectors, excluding dosage illustrations and branding, with no identical vector assets. A temporary SVG contact sheet was visually inspected; Android rendering remains unverified.
 
 ## Empty states and previews
 

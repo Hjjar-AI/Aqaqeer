@@ -44,7 +44,7 @@ import com.aqaqeer.app.data.*
                     style = MaterialTheme.typography.titleMedium)
             }
             CompactDrawerItem(icon = UiIcon.HOME, label = uiText(R.string.navigation_drawer_home_label), selected = true, onClick = { openRoute(Route.Home) })
-            if (ready?.isDemo == true) DrawerRow(uiText(R.string.review_demo_mode), { openRoute(Route.Settings) }, icon = UiIcon.SETTINGS)
+            if (ready?.isDemo == true) DrawerRow(uiText(R.string.review_demo_mode), { openRoute(Route.Settings) }, icon = UiIcon.DEMO)
             if (pharmacy != null) DrawerGroup(uiText(R.string.navigation_drawer_categories_heading), categoriesOpen, { categoriesOpen = !categoriesOpen }, UiIcon.CATEGORY) {
                 if (filters.categoryIds.size > 1) SupportingText(uiText(R.string.home_drawer_replace_categories_help))
                 CompactDrawerItem(label = uiText(R.string.home_drawer_all_categories_label), selected = filters.categoryIds.isEmpty(), onClick = { chooseCategory(null) })
@@ -52,13 +52,13 @@ import com.aqaqeer.app.data.*
                     CompactDrawerItem(label = category.nameAr, selected = filters.categoryIds == setOf(category.id), onClick = { chooseCategory(category.id) })
                 }
             }
-            if (pharmacy != null) DrawerGroup(uiText(R.string.navigation_drawer_catalog_history_heading), catalogOpen, { catalogOpen = !catalogOpen }, UiIcon.HISTORY) {
+            if (pharmacy != null) DrawerGroup(uiText(R.string.navigation_drawer_catalog_history_heading), catalogOpen, { catalogOpen = !catalogOpen }, UiIcon.CATALOG) {
                 DrawerRow(uiText(R.string.navigation_admin_tools_title), { openRoute(Route.Admin) }, icon = UiIcon.TOOLS)
             }
-            DrawerGroup(uiText(R.string.navigation_drawer_application_heading), applicationOpen, { applicationOpen = !applicationOpen }, UiIcon.INFO) {
-                DrawerRow(uiText(R.string.reader_guide_title), { openRoute(Route.ReaderGuide) }, icon = UiIcon.INFO)
+            DrawerGroup(uiText(R.string.navigation_drawer_application_heading), applicationOpen, { applicationOpen = !applicationOpen }, UiIcon.APPLICATION) {
+                DrawerRow(uiText(R.string.reader_guide_title), { openRoute(Route.ReaderGuide) }, icon = UiIcon.GUIDE)
                 DrawerRow(uiText(R.string.navigation_about_title), { openRoute(Route.About) }, icon = UiIcon.INFO)
-                if (pharmacy != null) DrawerRow(uiText(R.string.home_drawer_data_times_label), showDataTimes, icon = UiIcon.CALENDAR)
+                if (pharmacy != null) DrawerRow(uiText(R.string.home_drawer_data_times_label), showDataTimes, icon = UiIcon.CLOCK)
             }
         }
         Surface(shadowElevation = UiSpacing.hair) {
