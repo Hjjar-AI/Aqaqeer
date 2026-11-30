@@ -20,13 +20,9 @@ The public `0.0.13` APK has passed package inspection. The remaining acceptance 
 
 <a id="next-hosted-selections-for-this-change"></a>
 
-## Recent regression batch — CSV and keyboard verification pending
+## Recent regression batch — hosted checks complete
 
-Workflow 07 passed the two remaining Standard UI cases on `2275e7e`. The sixteen earlier passes remain recorded on `6fd7901`. The CSV fixture now changes one row per incremental revision, matching the production call. Use workflow 03 with `scope=jvm` and `coverage=false` on the ref containing the fix. [Run results](validation.md#november-30-hosted-regression-batch)
-
-The keyboard test retains the window setting used to deliver IME insets on older Android. Retry it in workflow 07 with `standard_functional=true`, `demo_checks=false`, `android6_checks=false`, `android6_exchange_only=false`, `android7_boundary=false` and `retry_methods=HomeBarPlacementUiTest#switchingTopSectionsWithKeyboardOpenPreservesQueryAndCursorAtLargeRtlText`.
-
-Reconcile the remaining results before closing UI1/UI2. Local builds, tests and lint, physical devices, live integration and release publication require separate authorization.
+Both JVM suites and the targeted API 35 keyboard case passed on `1e8f27f`. The 18 focused Android passes were recorded across `6fd7901` and `2275e7e`. Remaining UI1/UI2 acceptance stays in the delivery backlog. Local builds, tests and lint, physical devices, live integration and release publication require separate authorization. [Run results](validation.md#november-30-hosted-regression-batch)
 
 ## Hosted test selections
 

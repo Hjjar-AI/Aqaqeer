@@ -12,7 +12,7 @@ Added **20 JVM methods, 14 Android methods and one Python selector-contract meth
 - Android: filter reset placement and query/cursor/section/grouping preservation; toolbar alignment and Publish spacing through Light/Dark/AMOLED and large RTL text; centered section tabs; all 20 guide headings, Welcome actions and About simplification; real persisted grouping and guide navigation across activity recreation; guarded manual/CSV saves and stale exact-product rejection; publication action ordering and pause/busy guards.
 - Production changes are limited to the user-approved internal refresh-label and HomePreferences-decoder seams. UI content/behavior and storage keys remain unchanged. The decoder tests use in-memory preference values because the production DataStore delegate is shared; they do not reset installed settings. Android settings tests restore their original choices.
 
-The first hosted attempt stopped before either JVM suite or any Android case could run. Subsequent runs passed all targeted Android cases and all 39 offline Python checks. The JVM suites ran on `2275e7e` and each reported the same CSV preview test failure. [Hosted results](validation.md#november-30-hosted-regression-batch)
+The first hosted attempt stopped before either JVM suite or any Android case could run. Subsequent runs passed all 18 targeted Android invocations. Both JVM suites, all 39 offline Python checks and the separate API 35 keyboard case passed on `1e8f27f`. [Hosted results](validation.md#november-30-hosted-regression-batch)
 
 For later hosted verification, use the [workflow procedures](build.md#hosted-emulator-screenshots-and-recordings):
 
