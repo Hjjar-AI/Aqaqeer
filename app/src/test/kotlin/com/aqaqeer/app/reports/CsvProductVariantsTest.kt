@@ -38,10 +38,14 @@ class CsvProductVariantsTest {
     @Test fun variantsInTheSameFileStayIndependentAcrossIncrementalPreviewRevision() {
         val original = preview("genericEn,strength,brand\nNew,10 mg,Maker A\nNEW,١٠mg,Maker B")
         assertTrue(original.rows.all { it.error == null && it.duplicateRows.isEmpty() && it.decision.action == CsvAction.CREATE })
-        val decisions = original.rows.associate { it.record.number to it.decision.copy(selected = true) }
-        val revised = CsvRowPlanner.preview(original.id, catalog, original.table, decisions, original, setOf(2)) {}
+        val changed = original.rows.first()
+        val changedNumber = changed.record.number
+        val decisions = original.rows.associate { it.record.number to it.decision } +
+            (changedNumber to changed.decision.copy(selected = true))
+        val revised = CsvRowPlanner.preview(original.id, catalog, original.table, decisions, original, setOf(changedNumber)) {}
         val full = CsvRowPlanner.preview(original.id, catalog, original.table, decisions) {}
         assertEquals(full.rows, revised.rows)
+        assertEquals(listOf(changedNumber), revised.rows.filter { it.decision.selected }.map { it.record.number })
         assertEquals(original.rows.map { it.plan!!.medication.id }, revised.rows.map { it.plan!!.medication.id })
         val saved = revised.rows.fold(catalog) { c, row -> row.plan!!.apply(c, F.time) }
         assertEquals(3, saved.medications.size)

@@ -169,7 +169,8 @@ class HomeBarPlacementUiTest {
         var adds = 0
         val keyboardVisible = java.util.concurrent.atomic.AtomicBoolean()
         compose.runOnUiThread {
-            // Match MainActivity so older Android releases dispatch IME insets to Compose.
+            // Mirror MainActivity's manifest setting so older Android releases dispatch IME insets.
+            @Suppress("DEPRECATION")
             compose.activity.window.setSoftInputMode(WindowManager.LayoutParams.SOFT_INPUT_ADJUST_RESIZE)
             compose.activity.enableEdgeToEdge()
         }

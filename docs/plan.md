@@ -20,15 +20,11 @@ The public `0.0.13` APK has passed package inspection. The remaining acceptance 
 
 <a id="next-hosted-selections-for-this-change"></a>
 
-## Recent regression batch — targeted verification pending
+## Recent regression batch — CSV and keyboard verification pending
 
-The hosted retry on `6fd7901` passed Android quality, CodeQL, release and debug/instrumentation compilation, the offline CI helper suite and public JDK crypto vectors. Both JVM suites stopped at test-source compilation. The fixture declarations now have explicit types. Use workflow 03 with `scope=jvm` and `coverage=false` on the ref containing the fixture fixes. [Run results](validation.md#november-30-hosted-regression-batch)
+Workflow 07 passed the two remaining Standard UI cases on `2275e7e`. The sixteen earlier passes remain recorded on `6fd7901`. The CSV fixture now changes one row per incremental revision, matching the production call. Use workflow 03 with `scope=jvm` and `coverage=false` on the ref containing the fix. [Run results](validation.md#november-30-hosted-regression-batch)
 
-Workflow 07 passed 16 of 18 selected invocations on `6fd7901`. Retry the two failed Standard UI cases with `standard_functional=true`, `demo_checks=false`, `android6_checks=false`, `android6_exchange_only=false` and `android7_boundary=false`. Leave `demo_retry_methods` and `android7_retry_methods` blank. For `retry_methods`, enter both exact method selectors on one line.
-
-```text
-RecentUiUpdatesTest#pharmacyTitleTimeAndPublishStayCenteredAndDoNotOverlapAtLargeRtlText,RecentUiUpdatesTest#dosageGroupingCollapsesWithoutHidingOtherFormsOrLosingSearch
-```
+The keyboard test retains the window setting used to deliver IME insets on older Android. Retry it in workflow 07 with `standard_functional=true`, `demo_checks=false`, `android6_checks=false`, `android6_exchange_only=false`, `android7_boundary=false` and `retry_methods=HomeBarPlacementUiTest#switchingTopSectionsWithKeyboardOpenPreservesQueryAndCursorAtLargeRtlText`.
 
 Reconcile the remaining results before closing UI1/UI2. Local builds, tests and lint, physical devices, live integration and release publication require separate authorization.
 

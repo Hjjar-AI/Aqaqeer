@@ -60,6 +60,13 @@ The retry on `6fd7901` confirmed the preview and selector fixes.
 - Workflow 04 passed workflow validation and Android lint for both debug flavors. Workflow 05 passed Java/Kotlin, Actions and Python CodeQL. [Run 46520279212](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46520279212) · [Run 46520287046](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46520287046)
 - Workflow 07 completed all 18 selected invocations. Sixteen passed and two Standard UI assertions failed in the offline regressions step. Sharing and storage selected zero cases. There were no reported capture errors. The pharmacy title lookup used merged semantics inside a clickable container. The grouping fixture gave both cards the same English name and test tag. The source follow-up targets the title in the unmerged tree and gives the second card a distinct English name. The original instrumentation logs and host fallback captures are retained locally. [Run 46520294105](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46520294105)
 
+The targeted retry on `2275e7e` compiled both JVM suites and passed both remaining Standard UI cases on API 35.
+
+- Workflow 03 first failed in the Gradle test step. Standard reported 665 passed, 49 skipped and one failed. Demo reported 699 passed, 15 skipped and one failed. Both failures came from `CsvProductVariantsTest.variantsInTheSameFileStayIndependentAcrossIncrementalPreviewRevision`. The full preview marked both rows selected. The incremental preview retained the second row's previous selection because the test only reported row 2 as changed. The 39 offline CI helper tests and the JDK crypto vectors passed. [Run 46524843819](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46524843819)
+- Workflow 07 passed the toolbar and dosage-grouping cases with zero capture errors. The other Standard shards selected zero cases. Demo and compatibility profiles were skipped. [Run 46524849590](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/46524849590)
+
+The source follow-up aligns the CSV fixture with the repository's single-row revision and checks that only the changed row is selected. The keyboard test scopes its deprecation suppression to the window setting needed for legacy IME dispatch. The manifest removal rules protect on-demand WorkManager initialization and the foreground-service permission boundary. The emulator's startup diagnostics resolved before both cases ran. Hosted verification of the follow-up remains pending.
+
 <a id="open-before-release"></a>
 
 ## Open acceptance checks
