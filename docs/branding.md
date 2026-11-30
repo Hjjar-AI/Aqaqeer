@@ -48,7 +48,7 @@ Navigation/actions use monochrome filled vectors on a 24 × 24 viewport, with sh
 | Leave pharmacy | Exit door/arrow |
 | Warning | Warning triangle |
 
-Shared actions retain their symbol across placements; distinct destinations do not borrow symbols merely for decoration. The November 30 review covered all 33 navigation/action vectors, excluding dosage illustrations and branding, with no identical vector assets. A temporary SVG contact sheet was visually inspected; Android rendering remains unverified.
+Shared actions retain their symbol across placements; distinct destinations do not borrow symbols merely for decoration. The November 30 review covered all 33 navigation/action vectors, excluding dosage illustrations and branding, with no identical vector assets. The visually inspected contact sheet is retained as [PNG/SVG beside the formulation set](../assets/reference/navigation-icons/README.md); its paths were checked against the current production vectors. Android rendering remains unverified.
 
 ## Empty states and previews
 

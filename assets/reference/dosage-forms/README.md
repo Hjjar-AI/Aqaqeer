@@ -1,6 +1,6 @@
 # Dosage-form artwork reference
 
-[Final PNG](final.png) · [Scalable SVG reference](final.svg)
+[Final PNG](final.png) · [Scalable SVG reference](final.svg) · [Navigation/action icon set](../navigation-icons/README.md)
 
 Saved on 2026-11-16. This retained reference shows the prior shaded illustrations in light, dark and AMOLED colors, including enlarged and 24px samples. The app now uses flat blue-grey artwork based on the same silhouettes. It includes the corrected two-piece capsule, rounded suppository tip, spray nozzle/mist, clear L-shaped inhaler, translucent gel blob and distinct ointment tube, and no shadows beneath the objects.
 
