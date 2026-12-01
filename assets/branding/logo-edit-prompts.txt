@@ -1,3 +1,43 @@
+December 1, 2026 — Subtle recoloring
+==================================
+
+The user approved soft navy #1B365D, muted blue #486A99, silver-grey #BFC7D2 and pale cool grey #E3E8EF. They then explicitly requested a local tool. The installed result uses local NumPy color transfer and Pillow encoding, not either generated candidate. The original size, every alpha value and invisible pixels are unchanged. The reproducible local recipe and comparison are retained under local/verification/branding-20261201/; see launcher-revision.md for provenance and the final hash.
+
+Built-in imagegen attempt 1 (rejected: stray perimeter pixels and changed framing):
+
+Use case: precise-object-edit.
+Asset type: production Android Aqaqeer logo, transparent PNG.
+Input image 1 is the sole EDIT TARGET: the currently selected square transparent Arabic wordmark. This is strictly a COLOR-ONLY EDIT, not a redesign or redraw.
+Text (verbatim): "عقاقير"; preserve the custom hand-drawn Arabic lettering exactly as shown.
+Primary request: slightly soften the deep main blue and replace stark whites and vivid capsule blues with the approved restrained palette.
+Color palette: main letter bodies and all six isolated internal hexagon bond strokes target soft navy #1B365D; existing blue LEFT halves of both upper horizontal capsules and the lower round tablet target muted blue #486A99; existing light RIGHT capsule/tablet halves target matte silver-grey #BFC7D2; existing outer perimeter outline, capsule/tablet outlines, tablet seam and the two filled hexagon centers target pale cool grey #E3E8EF. Preserve subtle existing shading around these base tones, without strong white hotspots, metallic shine or increased gloss.
+Constraints: preserve the entire original silhouette, every letter connection, all interior cutouts, each of the two three-stroke hexagon counters, original outline thickness, capsule sizes and positions, the round tablet and its vertical split, original wide wordmark proportions and framing. Do not straighten, reshape, re-typeset, stretch, rotate, add or remove any part.
+Composition/framing: SAME square transparent canvas as the source, ideally 1855x1855. The complete logo must reach both horizontal canvas edges with zero horizontal padding, no edge clipping; preserve its original vertical centering and transparent top/bottom space (source foreground bounds [0,487,1855,1367]).
+Scene/backdrop: TRUE alpha transparency outside the full logo, including all exterior gaps; keep the two hexagon centers filled pale grey. Preserve clean antialiased edges.
+Avoid: pure-white outlines/centers, saturated royal blue, brighter electric blue, new symbols, extra text, color legends, background, checkerboard baked into pixels, backing shape, glows, shadows outside the original silhouette, stray edge flecks, changed lettering or geometry.
+Return one complete recolored transparent PNG only.
+
+Built-in imagegen attempt 2 (already in flight when the user requested local tooling; rejected: stray perimeter pixels):
+
+Use case: precise-object-edit.
+Asset type: production Android Aqaqeer logo, transparent PNG.
+Input image 1 is the sole EDIT TARGET: the currently selected square transparent Arabic wordmark. This is strictly a COLOR-ONLY EDIT, not a redesign or redraw.
+Text (verbatim): "عقاقير"; preserve the custom hand-drawn Arabic lettering exactly as shown.
+Primary request: slightly soften the deep main blue and replace stark whites and vivid capsule blues with the approved restrained palette.
+Color palette: main letter bodies and all six isolated internal hexagon bond strokes target soft navy #1B365D; existing blue LEFT halves of both upper horizontal capsules and the lower round tablet target muted blue #486A99; existing light RIGHT capsule/tablet halves target matte silver-grey #BFC7D2; existing outer perimeter outline, capsule/tablet outlines, tablet seam and the two filled hexagon centers target pale cool grey #E3E8EF. Preserve subtle existing shading around these base tones, without strong white hotspots, metallic shine or increased gloss.
+Constraints: preserve the entire original silhouette, every letter connection, all interior cutouts, each of the two three-stroke hexagon counters, original outline thickness, capsule sizes and positions, the round tablet and its vertical split, original wide wordmark proportions and framing. Do not straighten, reshape, re-typeset, stretch, rotate, add or remove any part.
+Composition/framing: SAME square transparent canvas as the source, ideally 1855x1855. The complete logo must reach both horizontal canvas edges with zero horizontal padding, no edge clipping; preserve its original vertical centering and transparent top/bottom space (source foreground bounds [0,487,1855,1367]).
+Scene/backdrop: TRUE alpha transparency outside the full logo, including all exterior gaps; keep the two hexagon centers filled pale grey. Preserve clean antialiased edges.
+Avoid: pure-white outlines/centers, saturated royal blue, brighter electric blue, new symbols, extra text, color legends, background, checkerboard baked into pixels, backing shape, glows, shadows outside the original silhouette, stray edge flecks, changed lettering or geometry.
+Return one complete recolored transparent PNG only.
+Critical correction to the first attempt: that candidate had stray white, colored and grey speckle pixels outside the perimeter and altered framing. Do not copy any artifacts or compression noise. Return clean vector-like contours with no disconnected pixels, no white extraction flecks, no thin noisy halo. You are editing the ORIGINAL supplied source, not a previous candidate. Preserve the original silhouette and framing and recolor only. True alpha zero everywhere outside the smooth pale-grey perimeter. The output must be SQUARE and match the original foreground relative vertical placement: top at about 26.25% and bottom at about 73.70% of canvas height, complete wordmark reaches left and right canvas edges. All requested palette colors and all lettering details from the preceding specification still apply.
+
+Selected local method:
+
+Run the retained recolor.py against original.png. Project original navy/white and capsule-blue/white pixel ramps onto their new navy/pale-grey and muted-blue/pale-grey ramps. Preserve subdued luminance residuals and source coverage. Transfer existing right capsule/tablet halves to shaded silver, with a continuous pale-grey rim transition. Copy all original alpha bytes and all fully transparent RGBA pixels unchanged. Save without resampling. Comparison-only thumbnails are resized; the master is not. Full coefficients, regions and measurements are retained in the ignored local recipe and measurements.json.
+
+Earlier entries below record their original artwork revisions.
+
 November 30, 2026 — Suggested.jpeg selection (built-in imagegen)
 ==============================================================
 

@@ -1,10 +1,24 @@
 # Selected logo provenance
 
-## Current Suggested.jpeg wordmark — 2026-11-30
+## Current subtly recolored wordmark — 2026-12-01
+
+The user approved soft navy #1B365D for the lettering and internal bond strokes, muted blue #486A99 and silver-grey #BFC7D2 for the capsule/tablet halves, and pale cool grey #E3E8EF for the perimeter, outlines and filled hexagonal centers. Subtle shading is retained around those base-color targets. After two built-in imagegen attempts produced stray perimeter pixels, the user explicitly requested a local tool. Neither generated redraw was installed. [Exact attempted prompts and selected local method](logo-edit-prompts.txt)
+
+Local NumPy color transfer and Pillow PNG encoding recolored the November 30 master without resizing, resampling, redrawing or altering alpha. Navy-to-white and capsule-blue-to-white ramps map to the approved inks and pale-grey outline, retaining subdued luminance variation. Existing silver halves keep soft shading and transition into the pale-grey rims. The retained local recipe records all regions and transfer coefficients.
+
+The [selected master](aqaqeer-logo-matte.png) remains **1855 × 1855 RGBA**, alpha 0–255. All alpha bytes and fully transparent RGBA pixels are exactly equal to the original. Foreground bounds remain `[0,487,1855,1367]` (exclusive right/bottom): zero left/right padding, 487 transparent rows above and 488 below. Consequently the silhouette, letter connections, geometry, outline thickness, tablet split and framing are preserved. Color values change; the whole RGBA image is not pixel-identical.
+
+- Input master SHA-256: `0bd95f30922ddc9bc4e51b090a3d158b6fc16ba224e652f74cded888dd55e64e`, from source revision `19fb81eceb3f56c67b5cc68cd127fd16c726b0f2`.
+- Selected master SHA-256: `adae8e48142c1032e58c06fd4aff4b8364b0167177c2b86ccc52373a55e1b956`.
+- The original, rejected generated candidates, local recipe, measurements and light/dark/black comparison with 48/72/96 px icon samples are retained in the ignored workstation directory `local/verification/branding-20261201/`, indexed by `local/verification/manifest.json`. Start at `local/verification/README.md` for evidence lookup; these files may be absent from fresh checkouts.
+
+Assistant visual comparison covers the original/result on #F3F6FA, #111922 and black backgrounds, including icon samples. Production-source review confirms `GenerateBrandingResources.copyArtwork` still copies the sole master byte-for-byte into `aqaqeer_launcher.png` and `aqaqeer_logo.png`, and the generated directory still feeds production resources. Launcher, native/Compose splash, `BrandAssets` and `PdfReports` retain their existing resource references. Interface colors, PDF rule color, dosage illustrations and splash motion are unchanged. No Gradle/build, tests, lint or device execution was performed; generated resource outputs, Android decoding/rendering and human acceptance remain unverified.
+
+## Superseded Suggested.jpeg colors — 2026-11-30
 
 The user selected their new JPEG and authorized replacing the default, trimming the side gaps and making the background transparent. After three built-in imagegen attempts left edge noise, the user explicitly authorized local processing of the original. No generated redraw was installed. [Exact attempted prompts](logo-edit-prompts.txt)
 
-The [selected master](aqaqeer-logo-matte.png) is **1855 × 1855 RGBA**, alpha 0–255. It preserves the original deep-blue lettering, white outline, white-filled counters and dark-blue bonds, shaded blue/light-grey capsules and lower tablet. The legacy master filename is retained so all existing consumers select this artwork.
+At this revision the selected master was **1855 × 1855 RGBA**, alpha 0–255. It preserved the original deep-blue lettering, white outline, white-filled counters and dark-blue bonds, shaded blue/light-grey capsules and lower tablet. The legacy master filename is retained for the current recolored artwork; the earlier bytes remain in Git history and retained local evidence.
 
 Local Pillow extraction used the source region `[0,500,2048,1500]` to exclude the palette legend. A maximum-channel threshold of 200 identifies the white perimeter; an exterior flood fill identifies the black backdrop without erasing the enclosed lettering or white counters. A two-pixel exterior band retains antialiasing, clears values below 16 and removes the black matte from partially covered edge pixels. The resulting unscaled crop is `[117,573,1972,1453]` in source coordinates. It is centered on a square transparent canvas without resizing. Foreground bounds are `[0,487,1855,1367]` (exclusive right/bottom): zero left/right padding, 487 transparent rows above and 488 below. A temporary neutral-background preview was visually reviewed.
 

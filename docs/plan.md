@@ -15,7 +15,7 @@ The public `0.0.13` APK has passed package inspection. The remaining acceptance 
 
 ## REL1 — Signed APK acceptance / P1
 
-1. On a separately authorized owned emulator, verify the published minified `0.0.13` APK using its checksum. Check startup and launcher/splash on API 23 and a newer emulator. The November 30 replacement artwork and matching Deep Blue default accent require a separately authorized new build and launcher/splash, in-app and PDF rendering checks, plus Light/Dark/AMOLED color and saved-accent checks; they are absent from the published `0.0.13` APK. Cover backup/restore, offline `.aqz` import, Arabic PDF shaping and pagination, XLSX content, and focused Arabic UI.
+1. On a separately authorized owned emulator, verify the published minified `0.0.13` APK using its checksum. Check startup and launcher/splash on API 23 and a newer emulator. The December 1 recolored artwork and November 30 Deep Blue default accent require a separately authorized new build and launcher/splash, in-app and PDF rendering checks, plus Light/Dark/AMOLED color and saved-accent checks; they are absent from the published `0.0.13` APK. Cover backup/restore, offline `.aqz` import, Arabic PDF shaping and pagination, XLSX content, and focused Arabic UI.
 2. Rehearse an in-place update from `0.0.12` to `0.0.13` after checking both APK receipts and signer continuity. Compare installation identity, catalog, pending work, History and protected state. [Update procedure](release.md#installed-update-rehearsal)
 
 <a id="next-hosted-selections-for-this-change"></a>
