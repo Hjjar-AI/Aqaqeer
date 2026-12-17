@@ -82,7 +82,7 @@ import com.aqaqeer.app.data.*
                 }
             }
         }
-        Surface(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.large,
+        Surface(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
             color = colors.background, border = BorderStroke(AppStroke.hairline, colors.outlineVariant)) {
             // Material slides the primary-color indicator underneath the tonal tab fill.
             if (required <= maxWidth) PrimaryTabRow(selectedTabIndex = selectedIndex,
@@ -97,21 +97,21 @@ import com.aqaqeer.app.data.*
     filters: HomeFilters,
     openFilters: () -> Unit, clearFilters: () -> Unit, compact: Boolean = false,
     showFetchedChip: Boolean = false, toggleFetched: () -> Unit = {},
-    addMedication: (() -> Unit)? = null, addEnabled: Boolean = true) {
+    addMedication: (() -> Unit)? = null, addEnabled: Boolean = true, fetchedCount: Int = 0) {
     HomeSearchControls(rememberUpdatedState(query), changeQuery, filters, openFilters, clearFilters, compact,
-        showFetchedChip, toggleFetched, addMedication, addEnabled)
+        showFetchedChip, toggleFetched, addMedication, addEnabled, fetchedCount)
 }
 
 @Composable internal fun HomeSearchControls(query: State<TextFieldValue>, changeQuery: (TextFieldValue) -> Unit,
     filters: HomeFilters,
     openFilters: () -> Unit, clearFilters: () -> Unit, compact: Boolean = false,
     showFetchedChip: Boolean = false, toggleFetched: () -> Unit = {},
-    addMedication: (() -> Unit)? = null, addEnabled: Boolean = true) {
+    addMedication: (() -> Unit)? = null, addEnabled: Boolean = true, fetchedCount: Int = 0) {
     val compactWidth = LayoutTokens.searchControlsCompactWidth * maxOf(1f, LocalLayoutMetrics.current.fontScale) +
         if (filters.hasAny) UiSpacing.touch + UiSpacing.hair else Space.none
     BoxWithConstraints(Modifier.fillMaxWidth()) {
         HomeSearchField(query, changeQuery, filters, openFilters, clearFilters, compact,
-            showFetchedChip, maxWidth < compactWidth, toggleFetched, addMedication, addEnabled)
+            showFetchedChip, maxWidth < compactWidth, toggleFetched, addMedication, addEnabled, fetchedCount)
     }
 }
 
@@ -119,7 +119,7 @@ import com.aqaqeer.app.data.*
 @Composable private fun HomeSearchField(queryState: State<TextFieldValue>, changeQuery: (TextFieldValue) -> Unit,
     filters: HomeFilters, openFilters: () -> Unit, clearFilters: () -> Unit, compact: Boolean,
     showFetchedChip: Boolean, compactFetchedControl: Boolean, toggleFetched: () -> Unit,
-    addMedication: (() -> Unit)?, addEnabled: Boolean) {
+    addMedication: (() -> Unit)?, addEnabled: Boolean, fetchedCount: Int) {
     val uiText = rememberUiText()
     val focus = LocalFocusManager.current
     val query by queryState
@@ -162,8 +162,19 @@ import com.aqaqeer.app.data.*
                     tooltip = { PlainTooltip { Text(uiText(R.string.review_whats_new)) } },
                     state = rememberTooltipState()) {
                     IconToggleButton(checked = filters.fetchedOnly, onCheckedChange = { toggleFetched() },
-                        modifier = Modifier.size(UiSpacing.touch).semantics { selected = filters.fetchedOnly }) {
-                        AppIcon(UiIcon.CHANGES, description = uiText(R.string.review_whats_new))
+                        modifier = Modifier.size(UiSpacing.touch).semantics {
+                            selected = filters.fetchedOnly
+                            contentDescription = if (fetchedCount > 0) uiText(R.string.home_whats_new_count_description,
+                                MedicationPresentation.displayDigits(fetchedCount.toString())) else uiText(R.string.review_whats_new)
+                        }) {
+                        if (fetchedCount == 0) AppIcon(UiIcon.CHANGES)
+                        else Box(Modifier.fillMaxSize()) {
+                            AppIcon(UiIcon.CHANGES, Modifier.align(Alignment.BottomCenter).padding(bottom = UiSpacing.hair), size = Size.iconM)
+                            Badge(Modifier.align(Alignment.TopEnd).clearAndSetSemantics { }) {
+                                val count = if (fetchedCount > 99) "99+" else MedicationPresentation.displayDigits(fetchedCount.toString())
+                                Text(bidi(count), maxLines = 1, softWrap = false)
+                            }
+                        }
                     }
                 } else CompactFilterChip(filters.fetchedOnly, uiText(R.string.review_whats_new), toggleFetched)
             }

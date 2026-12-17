@@ -8,6 +8,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aqaqeer.app.R
 import com.aqaqeer.app.data.*
 
@@ -42,6 +43,7 @@ import com.aqaqeer.app.data.*
     })
     Box(Modifier.fillMaxSize()) {
         val browseContent: @Composable () -> Unit = {
+            val pullResult by viewModel.pullRefreshResult.collectAsStateWithLifecycle()
             HomeStateContent(viewModel) { state, browse, highlighted -> HomeScreen(ready = catalogState,
                 state = state,
                 savedQuery = viewModel.query,
@@ -54,6 +56,8 @@ import com.aqaqeer.app.data.*
                 publicationBlockReason = publicationBlockedReason(catalogState, sharing, adminBusy || sharing.busy),
                 projection = browse,
                 highlightedMedication = highlighted,
+                pullResult = pullResult?.takeIf { it.pharmacyId == catalogState.catalog.pharmacy?.pharmacyId },
+                dismissPullResult = viewModel::dismissPullResult,
                 actions = rememberHomeActions(HomeCallbacks(
                     selectSection = viewModel::selectSection,
                     setQuery = viewModel::setQuery,
@@ -65,6 +69,7 @@ import com.aqaqeer.app.data.*
                     openGuide = { navigate(Route.ReaderGuide) },
                     openConnection = { viewModel.openConnectionImport() },
                     refresh = if (!catalogState.canRefreshCatalog) null else ({ viewModel.refreshCatalog() }),
+                    pullRefresh = if (catalogState.canRefreshCatalog) viewModel::pullToRefresh else null,
                     openCreate = { navigate(Route.Create) },
                     openRestore = { navigate(Route.Backup) },
                     saveAvailability = { selection, status, complete ->
@@ -83,8 +88,17 @@ import com.aqaqeer.app.data.*
                     editMedication = { id -> navigate(Route.EditMedication(id)) }))) }
         }
         val detailContent: @Composable () -> Unit = {
-            if (medication != null) MedicationScreen(catalogState, medication, now,
-                state.homePreferences.secondaryHijri, pageHeader, viewModel)
+            if (medication != null) key(medication.id) {
+                MedicationScreen(catalogState, medication, now,
+                    state.homePreferences.secondaryHijri, pageHeader, viewModel,
+                    openRelatedMedication = { id ->
+                        val current = viewModel.state.value.catalog as? CatalogState.Ready
+                        if (current != null && current.catalog.pharmacy?.pharmacyId == catalogState.catalog.pharmacy?.pharmacyId &&
+                            !viewModel.adminBusy.value && canOpenHomeModal() && current.catalog.medications.any { it.id == id } &&
+                            (current.admin || current.catalog.sections.any { it.isActive && current.catalog.status(id, it.id) != AvailabilityStatus.OUT })
+                        ) navigate(Route.Medication(id))
+                    })
+            }
             else Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { EmptyState(uiText(R.string.catalog_detail_choose_medication_message)) }
         }
         HomeDetailLayout(dualPane = dualPane, showDetail = medication != null,

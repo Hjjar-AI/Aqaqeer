@@ -194,7 +194,7 @@ import kotlinx.coroutines.flow.collect
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
                 AppTopBar(title, titleMedication, readyForTitle, homeDestination, configured, drawerEligible,
-                    dualPane, homeModalOpen, dataTimesOpen, adminBusy, sharing.busy,
+                    dualPane, homeModalOpen, dataTimesOpen, adminBusy, sharing,
                     showDataTimes = { afterDrawer { dataTimesOpen = true } },
                     openMenu = {
                         if (!homeModalOpen && !dataTimesOpen) {

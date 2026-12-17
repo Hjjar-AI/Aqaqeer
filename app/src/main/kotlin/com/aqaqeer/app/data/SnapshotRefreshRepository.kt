@@ -194,7 +194,8 @@ class SnapshotRefreshRepository @Inject constructor(private val factory: Databas
                 kotlinx.coroutines.withContext(kotlinx.coroutines.NonCancellable) {
                     kotlinx.coroutines.withContext(FetchedChanges.sessionDispatcher) {
                         FetchedChanges.record(context, requireNotNull(incoming.catalog.pharmacy).pharmacyId,
-                            changed.intersect(incoming.catalog.medications.map { it.id }.toSet()))
+                            changed.intersect(incoming.catalog.medications.map { it.id }.toSet()),
+                            removedMedicationNames(baseline.catalog, incoming.catalog))
                     }
                 }
             }

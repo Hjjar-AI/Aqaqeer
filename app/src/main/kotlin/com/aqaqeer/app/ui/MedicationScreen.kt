@@ -2,21 +2,25 @@ package com.aqaqeer.app.ui
 
 import com.aqaqeer.app.uiText
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.semantics.Role
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aqaqeer.app.R
 import com.aqaqeer.app.data.*
 import kotlinx.coroutines.launch
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun MedicationScreen(ready: CatalogState.Ready, medication: Medication, now: java.time.Instant, showHijri: Boolean,
-    pageHeader: (@Composable () -> Unit)?, vm: CatalogViewModel) {
+    pageHeader: (@Composable () -> Unit)?, vm: CatalogViewModel, openRelatedMedication: (String) -> Unit = {}) {
     val uiText = rememberUiText()
     val catalog = ready.catalog
     var editor by rememberSaveable(catalog.pharmacy?.pharmacyId, medication.id, stateSaver = AvailabilitySelectionSaver) { mutableStateOf<AvailabilitySelection?>(null) }
@@ -27,14 +31,19 @@ import kotlinx.coroutines.launch
     SideEffect { if (editor?.restored == true) editor = editor?.resolve(catalog) }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val scope = rememberCoroutineScope()
+    val related = remember(catalog, medication, ready.admin) { relatedMedications(catalog, medication, ready.admin) }
     LazyColumn(Modifier.fillMaxSize().testTag("medication_detail"), state = listState, contentPadding = PaddingValues(UiSpacing.page),
         verticalArrangement = Arrangement.spacedBy(UiSpacing.group)) {
         item {
             WrappingContent {
                 catalog.sections.forEachIndexed { index, section ->
                     AssistChip(onClick = { scope.launch { listState.animateScrollToItem(index + 1) } }, label = {
-                        Text(section.nameAr + " · " + statusLabel(catalog.status(medication.id, section.id), text = uiText))
-                    })
+                        FlowRow(horizontalArrangement = Arrangement.spacedBy(UiSpacing.hair),
+                            verticalArrangement = Arrangement.spacedBy(UiSpacing.hair)) {
+                            Text(section.nameAr, Modifier.align(Alignment.CenterVertically))
+                            StatusBadge(catalog.status(medication.id, section.id), dense = true)
+                        }
+                    }, modifier = Modifier.heightIn(min = UiSpacing.touch))
                 }
             }
         }
@@ -76,5 +85,46 @@ import kotlinx.coroutines.launch
             }
         }
         medication.note?.let { note -> item { InformationCard(uiText(R.string.catalog_notes_heading), note) } }
+        if (related.isNotEmpty()) item(key = "related_heading") { SectionHeading(uiText(R.string.catalog_same_scientific_name)) }
+        items(related, key = { "related_${it.medication.id}" }) { entry ->
+            val other = entry.medication
+            val form = catalog.formsById[other.formId]?.nameAr ?: uiText(R.string.catalog_unknown_dosage_form_label)
+            AppCard(Modifier.fillMaxWidth().clickable(enabled = !busy && editor == null, role = Role.Button,
+                onClick = { openRelatedMedication(other.id) })) {
+                ContentSection(Modifier.padding(UiSpacing.section)) {
+                    Text("${bidi(MedicationPresentation.westernDigits(other.strength))} · ${bidi(form)}",
+                        style = MaterialTheme.typography.titleSmall)
+                    entry.sections.forEach { (section, status) ->
+                        WrappingContent {
+                            Text(section.nameAr)
+                            StatusBadge(status, dense = true)
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+private data class RelatedMedication(val medication: Medication, val sections: List<Pair<Section, AvailabilityStatus>>)
+
+private fun relatedMedications(catalog: CatalogSnapshot, current: Medication, admin: Boolean): List<RelatedMedication> {
+    val arabic = normalizedName(current.genericAr.orEmpty())
+    val english = normalizedName(current.genericEn.orEmpty())
+    if (arabic.isEmpty() && english.isEmpty()) return emptyList()
+    val currentStrength = MedicationDuplicates.strength(current.strength)
+    val sections = catalog.sections.filter { it.isActive }
+    return catalog.medications.mapNotNull { candidate ->
+        if (candidate.id == current.id ||
+            (candidate.formId == current.formId && MedicationDuplicates.strength(candidate.strength).equals(currentStrength, ignoreCase = true))
+        ) return@mapNotNull null
+        val sameName = (arabic.isNotEmpty() && arabic == normalizedName(candidate.genericAr.orEmpty())) ||
+            (english.isNotEmpty() && english == normalizedName(candidate.genericEn.orEmpty()))
+        if (!sameName) return@mapNotNull null
+        val statuses = sections.mapNotNull { section ->
+            val status = catalog.status(candidate.id, section.id)
+            if (admin || status == AvailabilityStatus.AVAILABLE || status == AvailabilityStatus.LOW) section to status else null
+        }
+        if (statuses.isEmpty()) null else RelatedMedication(candidate, statuses)
     }
 }

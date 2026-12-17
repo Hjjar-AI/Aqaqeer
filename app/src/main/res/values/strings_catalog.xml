@@ -75,6 +75,7 @@
     <string name="catalog_medication_trade_name_english_label" formatted="false">"الاسم التجاري بالإنجليزية"</string>
     <string name="catalog_note_label" formatted="false">"ملاحظة"</string>
     <string name="catalog_notes_heading" formatted="false">"ملاحظات"</string>
+    <string name="catalog_same_scientific_name">نفس الاسم العلمي</string>
     <string name="catalog_offline_creation_help" formatted="false">"يمكنك البدء دون اتصال. لن تُشارك البيانات حتى إعداد تيليغرام وتأكيد النشر."</string>
     <string name="catalog_order_label" formatted="false">"الترتيب"</string>
     <string name="catalog_pharmacy_name_label" formatted="false">"اسم الصيدلية"</string>

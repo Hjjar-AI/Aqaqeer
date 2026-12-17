@@ -34,6 +34,12 @@ Both JVM suites and the targeted API 35 keyboard case passed on `1e8f27f`. The 1
 
 The completed follow-up used 03 with `scope=jvm` and `coverage=false`, 07 with just the Demo retry selector and both Android compatibility profiles disabled, and 16 with `scenarios=export:export_during_write`, `resources=true` and `resource_methods=controlledHeapPressureRejectsBeforeReplacementAndRecoversAfterRelease`. [Retry evidence](validation.md#private-release-preparation)
 
+<a id="whats-new-removed-medications-pending-hosted-run"></a>
+
+**Pending — "What’s new" removed medications.** The retention source change, four JVM methods and five registered Standard Android methods are authored but unexecuted, and no workflow has been dispatched. Run 03 (`scope=all`, `coverage=false`) first, then 07 with `demo_checks=false`, `standard_functional=true`, `android6_checks=false`, `android7_boundary=false`, `android6_exchange_only=false` and the [exact retry_methods](test-coverage.md#december-18-whats-new-removed-medications) when execution is authorized.
+
+**Pending — catalog UX acceptance.** Check the Arabic removal wording, three-name preview, full list, dismissal and reappearance, badged toggle, and filtered empty states. Exercise applied/unchanged/failed pulls, first refresh and saved data offline. Check swipe direction in RTL/LTR and animation scale zero, exact-row quick-save feedback, the four publish states, and same-name row visibility and Back navigation for both roles. Review the shared detail badges, edit hint, focus and status cues, and the Arabic, Latin and bilingual card text at large font sizes in Light, Dark and AMOLED. Compose rendering and spoken accessibility still require authorized verification.
+
 <a id="ordered-packages"></a>
 <a id="remaining-verification"></a>
 <a id="sharing-review-follow-up--p1"></a>

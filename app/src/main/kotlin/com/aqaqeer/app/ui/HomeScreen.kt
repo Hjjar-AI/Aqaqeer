@@ -4,6 +4,9 @@ import com.aqaqeer.app.uiText
 import com.aqaqeer.app.R
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.*
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -18,16 +21,22 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.LocalDensity
 import com.aqaqeer.app.data.*
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 
-internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_SECTION, EMPTY }
+internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_SECTION, REMOVED, FIRST_REFRESH, WHATS_NEW_EMPTY, EMPTY }
+
+private class QuickStatusSave(val medicationId: String, val status: AvailabilityStatus)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
 @Composable internal fun HomeScreen(ready: CatalogState.Ready,
@@ -42,7 +51,9 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
     projection: HomeBrowseResult = HomeBrowseResult(),
     highlightedMedication: String? = null,
     actions: HomeActions,
-    savedQuery: StateFlow<String>? = null) {
+    savedQuery: StateFlow<String>? = null,
+    pullResult: PullRefreshResult? = null,
+    dismissPullResult: (PullRefreshResult) -> Unit = {}) {
     val uiText = rememberUiText()
     val selectSection = actions.selectSection
     val setQuery = actions.setQuery
@@ -54,6 +65,7 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
     val openGuide = actions.openGuide
     val openConnection = actions.openConnection
     val refresh = actions.refresh
+    val pullRefresh = actions.pullRefresh
     val openCreate = actions.openCreate
     val openRestore = actions.openRestore
     val saveAvailability = actions.saveAvailability
@@ -80,6 +92,7 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
         return
     }
     val active = remember(catalog.sections) { catalog.sections.filter { it.isActive } }
+    val pharmacyId = catalog.pharmacy.pharmacyId
     val medicationIds = remember(catalog.medications) { catalog.medications.mapTo(HashSet()) { it.id } }
     val selected = active.firstOrNull { it.id == state.sectionId } ?: active.firstOrNull()
     val canEdit = ready.canEditCatalog && saveAvailability != null
@@ -91,13 +104,14 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
     val contextValid = selectionState.contextValid
     var filtersOpen by rememberSaveable(catalog.pharmacy.pharmacyId) { mutableStateOf(false) }
     var noticeDialogOpen by remember(catalog.pharmacy.pharmacyId) { mutableStateOf(false) }
+    var sectionSlide by remember(pharmacyId) { mutableStateOf<SectionSlide?>(null) }
+    var quickStatusSave by remember(pharmacyId, selected?.id, canEdit, state.destination) { mutableStateOf<QuickStatusSave?>(null) }
     val notifyModal by rememberUpdatedState(onModalVisibilityChanged)
     val editorCurrent = editor?.let {
         contextValid && canEdit && !it.restored && (!it.bulk || saveBulk != null) &&
             it.pharmacyId == catalog.pharmacy.pharmacyId && it.section.id == selected?.id
     } == true
     val editorVisible = editorCurrent && editor?.bulk == false
-    SideEffect { notifyModal(filtersOpen || editorVisible || bulkSheetOpen || noticeDialogOpen); onBulkModeChanged(bulkMode && contextValid) }
     val notifyBulk by rememberUpdatedState(onBulkModeChanged)
     DisposableEffect(Unit) { onDispose { notifyModal(false); notifyBulk(false) } }
     if (filtersOpen) HomeFilterSheet(catalog, state.filters, toggleStatus, toggleCategory, clearFilters,
@@ -130,6 +144,40 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
     val normalizedDisplayQuery = remember(displayQuery) { MedicationPresentation.normalizedSearch(displayQuery) }
     val highlightTokens = remember(normalizedDisplayQuery) { MedicationPresentation.searchTokens(normalizedDisplayQuery) }
     val searching = highlightTokens.isNotEmpty()
+    val searchApplied = remember(state.appliedQuery) { MedicationPresentation.normalizedSearch(state.appliedQuery).isNotEmpty() }
+    val removalScope = remember(pharmacyId) { listOf(pharmacyId, "removed-medications") }
+    val removedNames = state.fetchedRemoved
+    SideEffect {
+        UiSession.reconcile(removalScope, if (removedNames.isEmpty()) emptyMap() else mapOf(removalScope to removedNames))
+    }
+    val whatsNew = !ready.admin && state.filters.fetchedOnly
+    val fetchedCount = state.fetchedIds.size + removedNames.size
+    val showRemoved = whatsNew && !searching && !searchApplied && removedNames.isNotEmpty() &&
+        !UiSession.isDismissed(removalScope, removedNames)
+    var removedDialogOpen by remember(pharmacyId) { mutableStateOf(false) }
+    val removedDialogVisible = removedDialogOpen && showRemoved && removedNames.size > 3
+    SideEffect {
+        if (!removedDialogVisible) removedDialogOpen = false
+        notifyModal(filtersOpen || editorVisible || bulkSheetOpen || noticeDialogOpen || removedDialogVisible)
+        onBulkModeChanged(bulkMode && contextValid)
+    }
+    if (removedDialogVisible) RemovedMedicationsDialog(removedNames) { removedDialogOpen = false }
+
+    val savedStatus = quickStatusSave
+    val committedStatusReady by rememberUpdatedState(savedStatus != null && selected != null && projectionReady &&
+        catalog.status(savedStatus.medicationId, selected.id) == savedStatus.status)
+    val committedStatusVisible by rememberUpdatedState(savedStatus != null && projectionReady &&
+        projection.rows[savedStatus.medicationId]?.status == savedStatus.status)
+    val statusHighlight = remember(savedStatus) { Animatable(1f) }
+    LaunchedEffect(savedStatus) {
+        if (savedStatus == null) return@LaunchedEffect
+        val committed = withTimeoutOrNull(2_500L) { snapshotFlow { committedStatusReady }.first { it } }
+        if (committed == true && committedStatusVisible) {
+            delay(350)
+            statusHighlight.animateTo(0f, tween(Motion.standard))
+        }
+        if (quickStatusSave === savedStatus) quickStatusSave = null
+    }
     val editorSelectionValid = editor?.let { captured -> captured.expected.all { (id, before) ->
         id in medicationIds && catalog.status(id, captured.section.id) == before
     } } == true
@@ -148,22 +196,26 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
         setQuery(value.text)
     }
     val browseHeading: @Composable () -> Unit = {
-        HomeSectionsBar(active, selected?.id, selectSection,
+        HomeSectionsBar(active, selected?.id, selectSection = { id ->
+            sectionSlide = null
+            selectSection(id)
+        },
             availableSearchSections = if (projectionReady) projection.availableSearchSections else emptySet())
     }
     fun openCard(id: String) {
-        if (editor != null || filtersOpen || noticeDialogOpen || !canOpenHomeModal()) return
+        if (editor != null || filtersOpen || noticeDialogOpen || removedDialogVisible || !canOpenHomeModal()) return
         if (canEdit && editMedication != null) {
             if (!availabilityInProgress() && id in medicationIds) editMedication(id)
         } else openMedication(id)
     }
     val searchControls: @Composable () -> Unit = {
         HomeSearchControls(searchText, ::changeSearch, state.filters, openFilters = {
-                if (editor == null && canOpenHomeModal()) {
+                if (editor == null && !removedDialogVisible && canOpenHomeModal()) {
                     focus.clearFocus(); notifyModal(true); filtersOpen = true
                 }
             }, clearFilters = clearFilters, compact = state.homePreferences.searchAtBottom,
-            showFetchedChip = !ready.admin && (state.fetchedIds.isNotEmpty() || state.filters.fetchedOnly),
+            showFetchedChip = !ready.admin && (fetchedCount > 0 || state.filters.fetchedOnly),
+            fetchedCount = fetchedCount,
             toggleFetched = { toggleExtraFilter("fetched") },
             // Adding belongs to the pharmacy, so resetting section-scoped selections must not move the search field.
             addMedication = if (canEdit && !bulkMode) openAddMedication?.let { add -> ({
@@ -196,9 +248,17 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
         val leadingItems = buildList {
             if (canEdit && selected != null && bulkMode && contextValid) add(HomeLeadingItem.BULK_HELP)
             if (editor == null && (availabilityBusy || availabilityMessage != null)) add(HomeLeadingItem.OPERATION)
-            if (selected == null) add(HomeLeadingItem.NO_SECTION)
-            if (displayed != null && searching && selected != null) add(HomeLeadingItem.SEARCH_SECTION)
-            if (displayed != null && visible.isEmpty() && otherSectionResults.isEmpty()) add(HomeLeadingItem.EMPTY)
+            if (ready.needsFirstRefresh) {
+                add(HomeLeadingItem.FIRST_REFRESH)
+            } else {
+                if (selected == null) add(HomeLeadingItem.NO_SECTION)
+                if (displayed != null && searching && selected != null) add(HomeLeadingItem.SEARCH_SECTION)
+                if (showRemoved) add(HomeLeadingItem.REMOVED)
+                if (displayed != null && visible.isEmpty() && otherSectionResults.isEmpty() && !showRemoved) {
+                    if (whatsNew && projectionReady) add(HomeLeadingItem.WHATS_NEW_EMPTY)
+                    if (!whatsNew) add(HomeLeadingItem.EMPTY)
+                }
+            }
         }
         var didScrollToHighlight by remember(catalog.pharmacy.pharmacyId, highlightedMedication) { mutableStateOf(false) }
         LaunchedEffect(highlightedMedication, projectionReady) {
@@ -222,9 +282,15 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
             }
         }
         val canSwipe = active.size > 1 && !bulkMode && editor == null && !filtersOpen && !bulkSheetOpen &&
-            !availabilityBusy && canOpenHomeModal()
-        val sectionSwipe = Modifier.sectionSwipe(canSwipe, active, selected, selectSection)
+            !availabilityBusy && !noticeDialogOpen && !removedDialogVisible && canOpenHomeModal()
+        val gridMotion = Modifier.sectionSwipe(canSwipe, active, selected) { slide ->
+            sectionSlide = slide
+            selectSection(slide.to)
+        }.slideSection(sectionSlide, selected?.id, projectionReady) { if (sectionSlide === it) sectionSlide = null }
         val card: @Composable LazyGridItemScope.(Medication) -> Unit = { medication ->
+            val savedOutline = if (committedStatusVisible && savedStatus?.medicationId == medication.id)
+                Modifier.border(AppStroke.emphasis, MaterialTheme.colorScheme.primary.copy(alpha = statusHighlight.value),
+                    MaterialTheme.shapes.medium) else Modifier
             MedicationCard(requireNotNull(displayed).rows.getValue(medication.id), selected?.id, state.homePreferences, today,
                 onQuickEdit = if (canEdit && !bulkMode && selected != null && !availabilityBusy && medication.id in medicationIds)
                     ({
@@ -239,16 +305,20 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
                 dismissQuickMenu = { if (!availabilityInProgress()) editor = null },
                 chooseStatus = { status ->
                     val captured = editor
-                    if (captured != null && editorCurrent && !availabilityInProgress() && captured.expected.all { (id, before) ->
-                        id in medicationIds && catalog.status(id, captured.section.id) == before
-                    }) saveAvailability?.invoke(captured, status) { if (editor == captured) editor = null }
+                    if (captured != null && editorCurrent && !availabilityInProgress() &&
+                        captured.expected[medication.id]?.let { it != status } == true &&
+                        captured.expected.all { (id, before) -> id in medicationIds && catalog.status(id, captured.section.id) == before }
+                    ) saveAvailability?.invoke(captured, status) {
+                        quickStatusSave = QuickStatusSave(medication.id, status)
+                        if (editor == captured) editor = null
+                    }
                 },
                 bulkSelected = if (bulkMode && contextValid && canEdit) medication.id in selectedIds else null,
                 toggleSelection = { if (projectionReady && !availabilityBusy) changeBulkSelection(if (medication.id in selectedIds)
                     selectedIds - medication.id else selectedIds + medication.id) },
                 onClick = { openCard(medication.id) }, selectionEnabled = !availabilityBusy && medication.id in medicationIds && (!bulkMode || projectionReady) &&
                     (editor == null || editor?.bulk == true || editorSelectionValid),
-                modifier = Modifier.animateItem(), highlightTokens = highlightTokens, highlighted = medication.id == highlightedMedication,
+                modifier = Modifier.animateItem().then(savedOutline), highlightTokens = highlightTokens, highlighted = medication.id == highlightedMedication,
                 unpublished = ready.admin && medication.id in ready.unpublishedMedicationIds,
                 onLongClick = if (canEdit && saveBulk != null && selected != null && !bulkMode && !availabilityBusy && medication.id in medicationIds) ({
                     if (contextValid && editor == null && !filtersOpen && !availabilityInProgress() && canOpenHomeModal()) {
@@ -270,10 +340,11 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
             HomeNoticeStrip(ready, state, pageHeader, refresh, publicationBusy, publicationBlockReason,
                 maxHeight = noticeMaxHeight, compact = compactHeight,
                 onDialogVisibilityChanged = { noticeDialogOpen = it })
-            Box(Modifier.weight(1f)) {
-                RefreshContainer(refresh, state.refresh.busy) {
+            if (pullResult != null) PullRefreshFeedback(pullResult, dismissPullResult)
+            Box(Modifier.weight(1f).clipToBounds()) {
+                RefreshContainer(pullRefresh, state.refresh.busy) {
                     HomeGrid(state = gridState, adaptive = state.homePreferences.twoColumns,
-                        modifier = sectionSwipe, projection = displayed, otherSections = otherSectionResults,
+                        modifier = gridMotion, projection = displayed, otherSections = otherSectionResults,
                         groupingEnabled = state.homePreferences.groupingEnabled, collapsedGroups = collapsedGroups,
                         toggleGroup = { group -> collapsedGroups = if (group in collapsedGroups) collapsedGroups - group else collapsedGroups + group },
                         leadingContent = {
@@ -289,6 +360,15 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
                                             if (visible.isEmpty() && otherSectionResults.isNotEmpty())
                                                 SupportingText(uiText(R.string.review_no_results_in_section))
                                         }
+                                        HomeLeadingItem.REMOVED -> RemovedMedicationsCard(removedNames, showAll = {
+                                            if (!filtersOpen && !noticeDialogOpen && canOpenHomeModal()) {
+                                                focus.clearFocus()
+                                                removedDialogOpen = true
+                                                notifyModal(true)
+                                            }
+                                        }, dismiss = { UiSession.dismiss(removalScope, removedNames) })
+                                        HomeLeadingItem.FIRST_REFRESH -> FirstRefreshCard(state.online, state.refresh, refresh)
+                                        HomeLeadingItem.WHATS_NEW_EMPTY -> WhatsNewEmptyCard(fetchedCount > 0) { toggleExtraFilter("fetched") }
                                         HomeLeadingItem.EMPTY -> GroupedCard(title = if (catalog.medications.isEmpty()) uiText(R.string.home_empty_catalog_title) else uiText(R.string.shared_no_matches_message)) {
                                             EmptyCapsule(Modifier.size(if (compactHeight) Size.illustrationSmall else Size.illustrationLarge).align(Alignment.CenterHorizontally))
                                             if (catalog.medications.isEmpty()) {
@@ -348,10 +428,10 @@ internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_S
     else PullToRefreshBox(isRefreshing = busy, onRefresh = refresh, modifier = Modifier.fillMaxSize(), content = content)
 }
 
-@Composable internal fun RefreshControls(state: RefreshUiState, refresh: () -> Unit) {
+@Composable internal fun RefreshControls(state: RefreshUiState, refresh: () -> Unit, enabled: Boolean = true) {
     val uiText = rememberUiText()
     Column {
-        AppButton(variant = AppButtonVariant.SECONDARY, onClick = refresh, enabled = !state.busy, modifier = Modifier.testTag("refresh_catalog")) {
+        AppButton(variant = AppButtonVariant.SECONDARY, onClick = refresh, enabled = enabled && !state.busy, modifier = Modifier.testTag("refresh_catalog")) {
             Text(if (state.busy) uiText(R.string.home_refresh_progress) else uiText(R.string.home_refresh_action))
         }
         state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("refresh_error")) }

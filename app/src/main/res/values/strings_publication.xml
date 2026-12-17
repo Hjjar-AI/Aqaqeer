@@ -55,6 +55,7 @@
     <string name="publication_resume_failed_message" formatted="false">"تعذر استئناف النشر؛ احتُفظ بالعمل."</string>
     <string name="publication_review_retained_work_action" formatted="false">"مراجعة العمل المحفوظ"</string>
     <string name="publication_toolbar_pending_count_format">"نشر (%1$s)"</string>
+    <string name="publication_toolbar_ready">التعديلات جاهزة للنشر</string>
     <string name="publication_unpublished_local_draft_label" formatted="false">"مسودة محلية — لم تُنشر"</string>
     <string name="publication_use_default_taxonomy_action" formatted="false">"استخدام التصنيف أو الشكل الافتراضي"</string>
     <string name="publication_use_local_value_action" formatted="false">"استخدم نسختي"</string>

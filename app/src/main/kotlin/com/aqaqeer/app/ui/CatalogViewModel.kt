@@ -44,6 +44,10 @@ internal data class UiFeedback(val message: String, val route: String, val medic
 
 data class RefreshUiState(val busy: Boolean = false, val error: String? = null)
 
+internal class PullRefreshResult(val pharmacyId: String, val outcome: RefreshOutcome) {
+    val shownAt = android.os.SystemClock.elapsedRealtime()
+}
+
 internal data class RefreshFailure(val pharmacyId: String, val lastSuccess: Instant?, val message: String)
 
 internal data class RefreshProgress(val busy: Boolean = false, val failure: RefreshFailure? = null) {
@@ -68,6 +72,8 @@ data class AppUiState(
     val fetchedIds: Set<String> = emptySet(),
     val accent: ThemeAccent = ThemeAccent.default,
     val online: Boolean = true,
+    /** Readable names of medications deleted by a recent sync, shown beside "What's new". */
+    val fetchedRemoved: List<String> = emptyList(),
 ) {
     val destination: Route = RouteStorage.decode(route)
 }
@@ -333,6 +339,8 @@ class CatalogViewModel @Inject constructor(
         super.onCleared()
     }
     private val refreshState = MutableStateFlow(RefreshProgress())
+    private val pullResult = MutableStateFlow<PullRefreshResult?>(null)
+    internal val pullRefreshResult = pullResult.asStateFlow()
     private val connectionController = ConnectionImportController(connectionImports, viewModelScope) { navigate(it) }
     val connectionImport: StateFlow<ConnectionImportUiState> = connectionController.connectionImport
     private val onlineState = MutableStateFlow(online)
@@ -373,9 +381,10 @@ class CatalogViewModel @Inject constructor(
         AppUiState(catalog, theme, if (BuildConfig.IS_DEMO && !demoRouteAllowed(RouteStorage.decode(route))) "home" else route, snapshot?.sections?.firstOrNull { it.isActive && it.id == selected }?.id
             ?: snapshot?.sections?.firstOrNull { it.isActive }?.id, accent = accent)
     }
-    private val liveBase = combine(base, FetchedChanges.ids) { base, ids ->
+    private val liveBase = combine(base, FetchedChanges.ids, FetchedChanges.removed) { base, ids, removed ->
         val ready = base.catalog as? CatalogState.Ready
-        base.copy(fetchedIds = ids[ready?.catalog?.pharmacy?.pharmacyId].orEmpty())
+        val pharmacyId = ready?.catalog?.pharmacy?.pharmacyId
+        base.copy(fetchedIds = ids[pharmacyId].orEmpty(), fetchedRemoved = removed[pharmacyId].orEmpty())
     }
     val state: StateFlow<AppUiState> = combine(liveBase, preferences.home, browsing, refreshState, onlineState) { base, home, browsing, refresh, online ->
         val ready = base.catalog as? CatalogState.Ready
@@ -480,6 +489,7 @@ class CatalogViewModel @Inject constructor(
     internal fun retryHistory() { historyRequest.update { it.copy(refresh = it.refresh + 1) } }
 
     private var refreshJob: Job? = null
+    private var routeVisit = 0L
     internal suspend fun cancelReaderWorkIfIneligible() {
         if (BuildConfig.IS_DEMO) return
         try { refreshes.cancelReaderWorkIfIneligible() }
@@ -487,14 +497,37 @@ class CatalogViewModel @Inject constructor(
         catch (_: Exception) { /* The worker rechecks eligibility before contacting Telegram. */ }
     }
 
-    fun refreshCatalog(automatic: Boolean = false) {
+    fun refreshCatalog(automatic: Boolean = false) = refreshCatalog(automatic, fromPull = false)
+
+    internal fun pullToRefresh() {
+        pullResult.value = null
+        refreshCatalog(automatic = false, fromPull = true)
+    }
+
+    internal fun dismissPullResult(result: PullRefreshResult) {
+        pullResult.compareAndSet(result, null)
+    }
+
+    private fun refreshCatalog(automatic: Boolean, fromPull: Boolean) {
         val ready = state.value.catalog as? CatalogState.Ready ?: return
         if (ready.restorePaused || ready.maintenancePaused || ready.lifecycle != "SHARED" ||
             ready.catalog.pharmacy == null || refreshJob?.isActive == true) return
+        val origin = route.value
+        val visit = routeVisit
+        val pharmacyId = ready.catalog.pharmacy.pharmacyId
+        fun reportSuccess(result: RefreshOutcome) {
+            if (automatic || route.value != origin ||
+                (state.value.catalog as? CatalogState.Ready)?.catalog?.pharmacy?.pharmacyId != pharmacyId) return
+            if (fromPull) {
+                if (routeVisit == visit) pullResult.value = PullRefreshResult(pharmacyId, result)
+            } else {
+                feedback.value = UiFeedback(uiText(result.messageResource), origin)
+            }
+        }
         if (ready.isDemo) {
             if (!automatic && !adminBusy.value) command(queueOffline = false) {
                 DemoSession.refresh()
-                feedback.value = UiFeedback(uiText(R.string.logic_refresh_current), route.value)
+                reportSuccess(RefreshOutcome.UNCHANGED)
             }
             return
         }
@@ -505,8 +538,6 @@ class CatalogViewModel @Inject constructor(
         }
         val age = ready.lastSuccessfulRefreshAt?.let { java.time.Duration.between(it, Instant.now()).toMillis() }
         if (ready.admin && automatic && age != null && age in 0 until 5 * 60 * 1000L) return
-        val origin = route.value
-        val pharmacyId = ready.catalog.pharmacy.pharmacyId
         refreshJob = viewModelScope.launch {
             try {
                 val result = if (ready.admin) {
@@ -515,9 +546,7 @@ class CatalogViewModel @Inject constructor(
                 } else {
                     refreshes.refreshReader(automatic) { refreshState.value = RefreshProgress(busy = true) }
                 }
-                if (result == null) return@launch
-                if (!automatic && route.value == origin && (state.value.catalog as? CatalogState.Ready)?.catalog?.pharmacy?.pharmacyId == pharmacyId)
-                    feedback.value = UiFeedback(if (result == com.aqaqeer.app.data.RefreshOutcome.APPLIED) uiText(R.string.logic_refresh_applied) else uiText(R.string.logic_refresh_current), origin)
+                result?.let(::reportSuccess)
             }
             catch (error: CancellationException) { throw error }
             catch (error: ReaderRefreshCooldown) {
@@ -539,6 +568,8 @@ class CatalogViewModel @Inject constructor(
     private fun currentRoute(): String = route.value
     private fun currentOnline(): Boolean = online
     private fun beforeRoute(destination: Route) {
+        routeVisit++
+        pullResult.value = null
         if (destination !is Route.History) historyRequest.value = HistoryRequest()
         adminMessage.value = null
         feedback.value = null
@@ -569,6 +600,7 @@ class CatalogViewModel @Inject constructor(
         DemoSession.reset()
         exchangeController.reconcileAccess(null)
         pendingEdits.value = emptyList(); highlightedMedication.value = null; availabilitySavedId.value = null
+        pullResult.value = null
         clearFilters(); setQuery(""); navigate(Route.Home)
     }
     fun back() = navigation.back()

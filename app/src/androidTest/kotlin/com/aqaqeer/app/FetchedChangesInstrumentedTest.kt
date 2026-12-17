@@ -29,6 +29,7 @@ class FetchedChangesInstrumentedTest {
         base.deleteSharedPreferences(namespace + "fetched_changes")
     }
     private fun markers() = FetchedChanges.ids.value[F.pharmacyId].orEmpty()
+    private fun removed() = FetchedChanges.removed.value[F.pharmacyId].orEmpty()
     private fun nextSession() { FetchedChanges.finishTask(); FetchedChanges.beginSession(context) }
 
     @Test fun accumulatedMarkersSurviveNextSessionAndRetireBeforeThird() {
@@ -50,6 +51,33 @@ class FetchedChangesInstrumentedTest {
         assertEquals(setOf("retained"), markers())
         nextSession(); assertEquals(setOf("retained"), markers())
         nextSession(); assertTrue(markers().isEmpty())
+    }
+    @Test fun removedNamesFollowTheSameTwoSessionLifetimeAsMarkers() {
+        FetchedChanges.record(context, F.pharmacyId, emptySet(), mapOf("gone" to "Old drug · 10 mg"))
+        assertEquals(listOf("Old drug · 10 mg"), removed())
+        nextSession(); assertEquals(listOf("Old drug · 10 mg"), removed())
+        nextSession(); assertTrue(removed().isEmpty())
+    }
+    @Test fun removedNamesWithDelimitersAndSpacesSurviveReopen() {
+        val name = "A|B + C 100% · أموكسيسيلين"
+        FetchedChanges.record(context, F.pharmacyId, emptySet(), mapOf("id|1" to name))
+        nextSession(); assertEquals(listOf(name), removed())
+    }
+    @Test fun removedNamesStayPerPharmacy() {
+        FetchedChanges.record(context, F.pharmacyId, emptySet(), mapOf("a" to "First"))
+        FetchedChanges.record(context, F.otherPharmacyId, emptySet(), mapOf("b" to "Second"))
+        assertEquals(listOf("First"), removed())
+        assertEquals(listOf("Second"), FetchedChanges.removed.value[F.otherPharmacyId])
+    }
+    @Test fun medicationThatReturnsIsNoLongerListedAsRemoved() {
+        FetchedChanges.record(context, F.pharmacyId, emptySet(), mapOf("back" to "Returning"))
+        FetchedChanges.record(context, F.pharmacyId, setOf("back"))
+        assertTrue(removed().isEmpty()); assertEquals(setOf("back"), markers())
+    }
+    @Test fun installationsWithoutRemovedKeyStartEmpty() {
+        FetchedChanges.record(context, F.pharmacyId, setOf("first"))
+        context.getSharedPreferences("fetched_changes", Context.MODE_PRIVATE).edit().remove("removed").commit()
+        nextSession(); assertEquals(setOf("first"), markers()); assertTrue(removed().isEmpty())
     }
     @Test fun pharmacyMarkersRemainIndependentAndReopenFromPersistedState() {
         FetchedChanges.record(context, F.pharmacyId, setOf("first"))

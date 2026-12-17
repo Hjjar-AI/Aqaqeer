@@ -30,7 +30,8 @@ internal data class HomeCallbacks(
     val onBottomBarsHeightChanged: (Int) -> Unit = {},
     val toggleAvailableFilter: () -> Unit = {},
     val editMedication: ((String) -> Unit)? = null,
-    val openGuide: () -> Unit = {}
+    val openGuide: () -> Unit = {},
+    val pullRefresh: (() -> Unit)? = refresh,
 )
 
 @Stable
@@ -45,6 +46,7 @@ internal class HomeActions(private val current: State<HomeCallbacks>) {
     val openGuide: () -> Unit get() = current.value.openGuide
     val openConnection: (() -> Unit)? get() = current.value.openConnection
     val refresh: (() -> Unit)? get() = current.value.refresh
+    val pullRefresh: (() -> Unit)? get() = current.value.pullRefresh
     val openCreate: (() -> Unit)? get() = current.value.openCreate
     val openRestore: (() -> Unit)? get() = current.value.openRestore
     val saveAvailability: ((AvailabilitySelection, AvailabilityStatus, () -> Unit) -> Unit)? get() = current.value.saveAvailability

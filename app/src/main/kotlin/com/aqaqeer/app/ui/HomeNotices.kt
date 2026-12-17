@@ -38,19 +38,15 @@ import java.time.Instant
     var expanded by rememberSaveable(ready.catalog.pharmacy?.pharmacyId) { mutableStateOf(false) }
     SideEffect { notifyDialog(expanded && compact) }
     fun visible(kind: String) = notices.any { it.kind == kind }
+    val freshness = notices.firstOrNull { it.kind == "stale" || it.kind == "never-refreshed" }
+    val freshnessAction = if (freshness != null && refresh != null)
+        Notice(freshness.text, NoticeSeverity.WARNING, uiText(R.string.review_refresh_now), refresh) else null
     val noticeDetails: @Composable ColumnScope.() -> Unit = {
-        if ((visible("stale") || visible("never-refreshed")) && compact && refresh != null && !ready.isDemo && ready.lifecycle == "SHARED" &&
-            (ready.lastSuccessfulRefreshAt == null || Duration.between(ready.lastSuccessfulRefreshAt, clock) >= Duration.ofHours(24)))
-            NoticeStrip(Notice(uiText(R.string.home_stale_refresh_notice), NoticeSeverity.WARNING,
-                uiText(R.string.review_refresh_now), refresh), enabled = !state.refresh.busy)
+        if (compact && freshnessAction != null) NoticeStrip(freshnessAction, enabled = !state.refresh.busy)
         if (visible("update")) InformationCard(uiText(R.string.home_update_required_title), uiText(R.string.home_update_required_help))
         if (visible("refresh-error") && refresh != null) RefreshControls(state.refresh, refresh)
-        if (visible("offline")) SupportingText(uiText(R.string.home_offline_notice))
-        if (!ready.isDemo && ready.lifecycle == "SHARED") {
-            if (visible("never-refreshed")) SupportingText(uiText(R.string.home_never_refreshed_notice))
-            else if (visible("stale"))
-                SupportingText(uiText(R.string.home_stale_refresh_notice))
-        }
+        notices.firstOrNull { it.kind == "offline" }?.let { SupportingText(it.text) }
+        if (freshnessAction == null && freshness != null) SupportingText(freshness.text)
 
         pageHeader?.invoke(notices.map { it.kind }.toSet())
         if (visible("demo")) DemoNotice()
@@ -79,10 +75,7 @@ import java.time.Instant
                 expanded = false
             }) { AppIcon(UiIcon.CLOSE, description = uiText(R.string.notice_dismiss)) }
             }
-            if ((visible("stale") || visible("never-refreshed")) && !compact && refresh != null && !ready.isDemo && ready.lifecycle == "SHARED" &&
-                (ready.lastSuccessfulRefreshAt == null || Duration.between(ready.lastSuccessfulRefreshAt, clock) >= Duration.ofHours(24)))
-                NoticeStrip(Notice(uiText(R.string.home_stale_refresh_notice), NoticeSeverity.WARNING,
-                    uiText(R.string.review_refresh_now), refresh), enabled = !state.refresh.busy)
+            if (!compact && freshnessAction != null) NoticeStrip(freshnessAction, enabled = !state.refresh.busy)
             if (expanded && !compact) Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(UiSpacing.related), content = noticeDetails)
         }
@@ -98,15 +91,17 @@ internal fun buildHomeNotices(ready: CatalogState.Ready, state: AppUiState, cloc
         if (ready.admin && (ready.pendingCount > 0 || ready.uncertain || publicationBusy) &&
             !ready.requiresUpdate && !ready.maintenancePaused && !ready.restorePaused && publicationBlockReason != null)
             add(HomeNotice("publication-block", publicationBlockReason))
-        if (refreshAvailable && state.refresh.error != null) add(HomeNotice("refresh-error", uiText(R.string.home_refresh_failed_notice), listOf(state.refresh.error.orEmpty())))
+        if (!ready.needsFirstRefresh && refreshAvailable && state.refresh.error != null)
+            add(HomeNotice("refresh-error", uiText(R.string.home_refresh_failed_notice), listOf(state.refresh.error.orEmpty())))
         if (ready.admin && !ready.isDemo) {
             if (publicationBusy) add(HomeNotice("publication-progress", uiText(R.string.home_publication_progress_notice)))
             if (ready.uncertain) add(HomeNotice("uncertain", uiText(R.string.home_publication_review_notice)))
             if (ready.backupReminderAt?.let { clock.toEpochMilli() >= it } == true) add(HomeNotice("backup", uiText(R.string.backup_reminder_title), listOf(ready.backupReminderAt.toString())))
             if (ready.lifecycle == "LOCAL_DRAFT") add(HomeNotice("local-draft", uiText(R.string.publication_local_draft_label)))
         }
-        if (!state.online) add(HomeNotice("offline", uiText(R.string.home_offline_notice)))
-        if (!ready.isDemo && ready.lifecycle == "SHARED") {
+        if (!state.online && !ready.needsFirstRefresh) add(HomeNotice("offline",
+            uiText(if (ready.hasSavedCatalog) R.string.home_offline_notice else R.string.logic_offline)))
+        if (!ready.isDemo && ready.lifecycle == "SHARED" && !ready.needsFirstRefresh) {
             val last = ready.lastSuccessfulRefreshAt
             if (last == null) add(HomeNotice("never-refreshed", uiText(R.string.home_never_refreshed_notice)))
             else if (Duration.between(last, clock) >= Duration.ofHours(24)) add(HomeNotice("stale", uiText(R.string.home_stale_refresh_notice), listOf(last.toString())))

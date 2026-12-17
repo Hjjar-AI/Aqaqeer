@@ -2,6 +2,23 @@
 
 [Validation](validation.md) owns executed evidence; [plan](plan.md) owns remaining checks. A source inventory or selected class/method is not proof of execution or measured branch coverage.
 
+<a id="december-18-whats-new-removed-medications"></a>
+
+## December 18 "What’s new" removed medications — authored, unexecuted
+
+Added **four JVM methods** (`RemovedMedicationNamesTest`: deleted medication reported with its readable identity; kept/edited and added medications not reported; only the deleted one reported when others remain) and **five Android methods** in `FetchedChangesInstrumentedTest` (two-session lifetime; `|`, `+`, `%`, spaces and Arabic text surviving reopen; per-pharmacy separation; a returning medication leaving the removed list; an installation without the new `removed` key starting empty). The five Android methods are registered in the Standard selector, whose total moves from 265 to 270; the selector test, CI policy literal and workflow 07 input description were updated together. Counts are declarations, not executed scenarios. No Home UI test covers the new «أُزيلت في آخر تحديث» section yet, and the other derived totals below (for example the regular API 29/35 case counts) were not recomputed.
+
+For hosted verification, use the [workflow procedures](build.md#hosted-emulator-screenshots-and-recordings):
+
+1. Workflow **03**, `scope=all`, `coverage=false`, compiles both flavors and runs the JVM suites and offline Python checks, including the selector count.
+2. Workflow **07**, `demo_checks=false`, `standard_functional=true`, `android6_checks=false`, `android7_boundary=false`, `android6_exchange_only=false` with this exact `retry_methods`, selects the five new methods on API 35:
+
+```text
+FetchedChangesInstrumentedTest#removedNamesFollowTheSameTwoSessionLifetimeAsMarkers,FetchedChangesInstrumentedTest#removedNamesWithDelimitersAndSpacesSurviveReopen,FetchedChangesInstrumentedTest#removedNamesStayPerPharmacy,FetchedChangesInstrumentedTest#medicationThatReturnsIsNoLongerListedAsRemoved,FetchedChangesInstrumentedTest#installationsWithoutRemovedKeyStartEmpty
+```
+
+This documents the selection; it does not dispatch a run.
+
 <a id="november-30-ui-and-product-regression-batch--authored-unexecuted"></a>
 
 ## November 30 UI and product regression batch
@@ -31,7 +48,7 @@ CsvReportsInstrumentedTest#manualVariantsSaveWithoutConfirmationButExactProducts
 BottomPlacementSettingsUiTest#dosageFormGroupingPersistsAcrossRecreationAndCanBeDisabled,BottomPlacementSettingsUiTest#readerGuideOpensFromDrawerSurvivesRecreationAndBackReturnsHome
 ```
 
-The full Standard allowlist is now 265 methods. Full Demo remains 20 invocations per API, including three theme invocations of one method; a focused retry does not execute that whole inventory.
+The full Standard allowlist is now 270 methods. Full Demo remains 20 invocations per API, including three theme invocations of one method; a focused retry does not execute that whole inventory.
 
 ## Evidence by revision and environment
 

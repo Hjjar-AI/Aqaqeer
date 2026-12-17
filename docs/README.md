@@ -26,3 +26,12 @@
 | [Security reporting](../SECURITY.md) | How to send a private report |
 
 Contributors should read the [repository instructions](../AGENTS.md) and [documentation ownership rules](AGENTS.md) before editing. Local evidence and workstation prerequisites are discoverable through [operations](operations.md#verification-tools). The build guide also identifies the optional shared workstation tutorials.
+
+## Shared references on this workstation
+
+The shared guide root is `/mnt/Common/General Pograming and IDE Related Guides`. Paths below start there.
+
+- Android toolchains, signing and API compatibility at `Android/README.md`.
+- Android workflow kit at `Git/Workflows/Android/README.md`.
+- Workflow YAML loader at `Git/Workflows/yaml-validation.md`.
+- Synthetic demo and verification boundaries at `Verification and Recovery/isolated-demos-and-client-parity.md`.

@@ -8,20 +8,23 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.text.font.FontWeight
 import com.aqaqeer.app.R
+import com.aqaqeer.app.admin.SharingStatus
 import com.aqaqeer.app.data.*
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable internal fun AppTopBar(title: String, titleMedication: Medication?, readyForTitle: CatalogState.Ready?, homeDestination: Boolean,
     configured: Boolean, drawerEligible: Boolean, dualPane: Boolean, homeModalOpen: Boolean, dataTimesOpen: Boolean,
-    adminBusy: Boolean, publicationBusy: Boolean, showDataTimes: () -> Unit, openMenu: () -> Unit,
+    adminBusy: Boolean, sharing: SharingStatus, showDataTimes: () -> Unit, openMenu: () -> Unit,
     back: () -> Unit, review: () -> Unit, medicationActions: @Composable (CatalogState.Ready, Medication) -> Unit) {
     val uiText = rememberUiText()
     val homeBarHeight = with(LocalDensity.current) {
@@ -57,10 +60,8 @@ import com.aqaqeer.app.data.*
             AppIcon(UiIcon.BACK, description = uiText(R.string.navigation_back_description))
         }
     }, actions = {
-        if (drawerEligible && readyForTitle != null && readyForTitle.admin && (readyForTitle.pendingCount > 0 || readyForTitle.uncertain || publicationBusy)) {
-            AppButton(variant = AppButtonVariant.QUIET, enabled = !adminBusy, onClick = review) {
-                Text(uiText(R.string.publication_toolbar_pending_count_format, MedicationPresentation.displayDigits(readyForTitle.pendingCount.toString())))
-            }
+        if (drawerEligible && readyForTitle != null && readyForTitle.admin && (readyForTitle.pendingCount > 0 || readyForTitle.uncertain || sharing.busy)) {
+            PublicationReviewAction(readyForTitle, sharing, enabled = !adminBusy && !homeModalOpen && !dataTimesOpen, review = review)
         }
         if (!dualPane && readyForTitle != null && titleMedication != null)
             medicationActions(readyForTitle, titleMedication)
@@ -74,6 +75,43 @@ import com.aqaqeer.app.data.*
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background))
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable private fun PublicationReviewAction(ready: CatalogState.Ready, sharing: SharingStatus,
+    enabled: Boolean, review: () -> Unit) {
+    val text = rememberUiText()
+    val count = MedicationPresentation.displayDigits(ready.pendingCount.toString())
+    val blocked = publicationBlockedReason(ready, sharing, working = false)
+    val hardBlock = ready.requiresUpdate || ready.maintenancePaused || ready.restorePaused || !ready.hasPublicationConnection
+    val (icon, status) = when {
+        sharing.busy -> UiIcon.CLOCK to text(R.string.home_publication_progress_notice)
+        blocked != null && (hardBlock || !ready.uncertain) -> UiIcon.BLOCKED to blocked
+        ready.uncertain -> UiIcon.WARNING to text(R.string.home_publication_review_notice)
+        else -> UiIcon.PUBLISH to text(R.string.publication_toolbar_ready)
+    }
+    val pending = text(R.string.publication_pending_count_format, count)
+    val label = text(R.string.publication_pending_review_action) + ". " + pending
+    TooltipBox(positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text(text(R.string.publication_toolbar_pending_count_format, count) + ". " + status) } },
+        state = rememberTooltipState()) {
+        AppButton(variant = AppButtonVariant.QUIET, enabled = enabled, onClick = review,
+            contentPadding = PaddingValues(horizontal = UiSpacing.related),
+            modifier = Modifier.sizeIn(minWidth = UiSpacing.touch, minHeight = UiSpacing.touch).semantics {
+                contentDescription = label
+                stateDescription = status
+            }) {
+            val color = if (enabled) LocalContentColor.current else MaterialTheme.colorScheme.onSurfaceVariant
+            CompositionLocalProvider(LocalContentColor provides color) {
+                if (sharing.busy && animationsEnabled(LocalContext.current)) CircularProgressIndicator(
+                    modifier = Modifier.size(Size.iconM).clearAndSetSemantics { },
+                    strokeWidth = AppStroke.emphasis, color = color,
+                ) else AppIcon(icon, size = Size.iconM)
+                Spacer(Modifier.width(UiSpacing.hair))
+                Text(bidi(count), style = MaterialTheme.typography.labelMedium, maxLines = 1, softWrap = false,
+                    modifier = Modifier.clearAndSetSemantics { })
+            }
+        }
+    }
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable private fun HomeRefreshBadge(ready: CatalogState.Ready,
