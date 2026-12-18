@@ -74,6 +74,7 @@ internal class SuiteRemote : TelegramSetupTransport, SnapshotWriteTransport, Sna
     var loseWriteResponse = false
     var beforeUpload: suspend () -> Unit = {}
     var beforeReplace: suspend () -> Unit = {}
+    var beforePinnedRead: suspend () -> Unit = {}
     override suspend fun validate(token: String, groupId: Long) = inspect(token, groupId)
     override suspend fun discover(token: String, challenge: String) = listOf(inspect(token, M3Fixtures.groupId))
     override suspend fun inspect(token: String, group: Long) = SetupGroup(group, title,
@@ -93,7 +94,10 @@ internal class SuiteRemote : TelegramSetupTransport, SnapshotWriteTransport, Sna
         if (loseWriteResponse) { loseWriteResponse = false; throw TelegramFailure() }
     }
     override suspend fun bot(token: String) = BotIdentity(123456)
-    override suspend fun pinned(token: String, groupId: Long, bot: BotIdentity) = current?.takeIf { it.groupId == groupId }
-        ?: throw SnapshotReadException(SnapshotReadError.SNAPSHOT_UNAVAILABLE)
+    override suspend fun pinned(token: String, groupId: Long, bot: BotIdentity): SnapshotDocument {
+        beforePinnedRead()
+        return current?.takeIf { it.groupId == groupId }
+            ?: throw SnapshotReadException(SnapshotReadError.SNAPSHOT_UNAVAILABLE)
+    }
     override suspend fun document(token: String, document: SnapshotDocument) = files.getValue(document.fileId).inputStream()
 }

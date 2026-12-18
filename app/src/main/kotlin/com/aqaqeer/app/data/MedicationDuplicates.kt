@@ -6,7 +6,7 @@ import java.util.Locale
 object MedicationDuplicates {
     fun strength(value: String): String = MedicationPresentation.westernDigits(value)
         .trim().replace(Regex("[\\s\\p{Z}]+"), " ")
-    private fun strengthKey(value: String) = strength(value).filterNot { it.isWhitespace() }
+    internal fun strengthKey(value: String) = strength(value).filterNot { it.isWhitespace() }
         .lowercase(Locale.ROOT)
     fun names(med: Medication): Set<String> = listOfNotNull(med.genericAr, med.genericEn, med.nameAr, med.nameEn)
         .map(::normalizedName).filter(String::isNotEmpty).toSet()

@@ -325,6 +325,53 @@ class SnapshotRefreshInstrumentedTest {
         assertEquals("\"Observed before deletion\"",history().single { it.field=="note" }.newValue)
     }
 
+    @Test fun refreshCommitsFourRemovedNamesAndKeepsThemAcrossUnchangedAndFailedReads(): Unit = runBlocking {
+        assumeFalse(BuildConfig.IS_DEMO)
+        val original = F.catalog()
+        val template = original.medications.single()
+        val removed = (1..4).map { index ->
+            template.copy(id = "00000000-0000-4000-8000-00000000090$index",
+                nameEn = "Removed fixture $index", genericEn = "Removed fixture $index")
+        }
+        val before = original.copy(medications = original.medications + removed,
+            availability = original.availability + removed.map { original.availability.single().copy(medicationId = it.id) })
+        val info = stage()
+        repository(transport(payload = { F.snapshot(before) })).activate(info.id)
+        assertEquals(before, ready().catalog)
+        val edited = removed.first()
+        val amended = before.copy(medications = before.medications.map {
+            if (it.id == edited.id) it.copy(note = "Changed before removal") else it
+        })
+        assertEquals(RefreshOutcome.APPLIED, refresh(remote(next(amended))).refresh())
+        assertEquals(setOf(edited.id), FetchedChanges.ids.value[F.pharmacyId])
+        val after = original.copy(tombstones = removed.map {
+            Tombstone("medication", it.id, F.time, F.installationId)
+        })
+        val nextRead = refresh(remote(next(after, 3, F.installationId, F.otherPharmacyId)))
+        assertEquals(RefreshOutcome.APPLIED, nextRead.refresh())
+        assertEquals(after, ready().catalog)
+        assertTrue(FetchedChanges.ids.value[F.pharmacyId].orEmpty().isEmpty())
+        val expectedNames = removed.map {
+            MedicationPresentation.identity(it, before.forms.single { form -> form.id == it.formId }.nameAr)
+        }.sorted()
+        assertEquals(expectedNames, FetchedChanges.removed.value[F.pharmacyId])
+        assertEquals(RefreshOutcome.UNCHANGED, nextRead.refresh())
+        assertEquals(expectedNames, FetchedChanges.removed.value[F.pharmacyId])
+        val beforeFailure = state()
+        var attempted = false
+        val failure = rejects<SnapshotReadException> {
+            refresh(transport(pin = {
+                attempted = true
+                throw SnapshotReadException(SnapshotReadError.NETWORK)
+            })).refresh()
+        }
+        assertTrue(attempted)
+        assertEquals(SnapshotReadError.NETWORK, failure.error)
+        assertEquals(beforeFailure, state())
+        assertEquals(after, ready().catalog)
+        assertEquals(expectedNames, FetchedChanges.removed.value[F.pharmacyId])
+    }
+
     @Test fun committedFetchMarksRemovedAvailabilityAndFailureOrNoChangeRetainsMarkers(): Unit = runBlocking {
         assumeFalse(BuildConfig.IS_DEMO); activate()
         val medication = F.catalog().medications.single().id

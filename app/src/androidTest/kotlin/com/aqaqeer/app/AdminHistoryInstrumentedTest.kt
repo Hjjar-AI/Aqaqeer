@@ -4,6 +4,7 @@ import com.aqaqeer.app.admin.*
 import com.aqaqeer.app.data.*
 import com.aqaqeer.app.fixtures.*
 import com.aqaqeer.app.maintenance.*
+import com.aqaqeer.app.security.files.PendingConnectionStore
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.first
 import org.junit.*
@@ -70,6 +71,73 @@ class AdminHistoryInstrumentedTest {
         val hidden = repo.observe(id, HistoryFilter(entityType = "pharmacy"), 0).first().entries.single()
         assertTrue(hidden.valuesHidden); assertNull(hidden.before.text); assertNull(hidden.after.text)
         assertTrue(repo.observe(id, HistoryFilter(through = LocalDate.of(2026,11,10)), 0).first().entries.isEmpty())
+    }
+    @Test fun historyDateIncludesTheWholePharmacyDayWhenClocksGoBack(): Unit = runBlocking {
+        val med = p.medication()
+        val pharmacy = requireNotNull(p.ready().catalog.pharmacy)
+        val times = listOf("2026-11-01T03:59:59.999Z", "2026-11-01T04:00:00Z", "2026-11-01T05:30:00Z",
+            "2026-11-01T06:30:00Z", "2026-11-02T04:59:59.999Z", "2026-11-02T05:00:00Z").map(Instant::parse)
+        val entries = times.mapIndexed { index, at ->
+            HistoryEntry(newId(), null, "medication", med.id, "Suite medicine", "note", null, "\"update\"",
+                at.takeIf { index % 2 == 0 }, at.takeIf { index % 2 == 1 }, null)
+        }
+        p.admin.transaction { dao ->
+            dao.updatePharmacy(pharmacy.copy(timezone = "America/New_York"))
+            dao.clearHistory()
+            dao.insertHistory(entries)
+        }
+        val localDay = LocalDate.of(2026, 11, 1)
+        val page = withTimeout(10_000) {
+            HistoryRepository(p.factory).observe(pharmacy.pharmacyId, HistoryFilter(localDay, localDay), 0).first()
+        }
+        assertEquals("America/New_York", page.timezone)
+        assertEquals(entries.subList(1, 5).asReversed().map { it.id }, page.entries.map { it.id })
+    }
+
+    @Test fun leavingSharedPharmacyClearsItsWorkAndSectionButPreservesInstallation(): Unit = runBlocking {
+        p.medication()
+        p.publish(SuiteRemote())
+        val draft = p.medication("Unpublished before leaving")
+        val catalog = p.ready().catalog
+        val pharmacy = requireNotNull(catalog.pharmacy)
+        val section = catalog.sections.single().id
+        val preferences = DisplayPreferences(p.context)
+        val unrelatedPharmacy = newId()
+        val unrelatedSection = newId()
+        val active = PendingConnectionStore(p.secure, "active-connection")
+        assertEquals(pharmacy.pharmacyId, active.info()?.pharmacyId)
+        val installation = p.admin.transaction { requireNotNull(it.deviceIdentity()).id }
+        val pending = p.admin.pending()
+        assertTrue(pending.any { it.targetId == draft.id })
+        try {
+            preferences.setSection(pharmacy.pharmacyId, section)
+            preferences.setSection(unrelatedPharmacy, unrelatedSection)
+            assertThrows(AdminProblem::class.java) { runBlocking { p.admin.leave("Other pharmacy", true) } }
+            assertEquals(catalog, p.ready().catalog)
+            assertEquals(pending, p.admin.pending())
+            assertEquals(section, preferences.sections.first()[pharmacy.pharmacyId])
+            assertNotNull(active.info())
+
+            p.admin.leave(pharmacy.name, true)
+            val seed = p.ready()
+            assertEquals("UNCONFIGURED", seed.lifecycle)
+            assertFalse(seed.admin)
+            assertNull(seed.catalog.pharmacy)
+            assertTrue(seed.catalog.medications.isEmpty())
+            assertNull(active.info())
+            val sections = preferences.sections.first()
+            assertNull(sections[pharmacy.pharmacyId])
+            assertEquals(unrelatedSection, sections[unrelatedPharmacy])
+            p.admin.transaction { dao ->
+                assertEquals(installation, dao.deviceIdentity()?.id)
+                assertEquals(SnapshotState(), dao.snapshotState())
+                assertEquals(0, dao.pendingCount())
+                assertEquals(0, dao.historyCount())
+            }
+        } finally {
+            preferences.clearSection(pharmacy.pharmacyId)
+            preferences.clearSection(unrelatedPharmacy)
+        }
     }
     @Test fun historyPagesAreStableRetainDeletedNamesAndRejectReaderAccess(): Unit = runBlocking {
         val med = p.medication(); val pharmacy = p.ready().catalog.pharmacy!!.pharmacyId

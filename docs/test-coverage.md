@@ -37,6 +37,69 @@ FetchedChangesInstrumentedTest#removedNamesFollowTheSameTwoSessionLifetimeAsMark
 HomeUiTest#searchIsReachableDoesNotAutofocusAndClearRestoresBrowsing,ReadOnlyUiTest#medicationDetailsRemainReadOnlyAndNavigateBack,CiPresentationUiTest#arabicLargeTextThemeAndRecreationRemainUsable,BottomPlacementSettingsUiTest#readerGuideOpensFromDrawerSurvivesRecreationAndBackReturnsHome
 ```
 
+### Catalog UX acceptance automation
+
+The focused batch adds 17 Standard methods and one Demo visual method. The earlier hosted catalog run proved compilation and passed its selected storage, reader and admin regression cases. Its evidence is scoped to the checks and revision listed in [validation](validation.md#december-18-catalog-ux-hosted-results). The new acceptance cases below are source-authored and await a hosted run.
+
+| Area | Coverage already available | Ordinary edges covered in this batch |
+| --- | --- | --- |
+| Removal retention and badge | Two-session lifetime, reinstatement, per-pharmacy isolation and preference reopen | Edit a medication in one update and remove it in the next. Count it once, recover an overlapping stored marker on reopen and show the full accessible count when the badge reaches `99+`. |
+| Removed list and filters | What’s new filtering and removal history | Four names become three while the dialog is open, including a medication that comes back. Verify the dialog closes, the preview stays, and the badge still includes the returned medication. Check dismissal, changed-list reappearance and preservation of unrelated search and filters. |
+| Refresh and offline | Authenticated apply, unchanged reads, network failure preserving saved data and Reader scheduling | Repeat a pull during a read and leave Home and return before it completes. Confirm the old visit’s result stays hidden and the refresh button keeps its snackbar. Distinguish a synced empty catalog from a catalog awaiting its first refresh. |
+| Section navigation | Tab placement, keyboard, search and section selection | Exercise the first and last section, short drags, the drawer edge, temporarily blocked swipes and a delayed target projection. Check slide direction and disabled motion. |
+| Similar scientific names | Reader detail navigation, written stock badges and name normalization for duplicate detection | Compare strengths with ordinary spacing, digit and casing differences. Cover a different form at the same strength, a shared commercial name with a different scientific name, stock in a second active section and stock only in a closed section. |
+| Admin edit and publish | Availability commands, Undo and publication guards | Keep a strength draft while an immediate stock change commits. Verify footer Save preserves that stock. Check the exact card outline and the publish action with a zero pending count during publishing and an uncertain attempt. |
+
+Demo captures the removal card and dialog in Light, Dark and AMOLED at large Arabic text sizes. A person reviews layout and visual contrast in the retained captures and listens to the Arabic announcements and checks focus order with TalkBack.
+
+Run workflow **03** with `scope=all` and `coverage=false`. For workflow **07**, use `demo_checks=true`, `standard_functional=true`, `android6_checks=false`, `android6_exchange_only=false`, `android7_boundary=false` and blank `android7_retry_methods`. Enter the selectors below. They select 17 Standard invocations on API 35 and three Demo invocations per API on APIs 29 and 35, for 23 invocations.
+
+`retry_methods`
+
+```text
+CatalogUxUiTest#removedPreviewShowsAllAndDismissalResetsForChangedNames,CatalogUxUiTest#whatsNewEmptyActionKeepsSearchAndOtherFilters,CatalogUxUiTest#pullShowsAppliedUnchangedAndFailureWithSavedData,CatalogUxUiTest#firstRefreshRequiresConnectionAndOfflineSearchUsesSavedCatalog,CatalogUxUiTest#publicationButtonExposesFourStatesWithPendingCount,CatalogUxUiTest#quickSaveOutlinesOnlyCommittedCardWithoutMovingIt,CatalogUxUiTest#sectionSwipesSlideInBothDirectionsWithAnimationsEnabled,CatalogUxUiTest#sectionSwipesSwitchWithoutOffsetWithAnimationsDisabled,ViewModelInstrumentedTest#sameScientificNameDetailRespectsReaderStockAndBackNavigation,ViewModelInstrumentedTest#editAvailabilityHintWrapsAboveImmediateChoicesAtLargeArabicText,SnapshotRefreshInstrumentedTest#refreshCommitsFourRemovedNamesAndKeepsThemAcrossUnchangedAndFailedReads,FetchedChangesInstrumentedTest#deletingAPreviouslyChangedMedicationMovesItToRemovalsOnly,FetchedChangesInstrumentedTest#reopeningPreviouslySavedMarkersKeepsOnlyTheRemovalForTheSameMedication,CatalogUxUiTest#fullRemovalDialogClosesWhenARefreshLeavesOnlyThreeNames,CatalogUxUiTest#sectionSwipesRespectDrawerEdgeShortDragsAndSectionBoundaries,ViewModelInstrumentedTest#completedPullDoesNotLeakAcrossHomeVisitsAndButtonRefreshUsesSnackbar,ViewModelInstrumentedTest#immediateStockSaveKeepsStrengthDraftUntilFooterSave
+```
+
+`demo_retry_methods`
+
+```text
+CatalogUxUiTest#capturesRemovedCatalogAtLargeArabicTextInSelectedTheme
+```
+
+## Whole-app test review
+
+The review follows the app's normal entry points and compares the current behavior with existing assertions. The new methods focus on ordinary actions that cross a save, reopen, or workspace boundary. The release and human checks retain their own acceptance gates. [Requirements](requirements.md) · [Hosted and device evidence](validation.md)
+
+| Area | Coverage in the existing suites | Ordinary edge added or remaining acceptance |
+| --- | --- | --- |
+| Launch, setup and Reader join | Offline creation and recreation, encrypted document import, wrong passwords, explicit verify/activate, retained compatibility and atomic Reader activation | **Added** Verify, discard and reselect the same file. Stale activation and discard commands preserve the replacement and make no network reads. The signed build's offline file picker remains a release check. |
+| Home, search, details and refresh | Arabic/Latin normalization, filters and section projections, reader stock visibility, prefetch and scheduling, refresh failures and saved catalogs | **Catalog batch** Cover first sync, removals, repeated pulls, swipe boundaries, immediate status feedback and same-name detail navigation. [Catalog cases](#catalog-ux-acceptance-automation) |
+| Settings, guide, About and Arabic UI | Settings persistence, guide and About navigation, theme and text-size variants, Arabic/Gregorian and optional Hijri presentation, focus and control semantics | **Human check** Confirm actual TalkBack announcements, focus, contrast and large-text readability in Light, Dark and AMOLED. [UI acceptance](plan.md#ordered-delivery-backlog) |
+| Admin medication, taxonomy and bulk edits | Duplicate decisions, stock defaults, stale previews, transactional writes, Undo and reassignment with protected defaults and last section | **Catalog batch** Keep an unsaved strength change through an immediate stock save, then save the form. Existing bulk tests exercise partial stock transitions, stale selections and unrelated edits. |
+| History and leave | History pagination, deleted labels, verifier redaction, Reader denial and leave confirmation affordances | **Added** Check both repeated local times and both midnight boundaries on a 25-hour date. Reject an incorrect pharmacy name, then verify confirmed leave clears credentials, History, pending edits and that pharmacy's section preference while keeping installation identity. |
+| Sharing, publishing and recovery | Offline two-installation publish/refresh, lost first pin response, authorization changes, conflicting edits, retained PIN recovery and maintenance receipts | **Added** Lose the response after an existing pinned document is replaced. Reopening publication acknowledges the applied revision exactly once and preserves later edits. Live Telegram acceptance requires its own setup and authorization. |
+| Backup, restore and reminders | Encrypted round trips, exact passphrases, output failures, interrupted restore, identity, authorization and PIN reconciliation | **Added** Snooze without exporting, reopen, and check the new due date and Reader guard. Signed-candidate acceptance and the remaining restore/review combinations stay on the backup plan. [Backup gate](plan.md#v1--deferred-backuprestore-validation-gate--p1) |
+| CSV exchange | Parsing, duplicate actions, row and chunk outcomes, rollback and export via a document provider | **Added** Correct the failed row in the exported retry file and reimport it. Confirm the already accepted record and its History survive, and the retry import treats diagnostic columns as metadata. |
+| PDF and Excel reports | Published/local source isolation, filters and retained options, workbook structure, Arabic PDF pagination and output failures | **Added** Publish new data after capturing a preview. Export the old preview through both provider paths, verify workbook values from the original publication and check that the PDF opens at A5. Printed Arabic and workbook acceptance remain separately tracked. |
+| Demo and app isolation | Reset, backup isolation and report output through a document provider | **Added** Leave Demo, reauthorize in the next workspace, and confirm old CSV result and retry exports are rejected before the existing destination is changed. The repository enforces the workspace ID. |
+| Protected storage, compatibility and distribution | Public envelope fixtures, authenticated reads, storage/key failure handling, legacy API smoke cases and recovery phases | **Release checks** Verify startup, import and in-place update with the signed candidate and retained signer/installation identity. Keep controlled recovery evidence tied to its device and artifact. [Signed APK gate](plan.md#rel1--first-public-apk--p1) |
+
+### Whole-app hosted selection
+
+After the changes reach the default branch, run **03** with `scope=all` and `coverage=false`. In **07**, set `demo_checks=true`, `standard_functional=true`, `android6_checks=false`, `android6_exchange_only=false`, and `android7_boundary=false`. Leave `android7_retry_methods` blank. The selectors below run seven Standard methods on API 35 and one Demo method on each of APIs 29 and 35. To include the catalog tests in the same dispatch, append the catalog selectors to the matching inputs, separated by a comma. The combined selection runs 24 Standard methods and four Demo invocations per API, for 32 invocations.
+
+`retry_methods`
+
+```text
+CsvReportsInstrumentedTest#correctedRetryDocumentImportsOnlyThePreviouslyFailedRow,ReportExportsInstrumentedTest#exportFromAnOpenPreviewKeepsItsPublishedDataAfterTheNextPublish,BackupRestoreInstrumentedTest#snoozeWithoutAnExportPersistsOnReopenAndReschedulesTheReminder,ConnectionVerificationInstrumentedTest#restagingAConnectionFileInvalidatesCommandsForTheDiscardedFile,PharmacySharingInstrumentedTest#lostMediaReplacementResponseAcknowledgesOnlyPublishedEditsAfterReopen,AdminHistoryInstrumentedTest#historyDateIncludesTheWholePharmacyDayWhenClocksGoBack,AdminHistoryInstrumentedTest#leavingSharedPharmacyClearsItsWorkAndSectionButPreservesInstallation
+```
+
+`demo_retry_methods`
+
+```text
+DemoParityInstrumentedTest#leavingDemoInvalidatesCsvResultsForTheNextWorkspace
+```
+
 <a id="november-30-ui-and-product-regression-batch--authored-unexecuted"></a>
 
 ## November 30 UI and product regression batch
@@ -66,7 +129,7 @@ CsvReportsInstrumentedTest#manualVariantsSaveWithoutConfirmationButExactProducts
 BottomPlacementSettingsUiTest#dosageFormGroupingPersistsAcrossRecreationAndCanBeDisabled,BottomPlacementSettingsUiTest#readerGuideOpensFromDrawerSurvivesRecreationAndBackReturnsHome
 ```
 
-The full Standard allowlist is now 270 methods. Full Demo remains 20 invocations per API, including three theme invocations of one method; a focused retry does not execute that whole inventory.
+The current Standard allowlist has 294 methods. Full Demo has 24 invocations of 20 methods per API, including two methods each exercised in three themes.
 
 ## Evidence by revision and environment
 
@@ -76,7 +139,7 @@ The full Standard allowlist is now 270 methods. Full Demo remains 20 invocations
 
 The JVM comparison uses independent wire keys, including an exact Unicode passphrase, against both PBKDF2 implementations. The Android provider already reads the public vectors and rejects a wrong password. The shared fixture key derivation follows the application's API floor. The splash assertions retain their raster comparisons using an API 23 device screenshot cropped to the measured node bounds.
 
-Workflow 07 `android6_checks=true` (default) selects 13 Demo cases on API 23 (11 methods) and 17 Standard cases (15 methods) across the initial API 23, API 35 exchange, and final API 23 exchange legs. The 30 selections span 24 distinct methods. The PIN case runs an arm, fresh-process and reboot phase, for 32 instrumentation invocations when the selection completes. The regular API 29/35 profiles select 289 cases across 267 methods when both are enabled.
+Workflow 07 `android6_checks=true` (default) selects 13 Demo cases on API 23 (11 methods) and 17 Standard cases (15 methods) across the initial API 23, API 35 exchange, and final API 23 exchange legs. The 30 selections span 24 distinct methods. The PIN case runs an arm, fresh-process and reboot phase, for 32 instrumentation invocations when the selection completes. The regular API 29/35 profiles select 342 cases across 312 methods when both are enabled.
 
 With `android6_checks=true` and `android6_exchange_only=true`, the Android 6 selection is three invocations of the Standard backup and PIN exchange method. The first API 23 invocation regenerates the prerequisite sample. The API 35 peer and fresh API 23 return verify both restore directions. Offline checks in workflow 03 cover the exchange selector and verify that a byte mismatch stops the transfer before the sample reaches the restore path. The JVM PIN check injects an unavailable boot identity and observes the saved failure count and one delay reset per process. [Workflow inputs](build.md#hosted-emulator-screenshots-and-recordings)
 

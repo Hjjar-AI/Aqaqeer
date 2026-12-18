@@ -77,6 +77,28 @@ class BackupRestoreInstrumentedTest {
             assertNull(control.backupDismissedAt)
         }
     }
+    @Test fun snoozeWithoutAnExportPersistsOnReopenAndReschedulesTheReminder(): Unit = runBlocking {
+        val p = profile()
+        val originalDue = requireNotNull(p.ready().backupReminderAt)
+        val snoozedAt = originalDue + 60_000
+        val clock = Clock.fixed(java.time.Instant.ofEpochMilli(snoozedAt), p.clock.zone)
+        val backups = BackupRepository(p.context, p.factory, p.secure, p.admin, p.requirements, clock)
+        backups.dismissReminder()
+
+        val reopened = CatalogRepository(p.factory, p.secure, p.requirements,
+            com.aqaqeer.app.maintenance.MaintenanceStage(p.context), DisplayPreferences(p.context))
+        val afterSnooze = reopened.readOnce() as CatalogState.Ready
+        assertEquals(snoozedAt + BackupReminder.WEEK, afterSnooze.backupReminderAt)
+        p.admin.transaction { dao ->
+            val control = requireNotNull(dao.control())
+            assertNull(control.lastBackupAt)
+            assertEquals(snoozedAt, control.backupDismissedAt)
+            dao.updateDeviceIdentity(requireNotNull(dao.deviceIdentity()).copy(adminMode = false))
+        }
+        assertNull((reopened.readOnce() as CatalogState.Ready).backupReminderAt)
+        assertThrows(IllegalStateException::class.java) { runBlocking { backups.dismissReminder() } }
+        assertEquals(snoozedAt, p.admin.transaction { it.control()?.backupDismissedAt })
+    }
     @Test fun readersCannotExportOrReplaceConfiguredCatalog(): Unit = runBlocking {
         val p = profile(); val file = export(p)
         p.admin.transaction { it.updateDeviceIdentity(it.deviceIdentity()!!.copy(adminMode = false)) }

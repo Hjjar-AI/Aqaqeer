@@ -63,6 +63,40 @@ class CsvReportsInstrumentedTest {
         val header = p.context.contentResolver.openInputStream(template)!!.use { CsvCodec.read(it) {} }
         assertEquals(medicationColumns + p.ready().catalog.sections.map { "section:${it.id}" }, header.headers)
     }
+    @Test fun correctedRetryDocumentImportsOnlyThePreviouslyFailedRow(): Unit = runBlocking {
+        val repo = importer()
+        val source = document("genericEn,strength,note\nFirst medicine,10 mg,accepted\nSecond medicine,,=ملاحظة")
+        val session = repo.selectValid(repo.load(source))
+        val results = mutableListOf<CsvRowResult>()
+        repo.commit(session) { results += it }
+        assertEquals(listOf(CsvOutcome.CREATED, CsvOutcome.FAILED), results.map { it.outcome })
+        val accepted = p.ready().catalog.medications.single()
+        val historyBefore = p.admin.transaction { it.history().filter { entry -> entry.entityId == accepted.id } }
+        assertTrue(historyBefore.isNotEmpty())
+
+        val retry = document()
+        repo.exportResults(retry, CsvImportState(session, results.associateBy { it.number }, true), retry = true)
+        val resolver = p.context.contentResolver
+        val exported = resolver.openInputStream(retry)!!.bufferedReader().use { it.readText() }
+        val failedCells = "\"Second medicine\",\"\",\"=ملاحظة\",\"3\",\"FAILED\""
+        assertTrue(exported.contains(failedCells))
+        assertFalse(exported.contains("First medicine"))
+        val repaired = exported.replace(failedCells, failedCells.replace(",\"\",", ",\"20 mg\","))
+        resolver.openOutputStream(retry, "wt")!!.use { it.write(repaired.toByteArray()) }
+        val corrected = repo.selectValid(repo.load(retry))
+        assertEquals(listOf("genericEn", "strength", "note"), corrected.table.headers)
+        assertEquals(listOf("Second medicine", "20 mg", "=ملاحظة"), corrected.rows.single().record.cells)
+        val correctedResults = mutableListOf<CsvRowResult>()
+        repo.commit(corrected) { correctedResults += it }
+
+        assertEquals(CsvOutcome.CREATED, correctedResults.single().outcome)
+        val catalog = p.ready().catalog.medications.associateBy { it.genericEn }
+        assertEquals(setOf("First medicine", "Second medicine"), catalog.keys)
+        assertEquals(accepted, catalog.getValue("First medicine"))
+        assertEquals("20 mg", catalog.getValue("Second medicine").strength)
+        assertEquals("=ملاحظة", catalog.getValue("Second medicine").note)
+        assertEquals(historyBefore, p.admin.transaction { it.history().filter { entry -> entry.entityId == accepted.id } })
+    }
     @Test fun staleUpdateRollsBackAndTaxonomyRequiresExplicitConsent(): Unit = runBlocking {
         val med = p.medication(); val repo = importer()
         var session = repo.load(document("nameEn,note\n${med.nameEn},CSV"))

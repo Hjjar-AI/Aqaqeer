@@ -139,7 +139,12 @@ class CsvImportRepository @Inject constructor(private val admin: AdminRepository
         output.write(uri) { CsvCodec.write(it, sequenceOf(headers), false) { jobContext.ensureActive() } }
     }
     internal suspend fun exportResults(uri: Uri, state: CsvImportState, retry: Boolean) {
-        val c = catalog(); val session = requireNotNull(state.session)
+        val session = requireNotNull(state.session)
+        val c = if (BuildConfig.IS_DEMO) {
+            val workspace = DemoSession.authorized()
+            check(workspace.workspaceId == session.demoWorkspaceId)
+            workspace.catalog
+        } else catalog()
         check(c.pharmacy?.pharmacyId == session.pharmacyId)
         check(state.finished)
         val rows = session.rows.filter { !retry || state.results[it.record.number]?.outcome == CsvOutcome.FAILED }

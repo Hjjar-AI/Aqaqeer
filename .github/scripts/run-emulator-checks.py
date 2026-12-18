@@ -28,6 +28,11 @@ READER_LIFECYCLE_CASES = {
 ANIMATED_SPLASH_CASE = 'LaunchSplashUiTest#readyDestinationTakesOverDuringSplashWithNormalAnimationScale'
 SPLASH_CASES = {ANIMATED_SPLASH_CASE, 'LaunchSplashUiTest#readyDestinationTakesOverDuringSplashWithCurrentAnimationSetting'}
 ANIMATION_SETTINGS = ('window_animation_scale', 'transition_animation_scale', 'animator_duration_scale')
+CATALOG_UX_VISUAL_CASE = 'CatalogUxUiTest#capturesRemovedCatalogAtLargeArabicTextInSelectedTheme'
+CATALOG_UX_SWIPE_SCALES = {
+    'CatalogUxUiTest#sectionSwipesSlideInBothDirectionsWithAnimationsEnabled': '1.0',
+    'CatalogUxUiTest#sectionSwipesSwitchWithoutOffsetWithAnimationsDisabled': '0.0',
+}
 KEYBOARD_CASES = {
     'HomeBarPlacementUiTest#keyboardHidesBottomSectionsAndDismissalRestoresSelectionAndQuery',
     'HomeBarPlacementUiTest#switchingTopSectionsWithKeyboardOpenPreservesQueryAndCursorAtLargeRtlText',
@@ -41,11 +46,15 @@ DEMO_CASES = (
     ('demo-DemoParityInstrumentedTest-demoBackupRestoreDoesNotAuthorizeOrMutateInstalledCatalog', 'DemoParityInstrumentedTest#demoBackupRestoreDoesNotAuthorizeOrMutateInstalledCatalog', False),
     ('demo-pdf-reports', 'DemoParityInstrumentedTest#demoPdfExportsAllPresetsThroughRealProviderWithRenderableA5Pages', False),
     ('demo-excel-reports', 'DemoParityInstrumentedTest#demoExcelExportsEveryCapturedMedicationAndSummaryThroughRealProvider', False),
+    ('demo-stale-csv-results', 'DemoParityInstrumentedTest#leavingDemoInvalidatesCsvResultsForTheNextWorkspace', False),
     ('other-section-settings', 'BottomPlacementSettingsUiTest#otherSectionHintsSwitchPersistsAcrossRecreationAndCanBeDisabled', False),
     ('read-only-details', 'ReadOnlyUiTest#medicationDetailsRemainReadOnlyAndNavigateBack', True),
     ('light-large-arabic', 'CiPresentationUiTest#arabicLargeTextThemeAndRecreationRemainUsable', True),
     ('dark-large-arabic', 'CiPresentationUiTest#arabicLargeTextThemeAndRecreationRemainUsable', True),
     ('amoled-large-arabic', 'CiPresentationUiTest#arabicLargeTextThemeAndRecreationRemainUsable', True),
+    ('light-catalog-ux', CATALOG_UX_VISUAL_CASE, True),
+    ('dark-catalog-ux', CATALOG_UX_VISUAL_CASE, True),
+    ('amoled-catalog-ux', CATALOG_UX_VISUAL_CASE, True),
     ('public-vectors', 'EnvelopeInstrumentedTest#androidProviderReadsAllPublicVectorsIncludingExactUnicodePassphrase', False),
     ('authentication-rejection', 'EnvelopeInstrumentedTest#androidAuthenticationFailureLeavesNoStagingFileOrPayload', False),
     ('bottom-layout-settings', 'BottomPlacementSettingsUiTest#independentSwitchesPersistAcrossActivityRecreationAndNewPreferenceReader', True),
@@ -57,6 +66,7 @@ DEMO_CASES = (
 
 STANDARD_CASES = (
     ('standard-CsvReportsInstrumentedTest-interruptedProviderReadLeavesCatalogUntouchedAndRetryCreatesEachRowOnce', 'CsvReportsInstrumentedTest#interruptedProviderReadLeavesCatalogUntouchedAndRetryCreatesEachRowOnce', False),
+    ('standard-csv-corrected-retry', 'CsvReportsInstrumentedTest#correctedRetryDocumentImportsOnlyThePreviouslyFailedRow', False),
     ('Release-HomeGridRegressionUiTest-twoColumnsStartAt320DpIncludingPagePaddingAndGap', 'HomeGridRegressionUiTest#twoColumnsStartAt320DpIncludingPagePaddingAndGap', False),
     ('Release-HomeGridRegressionUiTest-largerFontsRaiseTheTwoColumnBoundary', 'HomeGridRegressionUiTest#largerFontsRaiseTheTwoColumnBoundary', False),
     ('Release-HomeGridRegressionUiTest-smallerFontsDoNotReduceTheMinimumCardWidth', 'HomeGridRegressionUiTest#smallerFontsDoNotReduceTheMinimumCardWidth', False),
@@ -71,6 +81,7 @@ STANDARD_CASES = (
     ('Reports-ReportExportsInstrumented-manySectionColumnsAndLongHeadingsKeepFullScopeInSummary', 'ReportExportsInstrumentedTest#manySectionColumnsAndLongHeadingsKeepFullScopeInSummary', False),
     ('Reports-ReportExportsInstrumented-publishedAndLocalSourcesNeverFallbackAndRejectForeignSelections', 'ReportExportsInstrumentedTest#publishedAndLocalSourcesNeverFallbackAndRejectForeignSelections', False),
     ('Reports-ReportExportsInstrumented-filteredSnapshotDrivesBothFormatsWithoutChangingCatalogOrPendingWork', 'ReportExportsInstrumentedTest#filteredSnapshotDrivesBothFormatsWithoutChangingCatalogOrPendingWork', False),
+    ('standard-report-preview-after-publish', 'ReportExportsInstrumentedTest#exportFromAnOpenPreviewKeepsItsPublishedDataAfterTheNextPublish', False),
     ('Reports-ReportExportsInstrumented-workbookHasSummaryFilterableRowsRtlFrozenHeadersAndPrintSettings', 'ReportExportsInstrumentedTest#workbookHasSummaryFilterableRowsRtlFrozenHeadersAndPrintSettings', False),
     ('Reports-ReportExportsInstrumented-workbookPreservesCustomOrderWithOverallAndSectionStatusesTogether', 'ReportExportsInstrumentedTest#workbookPreservesCustomOrderWithOverallAndSectionStatusesTogether', False),
     ('Reports-ReportExportsInstrumented-expirySortChangesDirectionAndKeepsUndatedLastAndScientificTiesStable', 'ReportExportsInstrumentedTest#expirySortChangesDirectionAndKeepsUndatedLastAndScientificTiesStable', False),
@@ -165,6 +176,8 @@ STANDARD_CASES = (
     ('Initial-Markers-removedNamesWithDelimitersAndSpacesSurviveReopen', 'FetchedChangesInstrumentedTest#removedNamesWithDelimitersAndSpacesSurviveReopen', False),
     ('Initial-Markers-removedNamesStayPerPharmacy', 'FetchedChangesInstrumentedTest#removedNamesStayPerPharmacy', False),
     ('Initial-Markers-medicationThatReturnsIsNoLongerListedAsRemoved', 'FetchedChangesInstrumentedTest#medicationThatReturnsIsNoLongerListedAsRemoved', False),
+    ('Initial-Markers-changed-then-removed', 'FetchedChangesInstrumentedTest#deletingAPreviouslyChangedMedicationMovesItToRemovalsOnly', False),
+    ('Initial-Markers-reopen-overlap', 'FetchedChangesInstrumentedTest#reopeningPreviouslySavedMarkersKeepsOnlyTheRemovalForTheSameMedication', False),
     ('Initial-Markers-installationsWithoutRemovedKeyStartEmpty', 'FetchedChangesInstrumentedTest#installationsWithoutRemovedKeyStartEmpty', False),
     ('products-manual', 'CsvReportsInstrumentedTest#manualVariantsSaveWithoutConfirmationButExactProductsStillRequireReview', False),
     ('products-csv', 'CsvReportsInstrumentedTest#csvProductVariantsCommitAsIndependentRecordsWithoutDuplicateChoices', False),
@@ -180,6 +193,7 @@ STORAGE_CASES = (
     ('storage-BackupRestoreInstrumentedTest-draftRoundTripRetainsPendingAndCatalogButExcludesHistoryIdentityAndAuthorization', 'BackupRestoreInstrumentedTest#draftRoundTripRetainsPendingAndCatalogButExcludesHistoryIdentityAndAuthorization', False),
     ('storage-BackupRestoreInstrumentedTest-wrongPassphraseCorruptionAndMissingConfirmationPreserveExistingData', 'BackupRestoreInstrumentedTest#wrongPassphraseCorruptionAndMissingConfirmationPreserveExistingData', False),
     ('storage-BackupRestoreInstrumentedTest-successfulCloseAdvancesReminderButFailedExportDoesNot', 'BackupRestoreInstrumentedTest#successfulCloseAdvancesReminderButFailedExportDoesNot', False),
+    ('storage-backup-reminder-after-snooze', 'BackupRestoreInstrumentedTest#snoozeWithoutAnExportPersistsOnReopenAndReschedulesTheReminder', False),
     ('storage-BackupRestoreInstrumentedTest-readersCannotExportOrReplaceConfiguredCatalog', 'BackupRestoreInstrumentedTest#readersCannotExportOrReplaceConfiguredCatalog', False),
     ('storage-BackupRestoreInstrumentedTest-cancellationAndMismatchedPassphrasesEraseInputsAndDoNotAdvanceSuccess', 'BackupRestoreInstrumentedTest#cancellationAndMismatchedPassphrasesEraseInputsAndDoNotAdvanceSuccess', False),
     ('storage-BackupRestoreInstrumentedTest-sharedRestoreRetainsCredentialsButPausesAutomaticPublicationAndRevokesAdmin', 'BackupRestoreInstrumentedTest#sharedRestoreRetainsCredentialsButPausesAutomaticPublicationAndRevokesAdmin', False),
@@ -245,6 +259,7 @@ SHARING_CASES = (
     ('sharing-ConnectionVerificationInstrumentedTest-startupImportSummaryMakesNoNetworkCallAndConfiguredOrDemoCommandsAreRejected', 'ConnectionVerificationInstrumentedTest#startupImportSummaryMakesNoNetworkCallAndConfiguredOrDemoCommandsAreRejected', False),
     ('sharing-ConnectionVerificationInstrumentedTest-supportedVerificationReturnsMetadataWithoutActivatingPharmacy', 'ConnectionVerificationInstrumentedTest#supportedVerificationReturnsMetadataWithoutActivatingPharmacy', False),
     ('sharing-ConnectionVerificationInstrumentedTest-actualContentUriImportRejectsWrongPasswordThenStagesWithoutNetwork', 'ConnectionVerificationInstrumentedTest#actualContentUriImportRejectsWrongPasswordThenStagesWithoutNetwork', False),
+    ('sharing-discard-and-restage-connection', 'ConnectionVerificationInstrumentedTest#restagingAConnectionFileInvalidatesCommandsForTheDiscardedFile', False),
     ('sharing-ConnectionVerificationInstrumentedTest-actualProviderIgnoresFalseSizeAndRejectsInvalidAndOversizedInputWithoutSaving', 'ConnectionVerificationInstrumentedTest#actualProviderIgnoresFalseSizeAndRejectsInvalidAndOversizedInputWithoutSaving', False),
     ('sharing-ConnectionVerificationInstrumentedTest-futureRequirementsSurviveProtectedReopenDiscardReimportAndOlderLiveSnapshot', 'ConnectionVerificationInstrumentedTest#futureRequirementsSurviveProtectedReopenDiscardReimportAndOlderLiveSnapshot', False),
     ('sharing-ConnectionVerificationInstrumentedTest-networkWrongPharmacyCaptionAndMediaRaceDoNotPersistRequirementsOrLosePendingState', 'ConnectionVerificationInstrumentedTest#networkWrongPharmacyCaptionAndMediaRaceDoNotPersistRequirementsOrLosePendingState', False),
@@ -254,6 +269,7 @@ SHARING_CASES = (
     ('sharing-ConnectionVerificationInstrumentedTest-corruptProtectedRequirementBlocksFreshObservationWithoutReplacingEitherRecord', 'ConnectionVerificationInstrumentedTest#corruptProtectedRequirementBlocksFreshObservationWithoutReplacingEitherRecord', False),
     ('sharing-PharmacySharingInstrumentedTest-createEditPublishExportJoinUpdatePublishAndRefreshAcrossTwoInstallations', 'PharmacySharingInstrumentedTest#createEditPublishExportJoinUpdatePublishAndRefreshAcrossTwoInstallations', False),
     ('sharing-PharmacySharingInstrumentedTest-lostPinResponseReconcilesWithoutDuplicatePublication', 'PharmacySharingInstrumentedTest#lostPinResponseReconcilesWithoutDuplicatePublication', False),
+    ('sharing-reconcile-media-replacement', 'PharmacySharingInstrumentedTest#lostMediaReplacementResponseAcknowledgesOnlyPublishedEditsAfterReopen', False),
     ('sharing-PharmacySharingInstrumentedTest-editsDuringUploadRemainPendingForNextPublication', 'PharmacySharingInstrumentedTest#editsDuringUploadRemainPendingForNextPublication', False),
     ('sharing-PharmacySharingInstrumentedTest-authorizationLostDuringUploadRetainsAttemptAndRetryWritesOnce', 'PharmacySharingInstrumentedTest#authorizationLostDuringUploadRetainsAttemptAndRetryWritesOnce', False),
     ('sharing-PharmacySharingInstrumentedTest-appearingPinBlocksBootstrapAndRetainsWork', 'PharmacySharingInstrumentedTest#appearingPinBlocksBootstrapAndRetainsWork', False),
@@ -279,11 +295,26 @@ SHARING_CASES = (
     ('sharing-SnapshotRefreshInstrumentedTest-localStateChangedDuringNetworkCannotBeSilentlyOverwritten', 'SnapshotRefreshInstrumentedTest#localStateChangedDuringNetworkCannotBeSilentlyOverwritten', False),
     ('sharing-SnapshotRefreshInstrumentedTest-changedPinVerifierRevokesAuthorizationButPreservesDeviceIdentity', 'SnapshotRefreshInstrumentedTest#changedPinVerifierRevokesAuthorizationButPreservesDeviceIdentity', False),
     ('sharing-SnapshotRefreshInstrumentedTest-remoteDeletionReplacesAvailabilityAndTombstonesWhileKeepingPriorLocalHistory', 'SnapshotRefreshInstrumentedTest#remoteDeletionReplacesAvailabilityAndTombstonesWhileKeepingPriorLocalHistory', False),
+    ('sharing-catalog-ux-removed-names', 'SnapshotRefreshInstrumentedTest#refreshCommitsFourRemovedNamesAndKeepsThemAcrossUnchangedAndFailedReads', False),
     ('sharing-ReaderWorkManager-reboot', 'ReaderWorkManagerInstrumentedTest#pendingReaderWorkResumesAfterEmulatorReboot', False),
     ('sharing-ReaderWorkManager-process-death', 'ReaderWorkManagerInstrumentedTest#interruptedReaderAttemptSurvivesProcessDeathWithoutImmediateDuplicate', False),
 )
 
 UI_CASES = (
+    ('ui-catalog-ux-removed-preview', 'CatalogUxUiTest#removedPreviewShowsAllAndDismissalResetsForChangedNames', False),
+    ('ui-catalog-ux-whats-new-empty', 'CatalogUxUiTest#whatsNewEmptyActionKeepsSearchAndOtherFilters', False),
+    ('ui-catalog-ux-removal-boundary', 'CatalogUxUiTest#fullRemovalDialogClosesWhenARefreshLeavesOnlyThreeNames', False),
+    ('ui-catalog-ux-pull-results', 'CatalogUxUiTest#pullShowsAppliedUnchangedAndFailureWithSavedData', False),
+    ('ui-catalog-ux-pull-visit', 'ViewModelInstrumentedTest#completedPullDoesNotLeakAcrossHomeVisitsAndButtonRefreshUsesSnackbar', False),
+    ('ui-catalog-ux-first-refresh-offline', 'CatalogUxUiTest#firstRefreshRequiresConnectionAndOfflineSearchUsesSavedCatalog', False),
+    ('ui-catalog-ux-publish-states', 'CatalogUxUiTest#publicationButtonExposesFourStatesWithPendingCount', False),
+    ('ui-catalog-ux-save-outline', 'CatalogUxUiTest#quickSaveOutlinesOnlyCommittedCardWithoutMovingIt', False),
+    ('ui-catalog-ux-swipe-motion', 'CatalogUxUiTest#sectionSwipesSlideInBothDirectionsWithAnimationsEnabled', False),
+    ('ui-catalog-ux-swipe-no-motion', 'CatalogUxUiTest#sectionSwipesSwitchWithoutOffsetWithAnimationsDisabled', False),
+    ('ui-catalog-ux-swipe-bounds', 'CatalogUxUiTest#sectionSwipesRespectDrawerEdgeShortDragsAndSectionBoundaries', False),
+    ('ui-catalog-ux-related-medications', 'ViewModelInstrumentedTest#sameScientificNameDetailRespectsReaderStockAndBackNavigation', False),
+    ('ui-catalog-ux-edit-hint', 'ViewModelInstrumentedTest#editAvailabilityHintWrapsAboveImmediateChoicesAtLargeArabicText', False),
+    ('ui-catalog-ux-edit-draft', 'ViewModelInstrumentedTest#immediateStockSaveKeepsStrengthDraftUntilFooterSave', False),
     ('ui-recent-clearingFiltersPreservesHomeSectionAndGrouping', 'RecentUiUpdatesTest#clearingFiltersPreservesHomeSectionAndGrouping', False),
     ('ui-HomeBarPlacementUiTest-switchingTopSectionsWithKeyboardOpenPreservesQueryAndCursorAtLargeRtlText', 'HomeBarPlacementUiTest#switchingTopSectionsWithKeyboardOpenPreservesQueryAndCursorAtLargeRtlText', False),
     ('ui-HomeBarPlacementUiTest-groupedCrossSectionSearchReturnsToCurrentResultsAndCannotSelectStaleRows', 'HomeBarPlacementUiTest#groupedCrossSectionSearchReturnsToCurrentResultsAndCannotSelectStaleRows', False),
@@ -322,6 +353,8 @@ UI_CASES = (
     ('ui-AdminHistoryInstrumentedTest-unchangedMissingOutSaveCreatesNoHistoryOrPendingWork', 'AdminHistoryInstrumentedTest#unchangedMissingOutSaveCreatesNoHistoryOrPendingWork', False),
     ('ui-AdminHistoryInstrumentedTest-categoryDeletionReassignsAndSystemEntitiesAndLastSectionAreProtected', 'AdminHistoryInstrumentedTest#categoryDeletionReassignsAndSystemEntitiesAndLastSectionAreProtected', False),
     ('ui-AdminHistoryInstrumentedTest-historyCombinesTimezoneAndMedicationFiltersAndRedactsVerifiers', 'AdminHistoryInstrumentedTest#historyCombinesTimezoneAndMedicationFiltersAndRedactsVerifiers', False),
+    ('ui-history-when-clocks-go-back', 'AdminHistoryInstrumentedTest#historyDateIncludesTheWholePharmacyDayWhenClocksGoBack', False),
+    ('ui-leave-shared-pharmacy', 'AdminHistoryInstrumentedTest#leavingSharedPharmacyClearsItsWorkAndSectionButPreservesInstallation', False),
     ('ui-AdminHistoryInstrumentedTest-historyPagesAreStableRetainDeletedNamesAndRejectReaderAccess', 'AdminHistoryInstrumentedTest#historyPagesAreStableRetainDeletedNamesAndRejectReaderAccess', False),
     ('ui-AdminHistoryInstrumentedTest-pinChangeBindsOwnOperationAndErasesAllCallerSecrets', 'AdminHistoryInstrumentedTest#pinChangeBindsOwnOperationAndErasesAllCallerSecrets', False),
     ('ui-AdminHistoryInstrumentedTest-wrongPinAndMismatchedConfirmationLeaveCatalogAndHistoryUnchanged', 'AdminHistoryInstrumentedTest#wrongPinAndMismatchedConfirmationLeaveCatalogAndHistoryUnchanged', False),
@@ -902,7 +935,7 @@ def main():
             animation_scales = {}
             remote = f'/sdcard/aqaqeer-ci-{name}.mp4'
             try:
-                large_text = method.startswith('CiPresentationUiTest#')
+                large_text = method.startswith('CiPresentationUiTest#') or method == CATALOG_UX_VISUAL_CASE
                 scale = '1.3' if large_text else '1.0'
                 if api == 23 and flavor == 'demo':
                     if large_text != android6_large_text:
@@ -919,15 +952,17 @@ def main():
                         raise RuntimeError('Soft-keyboard prerequisite could not be enabled on the owned AVD.')
                     provenance['showImeWithHardKeyboard'] = '1 (read back)'
                     (OUTPUT / 'provenance.json').write_text(json.dumps(provenance, indent=2) + '\n')
-                if method == ANIMATED_SPLASH_CASE:
+                animation_scale = '1.0' if method == ANIMATED_SPLASH_CASE else CATALOG_UX_SWIPE_SCALES.get(method)
+                if animation_scale is not None:
                     for setting in ANIMATION_SETTINGS:
                         previous = adb('shell', 'settings', 'get', 'global', setting).stdout.decode().strip()
                         if not re.fullmatch(r'null|\d+(?:\.\d+)?', previous):
                             raise RuntimeError(f'Could not read owned AVD setting {setting}.')
                         animation_scales[setting] = previous
-                        adb('shell', 'settings', 'put', 'global', setting, '1.0')
-                        if adb('shell', 'settings', 'get', 'global', setting).stdout.strip() != b'1.0':
-                            raise RuntimeError(f'Could not set normal scale for {setting}.')
+                        adb('shell', 'settings', 'put', 'global', setting, animation_scale)
+                        if adb('shell', 'settings', 'get', 'global', setting).stdout.strip() != animation_scale.encode():
+                            raise RuntimeError(f'Could not set {setting} to {animation_scale} on the owned AVD.')
+                    provenance.setdefault('animationSettings', {})[name] = animation_scale
                 if method in SPLASH_CASES:
                     current, _ = installation_identity(PACKAGE, observation=f'{name}-launch')
                     if current != installations[PACKAGE]:
@@ -1063,6 +1098,12 @@ def main():
                         png = OUTPUT / 'ui-screenshots' / f'{theme}-large-arabic-{screen}.png'
                         if not png.is_file() or not png.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'):
                             capture_errors.append(f'{theme}: {screen} screenshot missing/invalid')
+                case = next((item for item in results if item['case'] == theme + '-catalog-ux'), None)
+                if case and case['status'] == 'passed':
+                    for screen in ('removed', 'show-all'):
+                        png = OUTPUT / 'ui-screenshots' / f'catalog-ux-{theme}-{screen}.png'
+                        if not png.is_file() or not png.read_bytes().startswith(b'\x89PNG\r\n\x1a\n'):
+                            capture_errors.append(f'catalog UX {theme}: {screen} screenshot missing/invalid')
             adb('shell', 'settings', 'put', 'system', 'font_scale', '1.0', check=False)
         except (OSError, subprocess.SubprocessError):
             capture_errors.append('Final screenshot collection/font-scale cleanup incomplete')

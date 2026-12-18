@@ -74,6 +74,33 @@ class FetchedChangesInstrumentedTest {
         FetchedChanges.record(context, F.pharmacyId, setOf("back"))
         assertTrue(removed().isEmpty()); assertEquals(setOf("back"), markers())
     }
+    @Test fun deletingAPreviouslyChangedMedicationMovesItToRemovalsOnly() {
+        FetchedChanges.record(context, F.pharmacyId, setOf("changed-then-removed", "still-present"))
+        FetchedChanges.record(context, F.otherPharmacyId, setOf("changed-then-removed"))
+        FetchedChanges.record(context, F.pharmacyId, emptySet(), mapOf("changed-then-removed" to "Removed medicine"))
+        assertEquals(setOf("still-present"), markers())
+        assertEquals(listOf("Removed medicine"), removed())
+        assertEquals(setOf("changed-then-removed"), FetchedChanges.ids.value[F.otherPharmacyId])
+        nextSession()
+        assertEquals(setOf("still-present"), markers())
+        assertEquals(listOf("Removed medicine"), removed())
+        FetchedChanges.record(context, F.pharmacyId, setOf("changed-then-removed"))
+        assertEquals(setOf("changed-then-removed", "still-present"), markers())
+        assertTrue(removed().isEmpty())
+    }
+
+    @Test fun reopeningPreviouslySavedMarkersKeepsOnlyTheRemovalForTheSameMedication() {
+        val prefs = context.getSharedPreferences("fetched_changes", Context.MODE_PRIVATE)
+        FetchedChanges.record(context, F.pharmacyId, setOf("gone", "kept"))
+        val oldMarkers = prefs.getStringSet("markers", emptySet()).orEmpty().toSet()
+        FetchedChanges.record(context, F.pharmacyId, emptySet(), mapOf("gone" to "Removed medicine"))
+        assertTrue(prefs.edit().putStringSet("markers", oldMarkers).commit())
+        nextSession()
+        assertEquals(setOf("kept"), markers())
+        assertEquals(listOf("Removed medicine"), removed())
+        assertTrue(prefs.getStringSet("markers", emptySet()).orEmpty().none { "|gone|" in it })
+    }
+
     @Test fun installationsWithoutRemovedKeyStartEmpty() {
         FetchedChanges.record(context, F.pharmacyId, setOf("first"))
         context.getSharedPreferences("fetched_changes", Context.MODE_PRIVATE).edit().remove("removed").commit()

@@ -14,11 +14,23 @@ Checked items apply to the listed revision or environment. [Remaining work](plan
 
 ### December 18 catalog UX hosted results
 
-All runs used `30f653c714e83307a8a1010923eaaab6ef166afc`. The local verification manifest indexes the retained results and original failure logs.
+The initial runs used `30f653c714e83307a8a1010923eaaab6ef166afc`. The local verification manifest indexes the retained results and original failure logs.
 
 - Workflow 03 passed Standard JVM (670 passed, 49 skipped), Demo JVM (704 passed, 15 skipped), the public JDK crypto vectors and Standard release compilation. All four removal JVM methods passed in each flavor. The debug and instrumentation compilation job first failed at **Run selected check**. Both flavors’ Android test compilers located the same mismatch at `RecentUiUpdatesTest.kt:97`. The call passes a `Boolean` to an `AppTopBar` parameter that now expects `SharingStatus`. [Run 50170293131](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50170293131)
 - Workflow 04 passed actionlint and production Android lint for Standard and Demo. [Run 50170368831](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50170368831)
 - Workflow 07 first failed in the instrumentation packaging step for both Demo API jobs and the Standard functional, sharing and UI jobs. All five packaging logs show the same toolbar test compilation mismatch. The storage job selected zero cases. Zero of the 29 selected emulator invocations executed, including all five Android removal methods. [Run 50170360546](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50170360546)
+
+The reruns used `cdb47e1067493fc1634630a43c1539d1e37219dd`, which corrects the toolbar instrumentation call and its accessible-label lookup.
+
+- Workflow 03 passed debug and instrumentation compilation for both flavors, Standard release compilation, public JDK crypto vectors and both JVM suites. Standard passed 670 and skipped 49. Demo passed 704 and skipped 15. [Run 50264216910](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50264216910)
+- Workflow 07 passed all 29 selected emulator invocations with zero capture errors. Standard ran 17 methods on API 35, including all five Android removal methods. Demo ran six invocations each on APIs 29 and 35. The storage job selected zero cases. [Run 50264224818](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50264224818)
+
+- [x] Catalog UX test review and source follow-up from `cdb47e1`. A removal now clears any prior changed marker for the same medication, including on reopen of previously written preferences. Same-name details use the catalog’s existing strength comparison for whitespace, digits and letter case. The expanded acceptance batch adds coverage for routine reader and admin edge cases. CI policy covered 16 workflows with zero problems. Static checks matched all method selectors and resources, verified the planned 23 invocations and passed whitespace and changed-link checks. Compilation, emulator execution and spoken accessibility for this batch are pending. [Coverage review and selectors](test-coverage.md#catalog-ux-acceptance-automation)
+
+### Whole-app regression source review
+
+- [x] Reviewed existing coverage against the app's reader, admin, sharing, backup, exchange, Demo, accessibility and release paths. Added seven Standard Android methods, one Demo Android method and one offline Python selector contract. Demo CSV result and retry exports now check the workspace that produced the results before accessing the destination. CI policy found zero problems across 16 workflows. Static checks matched 312 distinct regular-profile method declarations, the nine focused invocations and the 32 combined catalog and whole-app invocations. The History fixture covers both local-midnight cutoffs and the repeated autumn hour. [Review and exact selectors](test-coverage.md#whole-app-test-review)
+- [ ] Compile the batch and run the focused hosted checks on `Final`. Source checks establish selector and source consistency. Android behavior and hosted outcomes remain pending. [Run inputs](test-coverage.md#whole-app-hosted-selection)
 
 ### Earlier completed evidence
 

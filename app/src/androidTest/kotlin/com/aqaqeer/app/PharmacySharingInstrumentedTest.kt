@@ -147,6 +147,56 @@ class PharmacySharingInstrumentedTest {
         assertFalse(p.ready().uncertain); assertEquals(0, p.ready().pendingCount)
         assertEquals(id, remote.current!!.publication.publishId); assertEquals(1, remote.uploads); assertEquals(1, remote.writes)
     }
+    @Test fun lostMediaReplacementResponseAcknowledgesOnlyPublishedEditsAfterReopen(): Unit = runBlocking {
+        assumeFalse(BuildConfig.IS_DEMO)
+        val p = profile()
+        p.create()
+        val published = medicine(p)
+        val remote = Remote()
+        val sharing = p.sharing(remote)
+        p.setup(remote, sharing)
+        sharing.publish()
+        assertTrue(sharing.status.value.verified)
+        val original = requireNotNull(remote.current)
+
+        p.admin.saveMedication(published.copy(note = "Included in the replacement"))
+        val captured = p.admin.pending().single()
+        remote.loseResponse = true
+        sharing.publish()
+        assertFalse(remote.loseResponse)
+        assertTrue(sharing.status.value.retryable)
+        val replacement = requireNotNull(remote.current)
+        assertEquals(original.messageId, replacement.messageId)
+        assertEquals(original.publication.revision + 1, replacement.publication.revision)
+        assertNotEquals(original.fileId, replacement.fileId)
+        assertTrue(p.ready().uncertain)
+        p.admin.transaction { dao ->
+            val attempt = dao.attempts().single()
+            assertEquals("WRITE_STARTED", attempt.transportPhase)
+            assertEquals(replacement.publication.publishId, attempt.publishId)
+            assertEquals(replacement.fileId, attempt.uploadedFileId)
+            assertEquals(original.publication.publishId, dao.snapshotState()?.publishId)
+            assertEquals(listOf(captured), dao.pending())
+        }
+
+        val other = medicine(p, "Added after the lost response")
+        val laterEdits = p.admin.pending().filterNot { it.id == captured.id }
+        assertTrue(laterEdits.any { it.entityType == "medication" && it.targetId == other.id })
+        val reopened = p.sharing(remote)
+        reopened.publish()
+        assertTrue(reopened.status.value.verified)
+        assertEquals(replacement, remote.current)
+        assertEquals(2, remote.uploads)
+        assertEquals(2, remote.writes)
+        assertFalse(p.ready().uncertain)
+        p.admin.transaction { dao ->
+            assertEquals(0, dao.attemptCount())
+            assertEquals(replacement.publication.publishId, dao.snapshotState()?.publishId)
+            assertEquals(laterEdits, dao.pending())
+            assertEquals(replacement.publication.revision, dao.history().single { it.operationId == captured.id }.publishedRevision)
+            assertEquals("Included in the replacement", dao.catalog().medications.single { it.id == published.id }.note)
+        }
+    }
     @Test fun editsDuringUploadRemainPendingForNextPublication(): Unit = runBlocking {
         assumeFalse(BuildConfig.IS_DEMO)
         val p = profile(); p.create(); val med = medicine(p); val remote = Remote(); val sharing = p.sharing(remote); p.setup(remote, sharing)

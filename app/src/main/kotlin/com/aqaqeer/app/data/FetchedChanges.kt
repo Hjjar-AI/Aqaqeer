@@ -63,6 +63,8 @@ internal object FetchedChanges {
             if (parts.size == 4 && expiry != null && expiry >= session)
                 removedRetained[decode(parts[0]) to decode(parts[1])] = Removal(decode(parts[2]), expiry)
         }
+        // Earlier app versions could retain a change marker after recording the same ID as removed.
+        retained.keys.removeAll(removedRetained.keys)
     }
     private fun encode(value: String) = java.net.URLEncoder.encode(value, "UTF-8")
     private fun decode(value: String) = java.net.URLDecoder.decode(value, "UTF-8")
@@ -77,7 +79,11 @@ internal object FetchedChanges {
         medications.forEach { retained[pharmacyId to it] = expiry }
         // A medication that came back is shown as changed, not as removed.
         removedRetained.keys.removeAll { (pharmacy, id) -> pharmacy == pharmacyId && id in medications }
-        removed.forEach { (id, name) -> removedRetained[pharmacyId to id] = Removal(name, expiry) }
+        removed.forEach { (id, name) ->
+            val key = pharmacyId to id
+            retained.remove(key)
+            removedRetained[key] = Removal(name, expiry)
+        }
         persist()
     }
     private fun persist() {

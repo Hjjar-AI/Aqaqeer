@@ -85,6 +85,56 @@ class ReportExportsInstrumentedTest {
         assertEquals(request, captured.request)
         assertEquals(before, profile.admin.transaction { Triple(it.catalog(), it.pending(), it.historyCount()) })
     }
+    @Test fun exportFromAnOpenPreviewKeepsItsPublishedDataAfterTheNextPublish(): Unit = runBlocking {
+        profile.create()
+        val medication = profile.medication("Published medicine")
+        val remote = SuiteRemote()
+        profile.admin.saveMedication(medication.copy(note = "First published note"))
+        val sharing = profile.publish(remote)
+        val firstPublication = requireNotNull(remote.current).publication
+        val repo = ReportRepository(profile.admin, DocumentOutput(profile.context), PdfReports(profile.context))
+        val request = ReportRequest(options = ReportOptions(fields = setOf(ReportField.SCIENTIFIC, ReportField.NOTE),
+            names = ReportNames.ENGLISH))
+        val openPreview = repo.capture(request)
+        assertEquals(firstPublication.publishedAt, openPreview.publishedAt)
+
+        profile.admin.saveMedication(medication.copy(note = "Second published note"))
+        profile.medication("Newly published medicine")
+        sharing.publish()
+        assertTrue(sharing.status.value.verified)
+        val secondPublication = requireNotNull(remote.current).publication
+        assertNotEquals(firstPublication.publishId, secondPublication.publishId)
+        val current = repo.capture(request)
+        assertEquals(secondPublication.publishedAt, current.publishedAt)
+        assertEquals(setOf("Second published note", null), current.medications.map { it.note }.toSet())
+        assertEquals(2, current.medications.size)
+
+        val authority = InstrumentationRegistry.getInstrumentation().context.packageName + ".suite-documents"
+        val pdf = Uri.parse("content://$authority/suite-${UUID.randomUUID()}")
+        val xlsx = Uri.parse("content://$authority/suite-${UUID.randomUUID()}")
+        val resolver = profile.context.contentResolver
+        try {
+            repo.excel(xlsx, openPreview)
+            val book = requireNotNull(resolver.openInputStream(xlsx)).use { ReportWorkbook.read(it) }
+            book.assertStructure()
+            assertEquals(listOf(listOf("1", "Published medicine", "First published note")), book.rows("Medications").drop(1))
+            assertTrue(book.rows("Summary").contains(listOf(uiText(R.string.home_publication_time_label),
+                MedicationPresentation.timestamp(firstPublication.publishedAt, openPreview.timezone))))
+
+            repo.pdf(pdf, openPreview)
+            PdfRenderer(requireNotNull(resolver.openFileDescriptor(pdf, "r"))).use { renderer ->
+                assertEquals(1, renderer.pageCount)
+                renderer.openPage(0).use { page ->
+                    assertEquals(ReportA5.widthPoints, page.width)
+                    assertEquals(ReportA5.heightPoints, page.height)
+                }
+            }
+            assertEquals(current.medications, repo.capture(request).medications)
+        } finally {
+            resolver.delete(pdf, null, null)
+            resolver.delete(xlsx, null, null)
+        }
+    }
 
     @Test fun workbookHasSummaryFilterableRowsRtlFrozenHeadersAndPrintSettings() {
         val snapshot = snapshot(ReportOptions(fields = ReportField.entries.toSet(), paper = ReportPaper.A4,

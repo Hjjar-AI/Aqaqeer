@@ -87,6 +87,183 @@ class ViewModelInstrumentedTest {
     }
     @After fun cleanup() { if (::vm.isInitialized) main { models.clear() }; if (::p.isInitialized) p.close() }
 
+    @Test fun sameScientificNameDetailRespectsReaderStockAndBackNavigation(): Unit = runBlocking {
+        p.admin.saveTaxonomy("section", null, "الفرع الثاني", null)
+        p.admin.saveTaxonomy("section", null, "الفرع المغلق", null)
+        val original = p.medication("Same scientific name")
+        val initialCatalog = p.ready().catalog
+        val primary = initialCatalog.sections.single { it.nameAr == "الرئيسي" }
+        val secondary = initialCatalog.sections.single { it.nameAr == "الفرع الثاني" }
+        val closed = initialCatalog.sections.single { it.nameAr == "الفرع المغلق" }
+        val otherForm = initialCatalog.forms.first { it.id != original.formId }
+        val limited = original.copy(id = UUID.randomUUID().toString(), strength = "20 mg")
+        val available = original.copy(id = UUID.randomUUID().toString(), formId = otherForm.id)
+        val unavailable = original.copy(id = UUID.randomUUID().toString(), strength = "30 mg")
+        val formatted = original.copy(id = UUID.randomUUID().toString(), strength = "١٠MG", brand = "Other brand")
+        val unrelated = original.copy(id = UUID.randomUUID().toString(), genericEn = "Unrelated scientific name", strength = "40 mg")
+        p.admin.saveMedication(limited, initialAvailability = mapOf(primary.id to AvailabilityStatus.OUT,
+            secondary.id to AvailabilityStatus.LOW))
+        p.admin.saveMedication(available)
+        p.admin.saveMedication(unavailable, initialAvailability = mapOf(primary.id to AvailabilityStatus.OUT,
+            secondary.id to AvailabilityStatus.OUT))
+        p.admin.saveMedication(formatted)
+        p.admin.saveMedication(unrelated)
+        p.admin.saveTaxonomy("section", closed.id, closed.nameAr, null, active = false)
+        p.publish(remote)
+        val published = p.ready().catalog
+        assertEquals(AvailabilityStatus.AVAILABLE, published.status(unavailable.id, closed.id))
+        assertFalse(published.sections.single { it.id == closed.id }.isActive)
+        p.admin.transaction { dao ->
+            val identity = requireNotNull(dao.deviceIdentity())
+            dao.updateDeviceIdentity(identity.copy(adminMode = false))
+        }
+        withTimeout(15_000) {
+            vm.state.first { state ->
+                val ready = state.catalog as? CatalogState.Ready
+                ready != null && !ready.admin && ready.catalog.status(limited.id, secondary.id) == AvailabilityStatus.LOW
+            }
+        }
+        main { vm.navigate(Route.Medication(original.id)) }
+        compose.setContent { Box(Modifier.width(360.dp)) { AqaqeerApp(vm) } }
+        val detail = compose.onNodeWithTag("medication_detail")
+        val limitedStrength = hasText("20 mg", substring = true)
+        detail.performScrollToNode(limitedStrength)
+        compose.onNode(hasClickAction() and limitedStrength)
+            .assertIsDisplayed().assertTextContains(uiText(R.string.status_low))
+            .assertTextContains(secondary.nameAr).assert(hasText(primary.nameAr).not())
+            .assert(hasText(closed.nameAr).not()).performClick()
+        compose.waitUntil(5_000) { vm.state.value.destination == Route.Medication(limited.id) }
+        compose.onNodeWithTag("back").performClick()
+        compose.waitUntil(5_000) { vm.state.value.destination == Route.Medication(original.id) }
+        val alternateForm = hasText(otherForm.nameAr, substring = true) and hasClickAction()
+        detail.performScrollToNode(alternateForm)
+        compose.onNode(alternateForm).assertIsDisplayed().assertTextContains(uiText(R.string.status_available))
+        for (excluded in listOf("30 mg", "10MG", "40 mg")) {
+            assertThrows(AssertionError::class.java) {
+                detail.performScrollToNode(hasClickAction() and hasText(excluded, substring = true))
+            }
+        }
+
+        p.admin.promote("123456".toCharArray())
+        withTimeout(15_000) { vm.state.first { (it.catalog as? CatalogState.Ready)?.admin == true } }
+        val unavailableStrength = hasText("30 mg", substring = true)
+        detail.performScrollToNode(unavailableStrength)
+        compose.onNode(hasClickAction() and unavailableStrength)
+            .assertIsDisplayed().assertTextContains(uiText(R.string.status_out))
+            .assertTextContains(primary.nameAr).assertTextContains(secondary.nameAr).assert(hasText(closed.nameAr).not())
+    }
+
+    @Test fun completedPullDoesNotLeakAcrossHomeVisitsAndButtonRefreshUsesSnackbar(): Unit = runBlocking {
+        val connectivity = requireNotNull(p.context.getSystemService(ConnectivityManager::class.java))
+        assertNotNull("Manual refresh needs the hosted emulator's active network",
+            connectivity.activeNetwork)
+        p.medication()
+        p.publish(remote)
+        val published = withTimeout(15_000) {
+            vm.state.first { (it.catalog as? CatalogState.Ready)?.lifecycle == "SHARED" }.catalog as CatalogState.Ready
+        }
+        val started = CompletableDeferred<Unit>()
+        val release = CompletableDeferred<Unit>()
+        val pinnedReads = AtomicInteger()
+        val writesBefore = remote.writes
+        remote.beforePinnedRead = {
+            pinnedReads.incrementAndGet()
+            started.complete(Unit)
+            release.await()
+        }
+        try {
+            main { vm.pullToRefresh() }
+            withTimeout(15_000) { started.await() }
+            withTimeout(5_000) { vm.state.first { it.refresh.busy } }
+            main {
+                vm.pullToRefresh()
+                vm.navigate(Route.Settings)
+                vm.back()
+            }
+            withTimeout(5_000) { vm.state.first { it.destination == Route.Home && it.refresh.busy } }
+            assertEquals(1, pinnedReads.get())
+            release.complete(Unit)
+            withTimeout(15_000) {
+                vm.state.first { !it.refresh.busy && (it.catalog as? CatalogState.Ready)
+                    ?.lastSuccessfulRefreshAt?.let { time -> time != published.lastSuccessfulRefreshAt } == true }
+            }
+            assertEquals(2, pinnedReads.get())
+            assertNull(vm.pullRefreshResult.value)
+            assertNull(vm.feedback.value)
+
+            main { vm.pullToRefresh() }
+            val result = withTimeout(15_000) { vm.pullRefreshResult.first { it != null } }
+            assertEquals(RefreshOutcome.UNCHANGED, result?.outcome)
+            assertEquals(published.catalog.pharmacy?.pharmacyId, result?.pharmacyId)
+            assertNull(vm.feedback.value)
+            withTimeout(15_000) { vm.state.first { !it.refresh.busy } }
+            main {
+                vm.dismissPullResult(requireNotNull(result))
+                vm.refreshCatalog()
+            }
+            val message = withTimeout(15_000) { vm.feedback.first { it != null } }
+            assertEquals(uiText(R.string.logic_refresh_current), message?.message)
+            assertEquals(Route.Home, message?.destination)
+            assertNull(vm.pullRefreshResult.value)
+            assertEquals(writesBefore, remote.writes)
+        } finally {
+            release.complete(Unit)
+        }
+    }
+
+    @Test fun immediateStockSaveKeepsStrengthDraftUntilFooterSave(): Unit = runBlocking {
+        val original = p.medication()
+        val section = p.ready().catalog.sections.single()
+        withTimeout(15_000) {
+            vm.state.first { (it.catalog as? CatalogState.Ready)?.catalog?.medications?.any { row -> row.id == original.id } == true }
+        }
+        main { vm.navigate(Route.EditMedication(original.id)) }
+        compose.setContent { Box(Modifier.width(360.dp)) { AqaqeerApp(vm) } }
+        val strength = compose.onNodeWithTag(uiText(R.string.catalog_strength_label_with_guidance))
+        strength.performScrollTo().performTextReplacement("35 mg")
+        val limited = compose.onNodeWithContentDescription(section.nameAr + " · " + uiText(R.string.status_low))
+        limited.performScrollTo().performClick()
+        withTimeout(15_000) {
+            vm.state.first {
+                (it.catalog as? CatalogState.Ready)?.catalog?.status(original.id, section.id) == AvailabilityStatus.LOW
+            }
+        }
+        assertEquals(original.strength, p.ready().catalog.medications.single { it.id == original.id }.strength)
+        limited.assertIsSelected()
+        strength.performScrollTo().assertTextContains("35 mg")
+        assertEquals(Route.EditMedication(original.id), vm.state.value.destination)
+        compose.onNodeWithText(uiText(R.string.catalog_save_local_action)).assertIsEnabled().performClick()
+        val saved = withTimeout(15_000) {
+            vm.state.first { state ->
+                (state.catalog as? CatalogState.Ready)?.catalog?.medications?.any {
+                    it.id == original.id && it.strength == "35 mg"
+                } == true && state.destination == Route.Home
+            }.catalog as CatalogState.Ready
+        }
+        assertEquals(AvailabilityStatus.LOW, saved.catalog.status(original.id, section.id))
+    }
+
+    @Test fun editAvailabilityHintWrapsAboveImmediateChoicesAtLargeArabicText(): Unit = runBlocking {
+        val medication = p.medication()
+        val catalog = p.ready().catalog
+        compose.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(LocalDensity provides Density(density.density, 1.6f)) {
+                AqaqeerTheme(ThemeChoice.LIGHT) {
+                    Box(Modifier.width(320.dp)) { MedicationEditor(catalog, medication, vm, busy = false) }
+                }
+            }
+        }
+        val hint = compose.onNodeWithText(uiText(R.string.edit_availability_immediate_hint), useUnmergedTree = true)
+        hint.performScrollTo().assertIsDisplayed()
+        val layouts = mutableListOf<androidx.compose.ui.text.TextLayoutResult>()
+        hint.performSemanticsAction(androidx.compose.ui.semantics.SemanticsActions.GetTextLayoutResult) { it(layouts) }
+        val layout = layouts.single()
+        assertTrue("The hint should wrap on a narrow screen", layout.lineCount > 1)
+        assertFalse("The wrapped hint should remain readable", layout.hasVisualOverflow)
+        compose.onNodeWithText(uiText(R.string.catalog_save_local_action)).assertIsDisplayed()
+    }
+
     @Test fun android6ViewModelFollowsValidatedDefaultNetwork(): Unit = runBlocking { assertDefaultNetworkTransitions(23) }
 
     @Test

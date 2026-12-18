@@ -97,4 +97,37 @@ class DemoParityInstrumentedTest {
         assertFalse(DemoSession.initialize().admin); assertTrue(DemoSession.initialize().restorePaused)
         assertEquals(installed, profile.admin.transaction { Triple(it.catalog(), it.deviceIdentity(), it.pending()) })
     }
+    @Test fun leavingDemoInvalidatesCsvResultsForTheNextWorkspace(): Unit = runBlocking {
+        val output = DocumentOutput(profile.context)
+        val resolver = profile.context.contentResolver
+        val source = document()
+        requireNotNull(resolver.openOutputStream(source, "wt")).use {
+            it.write("genericEn,strength\nBefore reset,10 mg\nNeeds correction,".toByteArray())
+        }
+        val importer = CsvImportRepository(profile.admin, output, profile.context)
+        val session = importer.selectValid(importer.load(source))
+        val results = mutableListOf<CsvRowResult>()
+        importer.commit(session) { results += it }
+        assertEquals(listOf(CsvOutcome.CREATED, CsvOutcome.FAILED), results.map { it.outcome })
+        val finished = CsvImportState(session, results.associateBy { it.number }, true)
+        val target = document()
+        importer.exportResults(target, finished, retry = true)
+        val preserved = requireNotNull(resolver.openInputStream(target)).use { it.readBytes() }
+        assertEquals("Needs correction", CsvCodec.read(preserved.inputStream()) {}.records.single().cells.first())
+
+        val previous = DemoSession.authorized()
+        profile.admin.leave(requireNotNull(previous.catalog.pharmacy).name, true)
+        assertFalse(DemoSession.initialize().admin)
+        profile.admin.promote("1234".toCharArray())
+        val next = DemoSession.authorized()
+        assertEquals(previous.catalog.pharmacy?.pharmacyId, next.catalog.pharmacy?.pharmacyId)
+        assertNotEquals(previous.workspaceId, next.workspaceId)
+        assertFalse(next.catalog.medications.any { it.genericEn == "Before reset" })
+        for (retry in listOf(false, true)) {
+            assertThrows(IllegalStateException::class.java) {
+                runBlocking { importer.exportResults(target, finished, retry) }
+            }
+            assertArrayEquals(preserved, requireNotNull(resolver.openInputStream(target)).use { it.readBytes() })
+        }
+    }
 }

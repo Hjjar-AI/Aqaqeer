@@ -112,11 +112,11 @@ private fun relatedMedications(catalog: CatalogSnapshot, current: Medication, ad
     val arabic = normalizedName(current.genericAr.orEmpty())
     val english = normalizedName(current.genericEn.orEmpty())
     if (arabic.isEmpty() && english.isEmpty()) return emptyList()
-    val currentStrength = MedicationDuplicates.strength(current.strength)
+    val currentStrength = MedicationDuplicates.strengthKey(current.strength)
     val sections = catalog.sections.filter { it.isActive }
     return catalog.medications.mapNotNull { candidate ->
         if (candidate.id == current.id ||
-            (candidate.formId == current.formId && MedicationDuplicates.strength(candidate.strength).equals(currentStrength, ignoreCase = true))
+            (candidate.formId == current.formId && MedicationDuplicates.strengthKey(candidate.strength) == currentStrength)
         ) return@mapNotNull null
         val sameName = (arabic.isNotEmpty() && arabic == normalizedName(candidate.genericAr.orEmpty())) ||
             (english.isNotEmpty() && english == normalizedName(candidate.genericEn.orEmpty()))

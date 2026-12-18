@@ -91,6 +91,32 @@ class ConnectionVerificationInstrumentedTest {
         catch (e: ConnectionImportException) { assertEquals(ConnectionImportError.PENDING_EXISTS,e.error) }
         assertEquals(state.info,pending.info()); assertFalse(root.walk().any { it.extension == "stage" })
     }
+    @Test fun restagingAConnectionFileInvalidatesCommandsForTheDiscardedFile(): Unit = runBlocking {
+        assumeFalse(BuildConfig.IS_DEMO)
+        val authority = InstrumentationRegistry.getInstrumentation().context.packageName + ".m3-import"
+        val uri = Uri.parse("content://$authority/valid")
+        var pinReads = 0
+        val repository = repository(transport(pin = { pinReads++; document }))
+        val first = requireNotNull(repository.stage(uri, "123456".toCharArray()).info)
+        assertEquals(first.id, repository.verify(first.id).pendingId)
+        repository.discard(first.id)
+        assertNull(repository.loadPending().info)
+
+        val replacement = requireNotNull(repository.stage(uri, "123456".toCharArray()).info)
+        assertNotEquals(first.id, replacement.id)
+        val readsBeforeStaleCommands = pinReads
+        assertTrue(readsBeforeStaleCommands > 0)
+        assertThrows(PendingConnectionChanged::class.java) { runBlocking { repository.activate(first.id) } }
+        assertThrows(PendingConnectionChanged::class.java) { runBlocking { repository.discard(first.id) } }
+        assertEquals(readsBeforeStaleCommands, pinReads)
+        assertEquals(replacement, repository.loadPending().info)
+        assertNull((catalog.readOnce() as CatalogState.Ready).catalog.pharmacy)
+
+        repository.activate(replacement.id)
+        assertTrue(pinReads > readsBeforeStaleCommands)
+        assertEquals(F.pharmacyId, (catalog.readOnce() as CatalogState.Ready).catalog.pharmacy?.pharmacyId)
+        assertNull(pending.info())
+    }
     @Test fun actualProviderIgnoresFalseSizeAndRejectsInvalidAndOversizedInputWithoutSaving(): Unit = runBlocking {
         assumeFalse(BuildConfig.IS_DEMO)
         val authority = InstrumentationRegistry.getInstrumentation().context.packageName + ".m3-import"

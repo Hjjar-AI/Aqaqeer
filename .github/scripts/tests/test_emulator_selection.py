@@ -64,7 +64,7 @@ class EmulatorSelectionTest(unittest.TestCase):
             self.assertEqual(cases, runner.select_cases(name))
             self.assertTrue(cases)
             combined.extend(case[1] for case in cases)
-        self.assertEqual(270, len(combined))
+        self.assertEqual(294, len(combined))
         self.assertEqual(len(combined), len(set(combined)))
 
     def test_recent_product_and_ui_updates_are_explicitly_selectable(self):
@@ -81,6 +81,23 @@ class EmulatorSelectionTest(unittest.TestCase):
             'RecentUiUpdatesTest#aboutKeepsVersionAndContactWithoutRepeatingTheWordmarkTitleOrLegend',
             'RecentUiUpdatesTest#dosageGroupingCollapsesWithoutHidingOtherFormsOrLosingSearch',
             'ViewModelInstrumentedTest#publicationActionsPrecedeChangesAndRetainPauseAndBusyGuards',
+            'CatalogUxUiTest#removedPreviewShowsAllAndDismissalResetsForChangedNames',
+            'CatalogUxUiTest#whatsNewEmptyActionKeepsSearchAndOtherFilters',
+            'CatalogUxUiTest#pullShowsAppliedUnchangedAndFailureWithSavedData',
+            'CatalogUxUiTest#firstRefreshRequiresConnectionAndOfflineSearchUsesSavedCatalog',
+            'CatalogUxUiTest#publicationButtonExposesFourStatesWithPendingCount',
+            'CatalogUxUiTest#quickSaveOutlinesOnlyCommittedCardWithoutMovingIt',
+            'CatalogUxUiTest#sectionSwipesSlideInBothDirectionsWithAnimationsEnabled',
+            'CatalogUxUiTest#sectionSwipesSwitchWithoutOffsetWithAnimationsDisabled',
+            'ViewModelInstrumentedTest#sameScientificNameDetailRespectsReaderStockAndBackNavigation',
+            'ViewModelInstrumentedTest#editAvailabilityHintWrapsAboveImmediateChoicesAtLargeArabicText',
+            'SnapshotRefreshInstrumentedTest#refreshCommitsFourRemovedNamesAndKeepsThemAcrossUnchangedAndFailedReads',
+            'CatalogUxUiTest#fullRemovalDialogClosesWhenARefreshLeavesOnlyThreeNames',
+            'CatalogUxUiTest#sectionSwipesRespectDrawerEdgeShortDragsAndSectionBoundaries',
+            'ViewModelInstrumentedTest#completedPullDoesNotLeakAcrossHomeVisitsAndButtonRefreshUsesSnackbar',
+            'ViewModelInstrumentedTest#immediateStockSaveKeepsStrengthDraftUntilFooterSave',
+            'FetchedChangesInstrumentedTest#deletingAPreviouslyChangedMedicationMovesItToRemovalsOnly',
+            'FetchedChangesInstrumentedTest#reopeningPreviouslySavedMarkersKeepsOnlyTheRemovalForTheSameMedication',
         }
         selected = [case[1] for batch in runner.STANDARD_BATCHES.values() for case in batch]
         self.assertTrue(required.issubset(selected))
@@ -100,6 +117,33 @@ class EmulatorSelectionTest(unittest.TestCase):
         self.assertEqual([first], [case[1] for case in runner.select_cases('storage', requested)])
         self.assertEqual([second], [case[1] for case in runner.select_cases('ui', requested)])
         self.assertFalse(runner.select_cases('standard', requested))
+
+    def test_whole_app_follow_up_selects_only_requested_cases_per_batch_and_flavor(self):
+        expected = {
+            'standard': [
+                'CsvReportsInstrumentedTest#correctedRetryDocumentImportsOnlyThePreviouslyFailedRow',
+                'ReportExportsInstrumentedTest#exportFromAnOpenPreviewKeepsItsPublishedDataAfterTheNextPublish',
+            ],
+            'storage': ['BackupRestoreInstrumentedTest#snoozeWithoutAnExportPersistsOnReopenAndReschedulesTheReminder'],
+            'sharing': [
+                'ConnectionVerificationInstrumentedTest#restagingAConnectionFileInvalidatesCommandsForTheDiscardedFile',
+                'PharmacySharingInstrumentedTest#lostMediaReplacementResponseAcknowledgesOnlyPublishedEditsAfterReopen',
+            ],
+            'ui': [
+                'AdminHistoryInstrumentedTest#historyDateIncludesTheWholePharmacyDayWhenClocksGoBack',
+                'AdminHistoryInstrumentedTest#leavingSharedPharmacyClearsItsWorkAndSectionButPreservesInstallation',
+            ],
+        }
+        requested = ','.join(method for methods in expected.values() for method in methods)
+        for batch, methods in expected.items():
+            with self.subTest(batch=batch):
+                self.assertEqual(methods, [case[1] for case in runner.select_cases(batch, requested)])
+        demo = 'DemoParityInstrumentedTest#leavingDemoInvalidatesCsvResultsForTheNextWorkspace'
+        self.assertEqual([demo], [case[1] for case in runner.select_cases('demo', demo)])
+        with self.assertRaises(ValueError):
+            runner.select_cases('demo', requested)
+        with self.assertRaises(ValueError):
+            runner.select_cases('standard', demo)
 
     def test_unknown_malformed_duplicate_and_shell_like_values_are_rejected(self):
         valid = runner.STORAGE_CASES[0][1]
@@ -123,9 +167,13 @@ class EmulatorSelectionTest(unittest.TestCase):
 
     def test_demo_selection_retains_repeated_theme_invocations(self):
         cases = runner.select_cases('demo')
-        self.assertEqual(20, len(cases))
-        self.assertEqual(18, len({case[1] for case in cases}))
+        self.assertEqual(24, len(cases))
+        self.assertEqual(20, len({case[1] for case in cases}))
         self.assertEqual(3, sum(case[1].startswith('CiPresentationUiTest#') for case in cases))
+        self.assertEqual(
+            ['light-catalog-ux', 'dark-catalog-ux', 'amoled-catalog-ux'],
+            [case[0] for case in runner.select_cases('demo', runner.CATALOG_UX_VISUAL_CASE)],
+        )
 
     def test_demo_retry_selects_exact_methods_and_preserves_theme_variants(self):
         search = 'HomeUiTest#searchIsReachableDoesNotAutofocusAndClearRestoresBrowsing'
