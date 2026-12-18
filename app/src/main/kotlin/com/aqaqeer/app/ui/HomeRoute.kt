@@ -111,9 +111,7 @@ import com.aqaqeer.app.data.*
                             onClick = back, modifier = Modifier.testTag("back")) {
                             AppIcon(UiIcon.BACK, description = uiText(R.string.navigation_back_description))
                         }
-                        Column(Modifier.weight(1f)) {
-                            MedicationTitle(medication)
-                        }
+                        MedicationTitle(medication, modifier = Modifier.weight(1f))
                         medicationActions(catalogState, medication)
                     }
             }) else null)

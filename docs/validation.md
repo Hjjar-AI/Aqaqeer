@@ -4,6 +4,8 @@ Checked items apply to the listed revision or environment. [Remaining work](plan
 
 ## Completed
 
+- [x] Medication detail header source fix from `8134aa9`. The phone toolbar's Box was placing the scientific name and strength at the same origin. The shared title now uses a Column with vertical separation and the toolbar height uses the strength's actual text style. Reviewed phone and two-pane call sites and checked whitespace. On-device rendering remains pending.
+
 - [x] December 18 hosted repository integrity passed on `30f653c714e83307a8a1010923eaaab6ef166afc`. The repository job passed documentation, configuration and redacted credential-pattern checks, CI policy and actionlint. [Run 50170285622](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50170285622) · [Other hosted checks](plan.md#whats-new-removed-medications-pending-hosted-run)
 
 - [x] December 18 hosted repository integrity passed on the documentation revision `ecd50356a95c03df1f23ada8973489a702a88a02`. Workflow 01 was dispatched from `Final` at 11:52:55 Asia/Damascus with no inputs. [Run 50260812471](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50260812471)

@@ -49,7 +49,7 @@ Workflow 03 used `scope=all`, `coverage=false`. Workflows 01 and 04 had no input
 
 The toolbar test correction is on `Final` at `cdb47e1067493fc1634630a43c1539d1e37219dd`. Both reruns passed. Workflow 03 [run 50264216910](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50264216910) was dispatched at 12:14:20 Asia/Damascus with the same inputs. Workflow 07 [run 50264224818](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50264224818) was dispatched at 12:14:23 with the same input values and passed all 29 selected invocations. [Hosted results](validation.md#december-18-catalog-ux-hosted-results)
 
-**Pending — catalog UX acceptance.** Check shared detail badges, focus and status cues, and Arabic, Latin and bilingual card text in the production screen. Listen to the Arabic removal, refresh and publish announcements and verify focus order with TalkBack.
+**Pending — catalog UX acceptance.** Check the medication header with long names and strengths at large text on a phone and in the two-pane layout. Check shared detail badges, focus and status cues, and Arabic, Latin and bilingual card text in the production screen. Listen to the Arabic removal, refresh and publish announcements and verify focus order with TalkBack.
 
 **Hosted checkpoint — whole-app and catalog regression batch.** Dispatched on December 18, 2026 (Asia/Damascus), from `Final` at `29b5dc240dad18a09118b2679d97cf78b0205f00`.
 

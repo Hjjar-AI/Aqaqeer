@@ -27,10 +27,6 @@ import com.aqaqeer.app.data.*
     adminBusy: Boolean, sharing: SharingStatus, showDataTimes: () -> Unit, openMenu: () -> Unit,
     back: () -> Unit, review: () -> Unit, medicationActions: @Composable (CatalogState.Ready, Medication) -> Unit) {
     val uiText = rememberUiText()
-    val homeBarHeight = with(LocalDensity.current) {
-        MaterialTheme.typography.titleLarge.lineHeight.toDp() +
-            MaterialTheme.typography.labelMedium.lineHeight.toDp() + UiSpacing.related
-    }.coerceAtLeast(UiSpacing.touch)
     TopAppBar(title = {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(UiSpacing.related)) {
@@ -69,7 +65,10 @@ import com.aqaqeer.app.data.*
         homeDestination && configured -> with(LocalDensity.current) {
             MaterialTheme.typography.titleLarge.lineHeight.toDp() + UiSpacing.related
         }.coerceAtLeast(UiSpacing.touch)
-        titleMedication != null -> homeBarHeight
+        titleMedication != null && !dualPane -> with(LocalDensity.current) {
+            MaterialTheme.typography.titleLarge.lineHeight.toDp() +
+                MaterialTheme.typography.labelLarge.lineHeight.toDp() + UiSpacing.hair * 3
+        }.coerceAtLeast(UiSpacing.touch)
         else -> TopAppBarDefaults.TopAppBarExpandedHeight
     },
         colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background))

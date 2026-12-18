@@ -23,10 +23,12 @@ internal fun statusLabel(status: AvailabilityStatus, text: UiText? = null): Stri
 })
 }
 
-@Composable internal fun MedicationTitle(medication: Medication, singleLine: Boolean = false) {
-    Text(bidi(MedicationPresentation.scientificName(medication)), fontWeight = FontWeight.Bold,
-        maxLines = if (singleLine) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
-        style = MaterialTheme.typography.titleLarge,
-        modifier = if (singleLine) Modifier.testTag("screen_title") else Modifier)
-    Text(bidi(MedicationPresentation.westernDigits(medication.strength)), style = MaterialTheme.typography.labelLarge)
+@Composable internal fun MedicationTitle(medication: Medication, singleLine: Boolean = false, modifier: Modifier = Modifier) {
+    Column(modifier.padding(vertical = UiSpacing.hair), verticalArrangement = Arrangement.spacedBy(UiSpacing.hair)) {
+        Text(bidi(MedicationPresentation.scientificName(medication)), fontWeight = FontWeight.Bold,
+            maxLines = if (singleLine) 1 else Int.MAX_VALUE, overflow = TextOverflow.Ellipsis,
+            style = MaterialTheme.typography.titleLarge,
+            modifier = if (singleLine) Modifier.testTag("screen_title") else Modifier)
+        Text(bidi(MedicationPresentation.westernDigits(medication.strength)), style = MaterialTheme.typography.labelLarge)
+    }
 }
