@@ -10,6 +10,7 @@ import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
+import com.aqaqeer.app.admin.SharingStatus
 import com.aqaqeer.app.data.*
 import com.aqaqeer.app.fixtures.M3Fixtures as F
 import com.aqaqeer.app.fixtures.homeProjection
@@ -88,13 +89,16 @@ class RecentUiUpdatesTest {
         var ready by mutableStateOf(CatalogState.Ready(F.catalog(), false, lastSuccessfulRefreshAt = Instant.now().minusSeconds(3600),
             admin = true, pendingCount = 3))
         var reviews = 0; var details = 0
+        val reviewLabel = uiText(R.string.publication_pending_review_action)
+        val pendingCountLabel = uiText(R.string.publication_pending_count_format, "3")
+        val publish = compose.onNodeWithContentDescription("$reviewLabel. $pendingCountLabel")
         compose.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(LocalDensity provides Density(density.density, scale)) {
                 AqaqeerTheme(mode) {
                     Box(Modifier.width(320.dp)) {
                         AppTopBar("صيدلية ذات اسم طويل للمراجعة", null, ready, true, true, true, false,
-                            false, false, false, false, { details++ }, {}, {}, { reviews++ }, { _, _ -> })
+                            false, false, false, SharingStatus(), { details++ }, {}, {}, { reviews++ }, { _, _ -> })
                     }
                 }
             }
@@ -104,7 +108,6 @@ class RecentUiUpdatesTest {
                 compose.runOnIdle { mode = theme; scale = fontScale }
                 val title = compose.onNodeWithTag("screen_title", useUnmergedTree = true)
                 val time = compose.onNodeWithContentDescription(uiText(R.string.home_data_times_description), substring = true)
-                val publish = compose.onNodeWithText(uiText(R.string.publication_toolbar_pending_count_format, "3"))
                 title.assertIsDisplayed(); time.assertIsDisplayed(); publish.assertIsDisplayed()
                 val t = title.fetchSemanticsNode().boundsInRoot
                 val b = time.fetchSemanticsNode().boundsInRoot
@@ -119,7 +122,7 @@ class RecentUiUpdatesTest {
         compose.runOnIdle { ready = ready.copy(lastSuccessfulRefreshAt = Instant.now().minusSeconds(86_400)) }
         compose.onNodeWithContentDescription(uiText(R.string.home_data_times_description), substring = true).assertIsDisplayed()
         compose.runOnIdle { ready = ready.copy(admin = false, pendingCount = 0) }
-        compose.onNodeWithText(uiText(R.string.publication_toolbar_pending_count_format, "3")).assertDoesNotExist()
+        compose.onNodeWithContentDescription(reviewLabel, substring = true).assertDoesNotExist()
         compose.runOnIdle { ready = ready.copy(lastSuccessfulRefreshAt = null) }
         compose.onNodeWithContentDescription(uiText(R.string.home_never_refreshed_label), substring = true).assertIsDisplayed()
         compose.runOnIdle { ready = ready.copy(lifecycle = "LOCAL_DRAFT") }
