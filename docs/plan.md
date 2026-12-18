@@ -49,9 +49,21 @@ Workflow 03 used `scope=all`, `coverage=false`. Workflows 01 and 04 had no input
 
 The toolbar test correction is on `Final` at `cdb47e1067493fc1634630a43c1539d1e37219dd`. Both reruns passed. Workflow 03 [run 50264216910](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50264216910) was dispatched at 12:14:20 Asia/Damascus with the same inputs. Workflow 07 [run 50264224818](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50264224818) was dispatched at 12:14:23 with the same input values and passed all 29 selected invocations. [Hosted results](validation.md#december-18-catalog-ux-hosted-results)
 
-**Pending — catalog UX acceptance.** Compile and run the [focused catalog UX tests](test-coverage.md#catalog-ux-acceptance-automation) after the test batch is on `Final`. Review the removal previews and full-list captures at large Arabic text in Light, Dark and AMOLED. Check the shared detail badges, focus and status cues, and Arabic, Latin and bilingual card text. Listen to the Arabic removal, refresh and publish announcements and verify focus order with TalkBack.
+**Pending — catalog UX acceptance.** Rerun the offline-search UI case after the fixture correction reaches `Final`. Check shared detail badges, focus and status cues, and Arabic, Latin and bilingual card text in the production screen. Listen to the Arabic removal, refresh and publish announcements and verify focus order with TalkBack.
 
-**Pending — whole-app regressions.** Compile both flavors with workflow 03 and run the [focused workflow 07 selection](test-coverage.md#whole-app-hosted-selection) on `Final`. It can share a dispatch with the catalog selection for 32 invocations. Signed APK, print and TalkBack acceptance remain on their respective gates.
+**Hosted checkpoint — whole-app and catalog regression batch.** Dispatched on December 18, 2026 (Asia/Damascus), from `Final` at `29b5dc240dad18a09118b2679d97cf78b0205f00`.
+
+| Workflow | Dispatch time | Run and last observed status |
+| --- | --- | --- |
+| 01 Repository integrity | 14:10:04 | [50282935453](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50282935453) passed |
+| 03 Tests and compilation | 14:10:06 | [50282940833](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50282940833) passed |
+| 04 Android quality | 14:10:08 | [50282946112](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50282946112) passed |
+| 05 Security analysis | 14:10:10 | [50282951715](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50282951715) passed |
+| 07 Emulator with visual evidence | 14:10:12 | [50282957418](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50282957418) completed with one UI assertion failure |
+
+Workflow 03 used `scope=all` and `coverage=false`. Workflow 07 used the combined [catalog](test-coverage.md#catalog-ux-acceptance-automation) and [whole-app](test-coverage.md#whole-app-hosted-selection) selectors for 32 invocations, with the compatibility profiles disabled. Workflows 01, 04 and 05 had no inputs. [Per-job and per-case evidence](validation.md#whole-app-hosted-regression-results)
+
+For the scoped workflow 07 retry on the corrected revision, set `standard_functional=true`, `demo_checks=false`, `android6_checks=false`, `android6_exchange_only=false` and `android7_boundary=false`. Leave `demo_retry_methods` and `android7_retry_methods` blank. Set `retry_methods=CatalogUxUiTest#firstRefreshRequiresConnectionAndOfflineSearchUsesSavedCatalog` to select one Standard API 35 invocation. Signed APK, print and TalkBack acceptance remain on their respective gates.
 
 <a id="ordered-packages"></a>
 <a id="remaining-verification"></a>

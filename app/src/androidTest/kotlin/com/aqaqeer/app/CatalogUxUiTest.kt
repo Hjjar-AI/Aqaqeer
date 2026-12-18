@@ -1,7 +1,10 @@
 package com.aqaqeer.app
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.ime
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material3.MaterialTheme
@@ -10,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -30,6 +34,7 @@ import org.junit.Test
 import org.junit.rules.TestRule
 import java.time.Instant
 import java.util.UUID
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 
 class CatalogUxUiTest {
@@ -180,11 +185,18 @@ class CatalogUxUiTest {
         var state by mutableStateOf(AppUiState(online = false))
         var lastRefresh by mutableStateOf<Instant?>(null)
         var requests = 0
-        compose.setContent { AqaqeerTheme(ThemeChoice.LIGHT) {
-            Home(catalog, state, noActions.copy(refresh = { requests++ }, setQuery = {
-                state = state.copy(query = it, appliedQuery = it)
-            }), lastRefresh = lastRefresh)
-        } }
+        val keyboardVisible = AtomicBoolean(false)
+        compose.setContent {
+            val imeVisible = WindowInsets.ime.getBottom(LocalDensity.current) > 0
+            SideEffect { keyboardVisible.set(imeVisible) }
+            AqaqeerTheme(ThemeChoice.LIGHT) {
+                Box(Modifier.fillMaxSize().imePadding()) {
+                    Home(catalog, state, noActions.copy(refresh = { requests++ }, setQuery = {
+                        state = state.copy(query = it, appliedQuery = it)
+                    }), lastRefresh = lastRefresh)
+                }
+            }
+        }
         compose.onNodeWithText(uiText(R.string.home_first_refresh_title)).assertIsDisplayed()
         compose.onNodeWithText(uiText(R.string.home_first_refresh_offline_help)).assertIsDisplayed()
         compose.onNodeWithTag("refresh_catalog").assertIsNotEnabled()
@@ -199,9 +211,14 @@ class CatalogUxUiTest {
         compose.onNodeWithText(uiText(R.string.home_empty_catalog_title)).assertIsDisplayed()
         compose.onNodeWithText(uiText(R.string.home_offline_notice)).assertIsDisplayed()
         compose.runOnIdle { catalog = source }
-        compose.onNodeWithTag("search").performTextReplacement("no match")
+        val search = compose.onNodeWithTag("search")
+        search.performTextReplacement("no match")
         compose.onNodeWithTag("med_Fixture medication").assertDoesNotExist()
-        compose.onNodeWithTag("search").performTextReplacement("Fixture")
+        search.performTextReplacement("Fixture")
+        search.performImeAction()
+        search.assertIsNotFocused()
+        compose.waitUntil(10_000) { !keyboardVisible.get() }
+        search.assertTextContains("Fixture", substring = true)
         compose.onNodeWithTag("home").performScrollToNode(hasTestTag("med_Fixture medication"))
         compose.onNodeWithTag("med_Fixture medication").assertIsDisplayed()
     }
