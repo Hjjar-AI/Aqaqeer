@@ -4,9 +4,9 @@
 
 <a id="december-18-whats-new-removed-medications"></a>
 
-## December 18 "What’s new" removed medications — authored, unexecuted
+## December 18 "What’s new" removed medications
 
-Added **four JVM methods** (`RemovedMedicationNamesTest`: deleted medication reported with its readable identity; kept/edited and added medications not reported; only the deleted one reported when others remain) and **five Android methods** in `FetchedChangesInstrumentedTest` (two-session lifetime; `|`, `+`, `%`, spaces and Arabic text surviving reopen; per-pharmacy separation; a returning medication leaving the removed list; an installation without the new `removed` key starting empty). The five Android methods are registered in the Standard selector, whose total moves from 265 to 270; the selector test, CI policy literal and workflow 07 input description were updated together. Counts are declarations, not executed scenarios. No Home UI test covers the new «أُزيلت في آخر تحديث» section yet, and the other derived totals below (for example the regular API 29/35 case counts) were not recomputed.
+Added **four JVM methods** (`RemovedMedicationNamesTest`: deleted medication reported with its readable identity; kept/edited and added medications not reported; only the deleted one reported when others remain) and **five Android methods** in `FetchedChangesInstrumentedTest` (two-session lifetime; `|`, `+`, `%`, spaces and Arabic text surviving reopen; per-pharmacy separation; a returning medication leaving the removed list; an installation without the new `removed` key starting empty). The five Android methods are registered in the Standard selector, whose total moves from 265 to 270; the selector test, CI policy literal and workflow 07 input description were updated together. Counts are declarations, not executed scenarios. Direct UI acceptance of «أدوية أُزيلت من القائمة» remains open, and the other derived totals below (for example the regular API 29/35 case counts) were not recomputed.
 
 For hosted verification, use the [workflow procedures](build.md#hosted-emulator-screenshots-and-recordings):
 
@@ -17,7 +17,25 @@ For hosted verification, use the [workflow procedures](build.md#hosted-emulator-
 FetchedChangesInstrumentedTest#removedNamesFollowTheSameTwoSessionLifetimeAsMarkers,FetchedChangesInstrumentedTest#removedNamesWithDelimitersAndSpacesSurviveReopen,FetchedChangesInstrumentedTest#removedNamesStayPerPharmacy,FetchedChangesInstrumentedTest#medicationThatReturnsIsNoLongerListedAsRemoved,FetchedChangesInstrumentedTest#installationsWithoutRemovedKeyStartEmpty
 ```
 
-This documents the selection; it does not dispatch a run.
+This is the removal-only selector for a focused retry.
+
+<a id="december-18-catalog-ux-hosted-selection"></a>
+
+### December 18 catalog UX hosted selection
+
+Workflow 07 run [50170360546](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/50170360546) used `demo_checks=true`, `standard_functional=true`, `android6_checks=false`, `android6_exchange_only=false`, `android7_boundary=false`, and blank `android7_retry_methods`. The selection includes 17 Standard methods on API 35 (seven Standard, two sharing, eight UI) and four Demo methods on each of APIs 29 and 35 (six invocations per API, including the three theme variants). It reruns relevant Home, detail, guide, availability, theme, publication and refresh checks alongside the five new removal methods. [Run checkpoint](plan.md#whats-new-removed-medications-pending-hosted-run)
+
+`retry_methods`
+
+```text
+FetchedChangesInstrumentedTest#removedNamesFollowTheSameTwoSessionLifetimeAsMarkers,FetchedChangesInstrumentedTest#removedNamesWithDelimitersAndSpacesSurviveReopen,FetchedChangesInstrumentedTest#removedNamesStayPerPharmacy,FetchedChangesInstrumentedTest#medicationThatReturnsIsNoLongerListedAsRemoved,FetchedChangesInstrumentedTest#installationsWithoutRemovedKeyStartEmpty,FetchedChangesInstrumentedTest#accumulatedMarkersSurviveNextSessionAndRetireBeforeThird,SnapshotRefreshInstrumentedTest#remoteDeletionReplacesAvailabilityAndTombstonesWhileKeepingPriorLocalHistory,SnapshotRefreshInstrumentedTest#unchangedRefreshUsesValidatedCacheUpdatesOnlyLocalTimeAndPreservesHistory,HomeBarPlacementUiTest#switchingTopSectionsWithKeyboardOpenPreservesQueryAndCursorAtLargeRtlText,HomeBarPlacementUiTest#sectionSwitchKeepsAdminAddAndSearchBoundsStableInBothPlacements,RecentUiUpdatesTest#clearFiltersLivesInsideSearchAndPreservesQueryInBothFieldVariants,RecentUiUpdatesTest#pharmacyTitleTimeAndPublishStayCenteredAndDoNotOverlapAtLargeRtlText,RecentUiUpdatesTest#readerGuideIsARegularScrollablePageWithAllTwentyHeadings,SectionThemeUiTest#retainedAccentKeysAndSectionIndicatorUseTheNewPalette,PresentationUiTest#quickAvailabilityCancelIsInertAndSaveUsesChosenStatus,MedicationBadgeRegressionUiTest#readOnlyBadgeHasWrittenMeaningWithoutButtonOrClickSemantics,ViewModelInstrumentedTest#publicationActionsPrecedeChangesAndRetainPauseAndBusyGuards
+```
+
+`demo_retry_methods`
+
+```text
+HomeUiTest#searchIsReachableDoesNotAutofocusAndClearRestoresBrowsing,ReadOnlyUiTest#medicationDetailsRemainReadOnlyAndNavigateBack,CiPresentationUiTest#arabicLargeTextThemeAndRecreationRemainUsable,BottomPlacementSettingsUiTest#readerGuideOpensFromDrawerSurvivesRecreationAndBackReturnsHome
+```
 
 <a id="november-30-ui-and-product-regression-batch--authored-unexecuted"></a>
 
