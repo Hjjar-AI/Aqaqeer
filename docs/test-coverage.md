@@ -39,7 +39,7 @@ HomeUiTest#searchIsReachableDoesNotAutofocusAndClearRestoresBrowsing,ReadOnlyUiT
 
 ### Catalog UX acceptance automation
 
-The focused batch adds 17 Standard methods and one Demo visual method. The combined hosted run passed 22 of 23 catalog invocations. The offline-search UI case has a local fixture correction and needs one retry. [Hosted results](validation.md#whole-app-hosted-regression-results)
+The focused batch adds 17 Standard methods and one Demo visual method. The combined hosted run passed 22 of 23 catalog invocations. The offline-search UI case passed on a focused retry after the fixture correction. [Hosted results](validation.md#whole-app-hosted-regression-results)
 
 | Area | Coverage already available | Ordinary edges covered in this batch |
 | --- | --- | --- |
