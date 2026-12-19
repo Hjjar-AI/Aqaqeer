@@ -3,7 +3,7 @@ buildscript {
     dependencies {
         // AGP's supported override keeps built-in Kotlin enabled; match the catalog's
         // Compose/serialization compiler version. GHSA-r937-wjx7-w2jp.
-        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.21")
+        classpath("org.jetbrains.kotlin:kotlin-gradle-plugin:2.5.0")
         constraints {
             add("classpath", "com.google.guava:guava:33.7.2-jre") {
                 because("Fix GHSA-xxph-c9ww-hj94 in the build tooling")
