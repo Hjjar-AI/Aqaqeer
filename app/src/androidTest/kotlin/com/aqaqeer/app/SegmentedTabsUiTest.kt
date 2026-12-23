@@ -51,10 +51,14 @@ class SegmentedTabsUiTest {
     @Test fun disabledTabsExposeNoClickAction() {
         val picked = mutableListOf<String>()
         content(selected = { "a" }, enabled = false) { picked += it }
+        compose.onNodeWithText("Alpha").assertIsNotEnabled()
         compose.onNodeWithText("Beta").assertIsNotEnabled()
         compose.onNodeWithText("Gamma").assertIsNotEnabled()
-        compose.onAllNodes(hasClickAction()).assertCountEquals(0)
+        // Current Material3 keeps an OnClick semantics action on disabled tabs
+        // (so they remain focusable); activating it must stay a no-op.
+        compose.onNodeWithText("Beta").performClick()
         compose.runOnIdle { assertEquals(emptyList<String>(), picked) }
+        compose.onNodeWithText("Alpha").assertIsSelected()
     }
 
     @Test fun selectedTabStaysSelectedInScrollableRow() {
