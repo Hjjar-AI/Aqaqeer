@@ -236,7 +236,7 @@ def check(path):
             dispatch = triggers.get('workflow_dispatch')
             inputs = dispatch.get('inputs', {}) if isinstance(dispatch, dict) else {}
             flavor = inputs.get('flavor', {})
-            expected_inputs = {'flavor', 'publication'} if path.name == 'publish-debug.yml' else {'flavor'}
+            expected_inputs = {'flavor', 'publication'} if path.name == 'publish-debug.yml' else {'flavor', 'branch_preview'}
             if (set(inputs) != expected_inputs or not isinstance(flavor, dict)
                     or flavor.get('type') != 'choice' or flavor.get('required') is not True
                     or flavor.get('default') != 'standard' or flavor.get('options') != ['standard', 'demo', 'both']):
