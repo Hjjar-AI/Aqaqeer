@@ -5,7 +5,6 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.graphics.drawscope.drawRect
 
 /** The navigation drawer chrome around the shell content, without owning drawer state or routing. */
 @Composable internal fun AppDrawerHost(drawerState: DrawerState, drawerEligible: Boolean,
