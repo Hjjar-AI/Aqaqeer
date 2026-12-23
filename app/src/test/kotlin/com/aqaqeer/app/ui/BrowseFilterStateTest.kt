@@ -34,6 +34,7 @@ class BrowseFilterStateTest {
         backgroundScope.launch { state.browsing.collect { seen += it } }
         // The non-blank seed query holds the first combined snapshot until the debounce applies.
         testScheduler.advanceTimeBy(250)
+        testScheduler.runCurrent()
         assertEquals("seed", seen.last().query)
         assertEquals("seed", seen.last().appliedQuery)
         assertEquals(setOf(AvailabilityStatus.LOW), seen.last().filters.statuses)
@@ -52,6 +53,7 @@ class BrowseFilterStateTest {
         testScheduler.advanceTimeBy(249)
         assertEquals("", seen.last().appliedQuery)
         testScheduler.advanceTimeBy(1)
+        testScheduler.runCurrent()
         assertEquals("paracetamol", seen.last().appliedQuery)
     }
 
@@ -66,6 +68,7 @@ class BrowseFilterStateTest {
         testScheduler.advanceTimeBy(100)
         state.setQuery("abc")
         testScheduler.advanceTimeBy(250)
+        testScheduler.runCurrent()
         assertTrue(seen.none { it.appliedQuery == "a" || it.appliedQuery == "ab" })
         assertEquals("abc", seen.last().appliedQuery)
     }
@@ -77,6 +80,7 @@ class BrowseFilterStateTest {
         testScheduler.runCurrent()
         state.setQuery("abc")
         testScheduler.advanceTimeBy(250)
+        testScheduler.runCurrent()
         assertEquals("abc", seen.last().appliedQuery)
         state.setQuery("   ")
         testScheduler.runCurrent()
@@ -141,6 +145,7 @@ class BrowseFilterStateTest {
         val seen = mutableListOf<BrowseSnapshots>()
         backgroundScope.launch { restored.browsing.collect { seen += it } }
         testScheduler.advanceTimeBy(250)
+        testScheduler.runCurrent()
         assertEquals("abc", seen.last().appliedQuery)
         assertEquals(setOf(AvailabilityStatus.OUT), seen.last().filters.statuses)
         assertEquals(setOf("cat-9"), seen.last().filters.categoryIds)

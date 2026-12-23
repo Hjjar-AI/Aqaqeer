@@ -136,7 +136,7 @@ class RefreshControllerTest {
 
     @Test fun readerDeferredReportsOfflineForManualOnly(): Unit = runTest {
         val repo = mockk<SnapshotRefreshRepository>()
-        coEvery { repo.refreshReader(any(), any()) } throws ReaderRefreshDeferred()
+        coEvery { repo.refreshReader(any(), any(), any()) } throws ReaderRefreshDeferred()
         val feedback = MutableStateFlow<UiFeedback?>(null)
         val controller = controller(this, repo, catalog = { ready(admin = false) }, feedback = feedback)
         controller.refreshCatalog(automatic = true)
@@ -185,12 +185,12 @@ class RefreshControllerTest {
 
     @Test fun manualReaderRefreshAppliesUnchangedFeedback(): Unit = runTest {
         val repo = mockk<SnapshotRefreshRepository>()
-        coEvery { repo.refreshReader(any(), any()) } returns RefreshOutcome.UNCHANGED
+        coEvery { repo.refreshReader(any(), any(), any()) } returns RefreshOutcome.UNCHANGED
         val feedback = MutableStateFlow<UiFeedback?>(null)
         controller(this, repo, catalog = { ready(admin = false) }, feedback = feedback).refreshCatalog()
         testScheduler.advanceUntilIdle()
         assertEquals("current-stub", feedback.value?.message)
-        coVerify(exactly = 1) { repo.refreshReader(any(), any()) }
+        coVerify(exactly = 1) { repo.refreshReader(any(), any(), any()) }
     }
 
     @Test fun successFeedbackIsSuppressedAfterRouteChange(): Unit = runTest {
