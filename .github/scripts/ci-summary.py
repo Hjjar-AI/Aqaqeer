@@ -69,7 +69,26 @@ def _lint_details(root):
     return details
 
 
-def _emulator_details(payload):
+def _instrumentation_excerpt(base_dir, case_name):
+    if base_dir is None or not case_name:
+        return []
+    log_path = Path(base_dir) / f'{case_name}-instrumentation.log'
+    try:
+        lines = log_path.read_text(encoding='utf-8', errors='replace').splitlines()
+    except OSError:
+        return []
+    markers = ('AssertionError', 'ComparisonFailure', 'FAILURES', 'java.lang.', 'expected:')
+    picked = []
+    for line in lines:
+        stripped = line.strip()
+        if stripped and any(marker in stripped for marker in markers):
+            picked.append(stripped)
+        if len(picked) >= 2:
+            break
+    return [_one_line(f'log {case_name}: {line}') for line in picked]
+
+
+def _emulator_details(payload, base_dir=None):
     details = []
     for case in payload.get('cases') or []:
         if not isinstance(case, dict):
@@ -81,6 +100,7 @@ def _emulator_details(payload):
         method = case.get('method') or ''
         label = f'{name} ({method}): {status}' if method and method != name else f'{name}: {status}'
         details.append(_one_line(label))
+        details.extend(_instrumentation_excerpt(base_dir, case.get('case')))
     for method in payload.get('notExecuted') or []:
         details.append(_one_line(f'not executed: {method}'))
     for error in payload.get('captureErrors') or []:
@@ -224,7 +244,7 @@ def main():
             seen_results = True
             try:
                 payload = json.loads(path.read_text(encoding='utf-8'))
-                details = _emulator_details(payload) if isinstance(payload, dict) else []
+                details = _emulator_details(payload, path.parent) if isinstance(payload, dict) else []
                 emulator_details.extend(details)
                 completed = payload.get('completedInvocations', '?') if isinstance(payload, dict) else '?'
                 lines.append(f'- `{path.as_posix()}`: {completed} completed, {len(details)} failure/capture entries')
