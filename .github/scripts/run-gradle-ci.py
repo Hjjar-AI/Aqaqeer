@@ -34,7 +34,8 @@ _GENERIC_FAILURE = re.compile(
     r'^(?:FAILURE:|Execution failed for task\b|\* What went wrong:'
     r'|e:\s+|.*>\s+Task\s+:\S+\s+FAILED$'
     r'|.*>\s+(?:Compilation error|Kotlin compiler error)\b'
-    r'|There were failing tests$'
+    r'|.*>\s+There were failing tests\b'
+    r'|\S+(?:\.\S+)*\s+>\s+\S+.*\bFAILED\b'
     r'|\d+\s+tests?\s+completed,.*\bfailed\b.*)',
     re.I,
 )

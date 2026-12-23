@@ -11,6 +11,37 @@ from build_paths import app_build
 import subprocess
 import xml.etree.ElementTree as ET
 
+_MAX_FAILURE_DETAILS = 30
+
+
+def _workflow_data(value):
+    return value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+
+
+def _workflow_property(value):
+    return _workflow_data(value).replace(':', '%3A').replace(',', '%2C')
+
+
+def _one_line(value, limit=300):
+    return ' '.join((value or '').split())[:limit]
+
+
+def _failure_details(root):
+    details = []
+    for testcase in root.findall('testcase'):
+        for child in testcase:
+            if child.tag not in ('failure', 'error'):
+                continue
+            classname = testcase.get('classname') or root.get('name') or 'unknown suite'
+            name = testcase.get('name') or 'unknown test'
+            message = child.get('message') or ''
+            if not message and child.text:
+                message = next((line for line in child.text.splitlines() if line.strip()), '')
+            detail = _one_line(f'{classname}#{name}: {message}').rstrip(': ')
+            details.append(detail)
+            break
+    return details
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -46,6 +77,7 @@ def main():
                   'If an upload is quota-blocked, inspect step logs and summaries.',
                   'Standard public runners only; no-payment-method quota blocking is managed by GitHub.'])
     invalid_unit_results = False
+    failure_details = []
     if args.kind == 'verification':
         lines.extend([
             '', f'Check: `{os.environ.get("CI_CHECK_NAME", "unavailable")}`',
@@ -55,6 +87,7 @@ def main():
         if os.environ.get('CI_CHECK_KIND') == 'unit':
             reports = sorted((app_build(Path('.')) / 'test-results').glob('test*UnitTest/TEST-*.xml'))
             totals = dict(tests=0, failures=0, errors=0, skipped=0)
+            failure_details = []
             lines.extend(['', '### JVM test results', ''])
             for path in reports:
                 try:
@@ -65,6 +98,7 @@ def main():
                     for key, count in counts.items():
                         totals[key] += count
                     lines.append(f'- `{path.name}`: ' + ', '.join(f'{k}: {v}' for k, v in counts.items()))
+                    failure_details.extend(_failure_details(suite))
                 except (ET.ParseError, OSError, ValueError):
                     invalid_unit_results = True
                     lines.append(f'- `{path.name}`: unreadable/incomplete report; inspect logs.')
@@ -75,6 +109,12 @@ def main():
             invalid_unit_results |= (not reports or executed <= 0 or totals['failures'] > 0
                                      or totals['errors'] > 0)
             invalid_unit_results |= any(count < 0 for count in totals.values())
+            if failure_details:
+                lines.extend(['', '### Failed JVM tests', ''])
+                for detail in failure_details[:_MAX_FAILURE_DETAILS]:
+                    lines.append(f'- `{detail}`')
+                if len(failure_details) > _MAX_FAILURE_DETAILS:
+                    lines.append(f'- … and {len(failure_details) - _MAX_FAILURE_DETAILS} more (see XML reports in the artifact).')
             if invalid_unit_results:
                 lines.append('Unit verification failed or lacks complete XML evidence of executed tests.')
     if args.kind == 'build':
@@ -116,6 +156,18 @@ def main():
     if summary_path := os.environ.get('GITHUB_STEP_SUMMARY'):
         with Path(summary_path).open('a') as stream:
             stream.write(text)
+    if args.kind == 'verification' and failure_details:
+        excerpt = '\n'.join([
+            f'JVM test failures ({len(failure_details)} reported; '
+            f'first {min(len(failure_details), _MAX_FAILURE_DETAILS)}):',
+            *failure_details[:_MAX_FAILURE_DETAILS],
+            'Full XML reports remain in the job diagnostics artifact.',
+        ])
+        print(
+            f"::error title={_workflow_property('JVM test failures')}"
+            f"::{_workflow_data(excerpt)}",
+            flush=True,
+        )
     if invalid_unit_results:
         raise SystemExit(1)
 
