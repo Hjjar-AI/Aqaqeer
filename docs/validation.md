@@ -52,6 +52,15 @@ Five workflows completed on `29b5dc2…`. [Dispatch checkpoint](plan.md#whats-ne
 - [x] Further coverage/workflow enhancements (static + local Python checks; hosted pending): `SegmentedTabsUiTest` scrollable-row case and real-resource Arabic cooldown-plural test registered (Standard allowlist 297 → 299); `RefreshControllerTest` route/pharmacy-change suppression cases; pure-logic `MetaTextTest`/`PassphraseRuleTest` for previously untested extracted helpers. Workflow 07 gains optional `standard_batches` single-batch selection (unselected batches record zero and skip tooling, mirroring retry-empty batches); workflow 04's duplicate actionlint job removed (01 already validates all workflows); CI policy now derives the standard-check count from the selector registry instead of a literal. Owner declined push/PR triggers — dispatch-only policy unchanged.
 - [x] Documentation compaction: all 31 prose `.md` files rewritten (562,413 → ~434,500 bytes); all headings/`<a id>` anchors preserved; all fenced command blocks byte-identical to HEAD; 372 local links resolve, 0 broken.
 
+### Hosted verification of the refactor branch (`0f44755`)
+
+- [x] Workflow 01 passed on `0f44755…`. [Run 51243259704](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/51243259704)
+- [x] Workflow 03 (`scope=all`, `coverage=false`) passed crypto vectors, both JVM suites, debug/instrumentation compilation and Standard release compilation on `0f44755…`. [Run 51237578246](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/51237578246) Earlier diagnostic runs isolated the split-file import errors (`51234718508`) and the 7 JVM harness failures (`51236126889`); fixes in `dd59bd9`/`0f44755`.
+- [x] Workflow 04 passed production lint in both debug flavors on `0f44755…`. [Run 51243264173](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/51243264173)
+- [x] Workflow 05 completed CodeQL Java/Kotlin, Python and Actions on `0f44755…`. [Run 51243268264](https://github.com/Hjjar-AI/Aqaqeer/actions/runs/51243268264)
+- [x] Hosted log retrieval publishes both full artifacts/step logs and bounded Checks-API annotations (Gradle excerpt, JVM failures, lint errors, emulator failures); see [build triage](build.md#read-remote-logs-with-github-cli).
+- [ ] Emulator execution of the new UI cases and the default-branch-gated workflows (02/06/07/08/12/16) remain pending landing on `Final`; see [plan](plan.md).
+
 ### Earlier completed evidence
 
 - [x] Dec 1 branding recoloring (`19fb81e`): approved soft-navy/muted-blue/silver/pale-grey palette via local color transfer. 1855×1855 RGBA master: alpha bytes identical, bounds `[0,487,1855,1367]`, zero horizontal padding. Compared on Light #F3F6FA / Dark #111922 / black incl. 48/72/96px previews. SHA-256 `adae8e48142c1032e58c06fd4aff4b8364b0167177c2b86ccc52373a55e1b956`. No build/test/lint/device work; generated/decoded/human acceptance unverified. [Provenance](../assets/branding/launcher-revision.md)

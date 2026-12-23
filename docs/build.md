@@ -232,13 +232,15 @@ gh run download RUN_ID --dir ./ci-output/downloads
 
 Use real workflow filename + run ID. Logs may exist without artifact upload. Inspect before sharing; ignored `ci-output/` holds public diagnostics only. No background monitoring.
 
-If raw-log/artifact downloads fail, final Gradle failures are also available as check annotations (see retry-helper paragraph above):
+Hosted failure triage uses both channels: full logs/reports stay in step output, step summaries and 1-day artifacts, and final failures also publish bounded grouped check annotations (`Gradle failure excerpt`, `JVM test failures`, `Android lint errors`, `Emulator failures`) within GitHub's 10-annotations-per-step / 50-per-job budgets. If raw-log/artifact downloads fail, read the annotations (Checks API `output.summary` is often `null`, so it is not a substitute):
 
 ```sh
 gh run view RUN_ID --json jobs --jq '.jobs[] | [.databaseId, .name, .conclusion] | @tsv'
 gh api --paginate repos/Hjjar-AI/Aqaqeer/check-runs/CHECK_RUN_ID/annotations \
   --jq '.[] | [.path, (.start_line // ""), .title, .message] | @tsv'
 ```
+
+Annotation titles are stable greps: `Gradle failure excerpt` (compiler/Gradle lines), `JVM test failures` (XML testcase names/messages), `Android lint errors` (lint XML Error issues), `Emulator failures` (results.json non-passed cases). Individual file/line annotations are capped; grouped annotations carry the first bounded excerpt.
 
 ## Isolated verification tools
 

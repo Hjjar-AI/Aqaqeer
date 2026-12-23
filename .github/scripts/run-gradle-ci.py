@@ -36,6 +36,7 @@ _GENERIC_FAILURE = re.compile(
     r'|.*>\s+(?:Compilation error|Kotlin compiler error)\b'
     r'|.*>\s+There were failing tests\b'
     r'|\S+(?:\.\S+)*\s+>\s+\S+.*\bFAILED\b'
+    r'|Lint found \d+ errors?\b.*'
     r'|\d+\s+tests?\s+completed,.*\bfailed\b.*)',
     re.I,
 )

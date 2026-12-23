@@ -55,7 +55,7 @@ Completed follow-up: 03 `scope=jvm`, `coverage=false`; 07 Demo retry selector on
 | UI2 / P1 | UI1 | Scoped browse/selection freshness through recomputation, grouping, refresh, lifecycle. Dosage-form grouping choice, headings/collapse, alphabetical + search-relevance ordering, custom forms, enabled/category defaults, letter-mode fallback to category, saved enabled/disabled preserved. Demo seed, role/reset behavior, isolation from Standard. |
 | F1 / P2 | UI1 | CSV retry/provider/resource cases closed. Saved PDF/XLSX + report flow reviewed across sources, filters, fields, order, RTL text, A5 presets, pagination. |
 | S1 / P2 | V1 for restore cases | Sharing/recovery permutations closed: conflicts, uncertain writes, reconnect, authorization, retention, protected storage. [Sync acceptance](requirements.md#8-sync-and-publishing) |
-| CI1 / P2 | Relevant authorized run | Cache reuse, hosted resource settings, versioning, portability confirmed. Redacted security/cleanup results reviewed; CodeQL disposition recorded against the [platform TLS rationale](architecture.md#telegram-reads-and-refresh). |
+| CI1 / P2 | Relevant authorized run | Cache reuse, hosted resource settings, versioning, portability confirmed. Redacted security/cleanup results reviewed; CodeQL disposition recorded against the [platform TLS rationale](architecture.md#telegram-reads-and-refresh). Hosted log annotations published (Gradle/JVM/lint/emulator excerpts + full artifacts); gated runs 02/06/07/08/12/16 pending landing on `Final`. |
 
 <a id="baseline-profile-proposal--prioritized-separate-future-project"></a>
 <a id="performance-tooling--planned"></a>

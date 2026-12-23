@@ -8,6 +8,7 @@ from pathlib import Path
 import sys as _build_path_sys
 _build_path_sys.path.insert(0, str(Path(__file__).resolve().parents[2] / 'gradle'))
 from build_paths import app_build
+import json
 import subprocess
 import xml.etree.ElementTree as ET
 
@@ -41,6 +42,59 @@ def _failure_details(root):
             details.append(detail)
             break
     return details
+
+
+def _relative_path(raw_path):
+    value = str(raw_path or '')
+    workspace = Path.cwd().as_posix()
+    if value.startswith(workspace + '/'):
+        return value[len(workspace) + 1:]
+    for marker in ('/app/src/', '/app/build/', '/app/schemas/'):
+        index = value.find(marker)
+        if index >= 0:
+            return value[index + 1:]
+    return Path(value).name
+
+
+def _lint_details(root):
+    details = []
+    for issue in root.findall('issue'):
+        if (issue.get('severity') or '').lower() != 'error':
+            continue
+        location = issue.find('location')
+        file = _relative_path(location.get('file') if location is not None else '')
+        line = location.get('line') if location is not None else ''
+        where = f'{file}:{line}' if line else file
+        details.append(_one_line(f"{where} [{issue.get('id', 'unknown')}] {issue.get('message', '')}"))
+    return details
+
+
+def _emulator_details(payload):
+    details = []
+    for case in payload.get('cases') or []:
+        if not isinstance(case, dict):
+            continue
+        status = str(case.get('status') or 'unknown')
+        if status == 'passed':
+            continue
+        name = case.get('case') or case.get('method') or 'unknown case'
+        method = case.get('method') or ''
+        label = f'{name} ({method}): {status}' if method and method != name else f'{name}: {status}'
+        details.append(_one_line(label))
+    for method in payload.get('notExecuted') or []:
+        details.append(_one_line(f'not executed: {method}'))
+    for error in payload.get('captureErrors') or []:
+        details.append(_one_line(f'capture: {error}'))
+    return details
+
+
+def _emit_details(title, details, footer):
+    excerpt = '\n'.join([
+        f'{title} ({len(details)} reported; first {min(len(details), _MAX_FAILURE_DETAILS)}):',
+        *details[:_MAX_FAILURE_DETAILS],
+        footer,
+    ])
+    print(f"::error title={_workflow_property(title)}::{_workflow_data(excerpt)}", flush=True)
 
 
 def main():
@@ -78,6 +132,8 @@ def main():
                   'Standard public runners only; no-payment-method quota blocking is managed by GitHub.'])
     invalid_unit_results = False
     failure_details = []
+    lint_details = []
+    emulator_details = []
     if args.kind == 'verification':
         lines.extend([
             '', f'Check: `{os.environ.get("CI_CHECK_NAME", "unavailable")}`',
@@ -146,28 +202,56 @@ def main():
                     counts[severity] = counts.get(severity, 0) + 1
                 count_text = ', '.join(f'{key}: {counts[key]}' for key in sorted(counts))
                 lines.append(f'- `{path.name}`: {count_text or "0 findings"}')
+                lint_details.extend(_lint_details(root))
             except (ET.ParseError, OSError):
                 lines.append(f'- `{path.name}`: unreadable/incomplete report; inspect logs.')
         if not reports:
             lines.append('No XML reports were produced; lint was not verified by this summary.')
+        if lint_details:
+            lines.extend(['', '### Android lint errors', ''])
+            for detail in lint_details[:_MAX_FAILURE_DETAILS]:
+                lines.append(f'- `{detail}`')
+            if len(lint_details) > _MAX_FAILURE_DETAILS:
+                lines.append(f'- … and {len(lint_details) - _MAX_FAILURE_DETAILS} more (see XML reports in the artifact).')
         lines.extend(['', 'Finding counts are reported issues, not measured code coverage.'])
+    if args.kind == 'emulator':
+        result_files = [directory / 'results.json', *sorted(directory.glob('exchange-*/results.json'))]
+        lines.extend(['', '### Emulator outcomes', ''])
+        seen_results = False
+        for path in result_files:
+            if not path.exists():
+                continue
+            seen_results = True
+            try:
+                payload = json.loads(path.read_text(encoding='utf-8'))
+                details = _emulator_details(payload) if isinstance(payload, dict) else []
+                emulator_details.extend(details)
+                completed = payload.get('completedInvocations', '?') if isinstance(payload, dict) else '?'
+                lines.append(f'- `{path.as_posix()}`: {completed} completed, {len(details)} failure/capture entries')
+            except (OSError, ValueError):
+                lines.append(f'- `{path.as_posix()}`: unreadable/incomplete results; inspect logs.')
+        if not seen_results:
+            lines.append('No results.json was produced; emulator outcomes were not verified by this summary.')
+        if emulator_details:
+            lines.extend(['', '#### Failed emulator cases', ''])
+            for detail in emulator_details[:_MAX_FAILURE_DETAILS]:
+                lines.append(f'- `{detail}`')
+            if len(emulator_details) > _MAX_FAILURE_DETAILS:
+                lines.append(f'- … and {len(emulator_details) - _MAX_FAILURE_DETAILS} more (see results.json in the artifact).')
     text = '\n'.join(lines) + '\n'
     (directory / 'summary.md').write_text(text)
     if summary_path := os.environ.get('GITHUB_STEP_SUMMARY'):
         with Path(summary_path).open('a') as stream:
             stream.write(text)
     if args.kind == 'verification' and failure_details:
-        excerpt = '\n'.join([
-            f'JVM test failures ({len(failure_details)} reported; '
-            f'first {min(len(failure_details), _MAX_FAILURE_DETAILS)}):',
-            *failure_details[:_MAX_FAILURE_DETAILS],
-            'Full XML reports remain in the job diagnostics artifact.',
-        ])
-        print(
-            f"::error title={_workflow_property('JVM test failures')}"
-            f"::{_workflow_data(excerpt)}",
-            flush=True,
-        )
+        _emit_details('JVM test failures', failure_details,
+                      'Full XML reports remain in the job diagnostics artifact.')
+    if args.kind == 'lint' and lint_details:
+        _emit_details('Android lint errors', lint_details,
+                      'Full lint XML reports remain in the job diagnostics artifact.')
+    if args.kind == 'emulator' and emulator_details:
+        _emit_details('Emulator failures', emulator_details,
+                      'Full per-case logs, screenshots and results remain in the job diagnostics artifact.')
     if invalid_unit_results:
         raise SystemExit(1)
 
