@@ -1,26 +1,28 @@
 # Changelog
 
-User-visible changes are recorded here. Executed verification and its limits remain in [validation](docs/validation.md).
+User-visible changes. Verification/limits: [validation](docs/validation.md).
 
 <a id="unreleased"></a>
 
+## Unreleased
+
+Internal refactor (repository-review Phases 1–8): dead code/string cleanup and feature file splits; the taxonomy type picker is now inline segmented tabs instead of a dialog. No behavior, database-schema or file-format changes — updates from 0.0.13 remain in-place (same signing identity, higher version code). Tests: added SegmentedTabs UI coverage and direct BrowseFilterState/RefreshController unit tests (first hosted run still pending).
+
 ## 0.0.13 — 2026-11-29
 
-The Standard release was published from `436022e` with universal, ARM32 and ARM64 APKs. The [validation record](docs/validation.md#private-release-preparation) covers package inspection and the [plan](docs/plan.md#rel1--signed-apk-acceptance--p1) lists open installed-update and runtime checks. [Download 0.0.13](https://github.com/Hjjar-AI/Aqaqeer/releases/tag/v0.0.13)
+Standard release from `436022e`: universal + ARM32 + ARM64 APKs. [Validation](docs/validation.md#private-release-preparation) (package inspection); open installed-update/runtime checks in [plan](docs/plan.md#rel1--signed-apk-acceptance--p1). [Download 0.0.13](https://github.com/Hjjar-AI/Aqaqeer/releases/tag/v0.0.13)
 
 ### Public preview highlights
 
-- Android 6.0 (API 23) remains preview support based on earlier emulator verification. The universal APK covers both ARM variants. Use `armeabi-v7a` for 32-bit ARM or `arm64-v8a` for 64-bit ARM for a smaller download. Android 6–9 show a warning beside the generated-password Copy button.
-- Home keeps search/filter controls pinned in their chosen position, shows What’s new as a compact inline toggle when space is tight, and places admin Add beside search. Reader cards open details; editable-admin cards open Edit and long press starts bulk selection.
-- New medications support per-section initial availability; existing-medication availability saves immediately. Bulk controls adapt to narrow/large-text layouts, read-only badges use compact height, and steps/checklists expose localized accessibility states.
-- Notices/card tips can be dismissed for the session; snackbars include Close and finite timeouts. Home retains completed rows while matching results recompute, without loading skeletons; splash uses whole-logo growth and fade.
-
-- Admin errors and manual refresh now provide specific feedback; automatic refresh avoids busy/offline/recent-sync work and honors Telegram cooldowns.
-- Medication duplicate checks match names, strength and form, including spacing/digit variants; CSV adds flexible delimiters/status labels/section aliases, match actions and atomic 50-row batches.
-- Admin PINs and connection passwords accept four or more digits; connection issuance offers secure generation, and same-PIN changes are rejected.
-- History gains type filtering, shortage reports can cover all active sections, and compact cards show other available sections. Bulk previews remain complete with smaller saved selections.
-- History stays on the recording device. New backups omit History rows, and restores keep the current History only when restoring the same pharmacy. Demo backup exports stream through the existing encrypted format.
-- CSV import explains how to save a file as CSV UTF-8 from Excel when its encoding is invalid.
-- Production distribution supports universal, ARM32 and ARM64 APKs with matching signing identity and version.
-- Hosted debug distribution uses a separate permanent signing identity and shares the production version-reservation sequence.
-- Release bundles retain signing receipts, checksums and compressed R8 mappings; debug publications never take the Latest badge.
+- Android 6.0 (API 23) preview (earlier emulator verification). Universal covers both ARM variants; `armeabi-v7a` (32-bit) / `arm64-v8a` (64-bit) for smaller downloads. Android 6–9: clipboard warning beside generated-password Copy.
+- Home: search/filter pinned in chosen position, What’s new compact inline toggle when tight, admin Add beside search. Reader cards → details; editable-admin cards → Edit, long-press → bulk.
+- New meds: per-section initial availability; existing-med availability saves immediately. Bulk adapts narrow/large-text; read-only badges compact height; steps/checklists expose localized a11y states.
+- Session-dismissible notices/card tips; snackbars Close + finite timeouts. Home keeps completed rows during recompute (no skeletons); splash whole-logo growth + fade.
+- Specific admin-error/manual-refresh feedback; automatic refresh avoids busy/offline/recent-sync, honors Telegram cooldowns.
+- Duplicate checks: names/strength/form incl. spacing/digit variants. CSV: flexible delimiters/status labels/section aliases, match actions, atomic 50-row batches.
+- PINs/connection passwords ≥4 digits; secure generation at issuance; same-PIN changes rejected.
+- History type filtering; shortage reports all active sections; compact-card other-section availability. Bulk previews complete, smaller saved selections.
+- History device-local. New backups omit History rows; restores keep current History only same-pharmacy. Demo backup exports stream via encrypted format.
+- CSV import: Excel CSV-UTF-8 saving explanation for invalid encoding.
+- Production: universal/ARM32/ARM64, matching signing identity/version. Hosted debug: separate permanent identity, shared version-reservation sequence.
+- Release bundles: signing receipts, checksums, compressed R8 mappings. Debug publications never Latest.

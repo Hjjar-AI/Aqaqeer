@@ -1,6 +1,5 @@
 package com.aqaqeer.app.ui
 
-import com.aqaqeer.app.uiText
 import com.aqaqeer.app.R
 
 import androidx.compose.foundation.Canvas
@@ -23,9 +22,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.role
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.LayoutDirection
+
+/*
+ * Generic choice rows, the searchable ChoicePicker, inline SegmentedTabs and decorative
+ * chevrons shared across features. Feature-specific pickers stay in their feature files: SettingsChoiceRows and
+ * CardLayoutPicker in SettingsComponents.kt, ReportMultiPicker in ReportControls.kt and
+ * HistoryFilterPicker in HistoryScreen.kt.
+ */
 
 /** Callers own state and workflows; a row exposes just one selection target. */
 @Composable internal fun <T> RadioChoiceRows(choices: List<T>, selected: T?, select: (T) -> Unit,
@@ -69,27 +73,6 @@ import androidx.compose.ui.unit.LayoutDirection
         horizontalArrangement = Arrangement.spacedBy(UiSpacing.related), verticalAlignment = Alignment.CenterVertically) {
         Column(Modifier.weight(1f)) { Text(label); SupportingText(supporting) }
         Switch(checked = checked, onCheckedChange = null)
-    }
-}
-
-@Composable internal fun <T> PreferenceChoiceRow(title: String, choices: List<T>, selected: T,
-    select: (T) -> Unit, label: (T) -> String, modifier: Modifier = Modifier,
-    choiceModifier: (T) -> Modifier = { Modifier },
-    swatch: ((T) -> androidx.compose.ui.graphics.Color)? = null) {
-    ContentSection(modifier = modifier) {
-        Text(title, style = MaterialTheme.typography.titleSmall)
-        WrappingContent(Modifier.selectableGroup()) {
-            choices.forEach { choice ->
-                AppChip(selected = choice == selected, onClick = { select(choice) }, label = {
-                    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(UiSpacing.related)) {
-                        swatch?.let { Box(Modifier.size(Size.dotM).background(it(choice), androidx.compose.foundation.shape.CircleShape)) }
-                        Text(label(choice))
-                    }
-                },
-                    leadingIcon = if (choice == selected) ({ AppIcon(UiIcon.CHECK) }) else null,
-                    modifier = choiceModifier(choice).semantics { role = Role.RadioButton })
-            }
-        }
     }
 }
 
@@ -159,5 +142,49 @@ import androidx.compose.ui.unit.LayoutDirection
         }
         drawLine(color, a, b, strokeWidth = AppStroke.emphasis.toPx())
         drawLine(color, b, c, strokeWidth = AppStroke.emphasis.toPx())
+    }
+}
+
+/**
+ * Inline tabs for a small fixed set of choices that should stay visible instead of opening a
+ * dialog ([ChoicePicker]). Uses the scrollable variant when measured labels do not fit,
+ * mirroring the Home sections bar fit.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable internal fun <T> SegmentedTabs(items: List<T>, selected: T, name: (T) -> String,
+    onSelect: (T) -> Unit, enabled: Boolean = true, modifier: Modifier = Modifier) {
+    if (items.isEmpty()) { Box(modifier); return }
+    BoxWithConstraints(modifier.fillMaxWidth()) {
+        val measurer = rememberTextMeasurer()
+        val style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold)
+        val density = LocalDensity.current
+        val labelWidths = remember(items, style, density, measurer) {
+            items.map { item -> with(density) { measurer.measure(AnnotatedString(name(item)), style).size.width.toDp() } }
+        }
+        val required = (labelWidths.max() + UiSpacing.tabMeasurementAllowance) * items.size
+        val selectedIndex = items.indexOf(selected).coerceAtLeast(0)
+        val tabs: @Composable () -> Unit = {
+            items.forEachIndexed { index, item ->
+                key(item, index) {
+                    Tab(selected = index == selectedIndex, onClick = { onSelect(item) }, enabled = enabled,
+                        selectedContentColor = MaterialTheme.colorScheme.onPrimaryContainer,
+                        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant) {
+                        Box(Modifier.heightIn(min = UiSpacing.touch).padding(horizontal = UiSpacing.related),
+                            contentAlignment = Alignment.Center) {
+                            Text(name(item), style = style,
+                                fontWeight = if (index == selectedIndex) FontWeight.Bold else FontWeight.Medium)
+                        }
+                    }
+                }
+            }
+        }
+        Surface(modifier = Modifier.fillMaxWidth(), shape = MaterialTheme.shapes.medium,
+            color = MaterialTheme.colorScheme.surface,
+            border = BorderStroke(AppStroke.hairline, MaterialTheme.colorScheme.outlineVariant)) {
+            if (required <= maxWidth) PrimaryTabRow(selectedTabIndex = selectedIndex,
+                containerColor = MaterialTheme.colorScheme.surface, divider = {}, tabs = tabs)
+            else PrimaryScrollableTabRow(selectedTabIndex = selectedIndex, edgePadding = Space.none,
+                containerColor = MaterialTheme.colorScheme.surface, divider = {}, tabs = tabs)
+        }
     }
 }

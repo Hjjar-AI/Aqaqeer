@@ -16,10 +16,10 @@ import androidx.compose.runtime.*
         SupportingText(uiText(R.string.catalog_admin_authorization_help))
         if (com.aqaqeer.app.BuildConfig.IS_DEMO) NoticeStrip(Notice(uiText(R.string.demo_pin_help)))
         SecretField(uiText(R.string.catalog_admin_pin_label), pin, { pin = it }, submitted = formSubmitted,
-            required = true, numericSecret = true, imeAction = ImeAction.Done, validate = FormGuidance::pin)
+            required = true, numericSecret = true, imeAction = ImeAction.Done, validate = { FormGuidance.pin(it, uiText) })
         AppButton(enabled = !busy, onClick = {
             formSubmitted = true
-            if (FormGuidance.pin(pin) != null) {
+            if (FormGuidance.pin(pin, uiText) != null) {
                 revealInvalid()
                 return@AppButton
             }

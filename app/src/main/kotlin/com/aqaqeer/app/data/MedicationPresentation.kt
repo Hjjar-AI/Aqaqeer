@@ -1,5 +1,7 @@
 package com.aqaqeer.app.data
 
+import com.aqaqeer.app.META_SEPARATOR
+import com.aqaqeer.app.joinMeta
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -49,15 +51,15 @@ object MedicationPresentation {
 
     fun scientificName(med: Medication): String = med.genericAr ?: med.genericEn ?: med.nameAr ?: med.nameEn.orEmpty()
     fun identity(med: Medication, form: String? = null): String =
-        listOfNotNull(scientificName(med), westernDigits(med.strength), form).joinToString(" · ")
+        joinMeta(META_SEPARATOR, scientificName(med), westernDigits(med.strength), form)
 
     /** Historical records may predate the scientific-name requirement. Never rewrite their payloads. */
     fun recordIdentity(record: kotlinx.serialization.json.JsonObject, forms: List<MedicationForm> = emptyList()): String? {
         fun value(key: String) = (record[key] as? kotlinx.serialization.json.JsonPrimitive)
             ?.takeUnless { it is kotlinx.serialization.json.JsonNull }?.content?.takeIf { it.isNotBlank() }
         val name = listOf("genericAr", "genericEn", "nameAr", "nameEn", "name").firstNotNullOfOrNull(::value) ?: return null
-        return listOfNotNull(name, value("strength")?.let(::westernDigits),
-            value("formId")?.let { id -> forms.find { it.id == id }?.nameAr }).joinToString(" · ")
+        return joinMeta(META_SEPARATOR, name, value("strength")?.let(::westernDigits),
+            value("formId")?.let { id -> forms.find { it.id == id }?.nameAr })
     }
 
     fun letter(med: Medication): String = normalizedName(scientificName(med)).firstOrNull()

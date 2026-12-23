@@ -19,7 +19,6 @@
     <string name="catalog_confirm_medication_delete_label" formatted="false">"تأكيد حذف الدواء"</string>
     <string name="catalog_create_pharmacy_action" formatted="false">"إنشاء الصيدلية"</string>
     <string name="catalog_create_pharmacy_welcome_help" formatted="false">"ابدأ محلياً وأضف الأدوية، ثم أعدّ المشاركة عندما تكون جاهزاً."</string>
-    <string name="catalog_create_pharmacy_welcome_title" formatted="false">"أنا المسؤول — إنشاء صيدلية"</string>
     <string name="catalog_creation_admin_pin_label" formatted="false">رمز الإدارة</string>
     <string name="catalog_creation_admin_pin_rule" formatted="false">أربعة أرقام على الأقل</string>
     <string name="catalog_creation_progress" formatted="false">"جارٍ إنشاء الصيدلية…"</string>
@@ -30,7 +29,6 @@
     <string name="catalog_deleted_form_label" formatted="false">"شكل محذوف"</string>
     <string name="catalog_detail_choose_medication_message" formatted="false">"اختر دواء لعرض تفاصيله"</string>
     <string name="catalog_device_already_configured_message" formatted="false">"هذا الجهاز مُعدّ مسبقاً"</string>
-    <string name="catalog_device_connection_heading" formatted="false">"بيانات الجهاز والاتصال"</string>
     <string name="catalog_dosage_form_label" formatted="false">"الشكل"</string>
     <string name="catalog_dosage_form_picker_label" formatted="false">"الشكل الدوائي"</string>
     <string name="catalog_duplicate_medication_warning" formatted="false">"تنبيه: يوجد دواء بالاسم نفسه؛ لن يُدمج تلقائياً."</string>
@@ -38,7 +36,6 @@
     <string name="catalog_edit_medication_availability_description" formatted="false">"تعديل الدواء والتوافر"</string>
     <string name="catalog_edit_taxonomy_title" formatted="false">"تحرير العنصر"</string>
     <string name="catalog_edit_unavailable_title" formatted="false">"التعديل غير متاح"</string>
-    <string name="catalog_editor_name_label" formatted="false">"اسم المحرر"</string>
     <string name="catalog_english_name_label" formatted="false">"الاسم الإنجليزي"</string>
     <string name="catalog_english_name_label_with_guidance" formatted="false">"الاسم الإنجليزي — اختياري"</string>
     <string name="catalog_entity_availability_label" formatted="false">"التوفر"</string>
@@ -52,7 +49,6 @@
     <string name="catalog_expiry_date_label" formatted="false">"تاريخ الانتهاء"</string>
     <string name="catalog_expiry_warning_days_label" formatted="false">"أيام تنبيه الانتهاء"</string>
     <string name="catalog_gregorian_expiry_date_label" formatted="false">"تاريخ الانتهاء (ميلادي)"</string>
-    <string name="catalog_hide_optional_information_action" formatted="false">"إخفاء المعلومات الاختيارية"</string>
     <string name="catalog_inactive_suffix" formatted="false">" — غير نشط"</string>
     <string name="catalog_initial_section_default_name" formatted="false">"القسم الرئيسي"</string>
     <string name="catalog_initial_section_name_label" formatted="false">"اسم القسم الأول"</string>
@@ -96,9 +92,7 @@
     <string name="catalog_taxonomy_items_heading" formatted="false">"العناصر"</string>
     <string name="catalog_taxonomy_type_label" formatted="false">"النوع"</string>
     <string name="catalog_trade_name_description_format">"الاسم التجاري: %1$s"</string>
-    <string name="catalog_trade_name_heading" formatted="false">"الاسم التجاري"</string>
     <string name="catalog_trade_name_label_with_guidance" formatted="false">"الاسم التجاري — اختياري"</string>
-    <string name="catalog_uncategorized_label" formatted="false">"غير مصنف"</string>
     <string name="catalog_unknown_dosage_form_label" formatted="false">"شكل غير معروف"</string>
     <string name="delete_invalid_type">نوع غير صالح</string>
     <string name="delete_missing_category">لم يعد التصنيف موجوداً</string>

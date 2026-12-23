@@ -1,9 +1,9 @@
 # Baseline Profile generation
 
-Follow the [repository rules](../AGENTS.md), [Android implementation rules](../app/AGENTS.md), and [pinned build instructions](../docs/build.md). The [performance plan](../docs/plan.md#performance-tooling--planned) owns scope and priorities. For hosted workflow changes, also follow the [CI rules](../.github/AGENTS.md).
+Follow [repository rules](../AGENTS.md), [Android implementation rules](../app/AGENTS.md), [pinned build instructions](../docs/build.md). [Performance plan](../docs/plan.md#performance-tooling--planned) owns scope/priorities. Hosted workflow changes: also [CI rules](../.github/AGENTS.md).
 
-- Keep generation isolated and opt-in, with explicit Standard and Demo selectors. Use Standard journeys for any profile shipped to pharmacies. Keep generation outside ordinary builds, automatic CI, production signing, and release version reservations.
-- Use deterministic startup, Home browsing and search, section switching, and medication detail journeys with public local or Demo data. Verify that each journey reaches its intended screen or state before retaining the generated profile.
-- Apply the repository’s separate authorization rules for test authoring, packaging, emulator use, and workflow dispatch. For an authorized hosted run, use the owned emulator and follow the existing target identity and cleanup rules.
-- Verify that the intended app artifact contains the profile. Retain the generated profile, source and artifact provenance, and the opt-in regeneration instructions and triggers. Record completed generation and packaging evidence in [validation](../docs/validation.md).
-- Report generation and packaging results. Speed measurements and timing comparisons are separate work, and adoption does not depend on them under the current plan.
+- Generation isolated + opt-in; explicit Standard/Demo selectors. Standard journeys for any shipped-to-pharmacies profile. Outside ordinary builds, automatic CI, production signing, release version reservations.
+- Deterministic journeys: startup, Home browsing/search, section switching, medication detail (public local or Demo data). Each journey verified to reach intended screen/state before retaining profile.
+- Separate authorization for test authoring/packaging/emulator use/workflow dispatch. Authorized hosted run: owned emulator + existing target identity/cleanup rules.
+- Intended app artifact verified to contain profile. Generated profile + source/artifact provenance + opt-in regeneration instructions/triggers retained. Completed generation/packaging evidence in [validation](../docs/validation.md).
+- Generation/packaging results reported. Speed/timing comparisons separate work; adoption doesn't depend on them (current plan).

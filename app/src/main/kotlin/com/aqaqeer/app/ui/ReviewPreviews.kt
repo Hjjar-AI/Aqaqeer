@@ -96,7 +96,7 @@ import java.time.LocalDate
 }
 
 /** Public illustrative data only; never initializes a repository, session or credential store. */
-private fun previewReady(): CatalogState.Ready {
+internal fun previewReady(admin: Boolean = false, pendingCount: Int = 0, isDemo: Boolean = true): CatalogState.Ready {
     val form = CatalogSeeds.forms.first()
     return CatalogState.Ready(CatalogSnapshot(
         Pharmacy("preview", "صيدلية العرض", DEFAULT_PRESENTATION_TIMEZONE, PinVerifier("preview", 200_000, "preview")),
@@ -104,5 +104,6 @@ private fun previewReady(): CatalogState.Ready {
         listOf(Section("preview-section", "القسم الرئيسي للأدوية")),
         listOf(Medication("preview-medication", strength = "500 mg", formId = form.id,
             categoryId = CatalogSeeds.UNCATEGORIZED_ID, createdAt = Instant.EPOCH, updatedAt = Instant.EPOCH,
-            genericAr = "باراسيتامول", genericEn = "Paracetamol"))), isDemo = true)
+            genericAr = "باراسيتامول", genericEn = "Paracetamol"))), isDemo = isDemo,
+        admin = admin, pendingCount = pendingCount, lifecycle = "SHARED")
 }

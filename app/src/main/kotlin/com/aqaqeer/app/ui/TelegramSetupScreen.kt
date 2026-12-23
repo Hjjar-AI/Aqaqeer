@@ -58,7 +58,7 @@ import java.util.UUID
     }
     GroupedCard(title = uiText(R.string.connection_verify_group_action)) {
         FormField(uiText(R.string.connection_group_id_label), group, { group = groupIdInput(it) },
-            required = true, validate = FormGuidance::group, supportingText = uiText(R.string.connection_group_id_help),
+            required = true, validate = { FormGuidance.group(it, uiText) }, supportingText = uiText(R.string.connection_group_id_help),
             ltr = true, imeAction = ImeAction.Done)
         AppButton(variant = AppButtonVariant.SECONDARY,
             enabled = !busy && group.toLongOrNull()?.let { it < 0 } == true, onClick = {

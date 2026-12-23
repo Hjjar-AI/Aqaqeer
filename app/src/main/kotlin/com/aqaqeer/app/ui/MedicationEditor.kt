@@ -45,8 +45,8 @@ import kotlinx.serialization.json.*
     var duplicateConfirmed by rememberSaveable(en, ar, genericAr, genericEn, brand, strength, form, duplicates) { mutableStateOf(false) }
     fun save() {
         submitted = true
-        if (scientificError != null || strength.isBlank() || FormGuidance.date(expiry) != null || FormGuidance.threshold(threshold) != null) {
-            if (FormGuidance.threshold(threshold) != null) optionalOpen = true
+        if (scientificError != null || strength.isBlank() || FormGuidance.date(expiry, uiText) != null || FormGuidance.threshold(threshold, uiText) != null) {
+            if (FormGuidance.threshold(threshold, uiText) != null) optionalOpen = true
             scope.launch { formFocus.focusFirstInvalid() }; return
         }
         if (duplicates.isNotEmpty() && !duplicateConfirmed) {
@@ -98,7 +98,7 @@ import kotlinx.serialization.json.*
     CollapsibleGroup(uiText(R.string.catalog_medication_optional_information_heading), optionalOpen, { optionalOpen = !optionalOpen }) {
         FormField(uiText(R.string.catalog_expiry_warning_days_label), threshold,
             { threshold = MedicationPresentation.westernDigits(it) }, submitted = submitted, required = true,
-            validate = FormGuidance::threshold, ltr = true, imeAction = ImeAction.Done, onDone = { if (!busy) save() })
+            validate = { FormGuidance.threshold(it, uiText) }, ltr = true, imeAction = ImeAction.Done, onDone = { if (!busy) save() })
         GroupedCard(title = uiText(R.string.catalog_trade_name_label_with_guidance)) {
             FormField(uiText(R.string.catalog_medication_trade_name_arabic_label), ar, { ar = it }, submitted = submitted, required = false)
             FormField(uiText(R.string.catalog_medication_trade_name_english_label), en, { en = it }, ltr = true, submitted = submitted, required = false)

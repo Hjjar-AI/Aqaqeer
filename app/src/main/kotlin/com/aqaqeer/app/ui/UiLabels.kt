@@ -14,8 +14,20 @@ import com.aqaqeer.app.R
 import com.aqaqeer.app.data.*
 
 internal fun bidi(value: String): String = BidiFormatter.getInstance(true).unicodeWrap(value)
-internal fun statusLabel(status: AvailabilityStatus, text: UiText? = null): String = run {
-    val uiText = text ?: UiText(com.aqaqeer.app.AppStrings.resources)
+/** Why publication is blocked, or null when it may proceed. Shared by the toolbar and Home. */
+internal fun publicationBlockedReason(ready: CatalogState.Ready, sharing: com.aqaqeer.app.admin.SharingStatus, working: Boolean): String? = when {
+    ready.requiresUpdate -> uiText(R.string.publication_pending_update_required_message)
+    ready.maintenancePaused -> uiText(R.string.publication_maintenance_block_message)
+    ready.restorePaused -> uiText(R.string.publication_restore_review_block_message)
+    working -> uiText(R.string.publication_pending_busy_message)
+    !ready.hasPublicationConnection -> uiText(R.string.publication_pending_setup_required_message)
+    sharing.conflicts.isNotEmpty() -> uiText(R.string.publication_pending_conflicts_message)
+    ready.uncertain -> uiText(R.string.publication_pending_attempt_review_message)
+    else -> null
+}
+
+internal fun statusLabel(status: AvailabilityStatus, text: UiText): String = run {
+    val uiText = text
     uiText(when (status) {
     AvailabilityStatus.AVAILABLE -> R.string.status_available
     AvailabilityStatus.LOW -> R.string.status_low

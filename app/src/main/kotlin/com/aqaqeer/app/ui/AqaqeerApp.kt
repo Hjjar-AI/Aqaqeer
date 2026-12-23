@@ -10,7 +10,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
@@ -124,27 +123,8 @@ import kotlinx.coroutines.flow.collect
     val readyForTitle = state.catalog as? CatalogState.Ready
     val titleMedication = (state.destination as? Route.Medication)?.id
         ?.let { id -> readyForTitle?.catalog?.medications?.find { it.id == id } }
-    val title = when {
-        titleMedication != null && !dualPane -> bidi(MedicationPresentation.identity(titleMedication))
-        homeDestination -> readyForTitle?.catalog?.pharmacy?.name ?: uiText(screenTitleResource(state.destination))
-        else -> uiText(screenTitleResource(state.destination))
-    }
-    val medicationActions: @Composable (CatalogState.Ready, Medication) -> Unit = { ready, medication ->
-        val editable = ready.canEditCatalog
-        var detailMenuOpen by remember(medication.id) { mutableStateOf(false) }
-        if (editable) AppIconButton(enabled = !adminBusy,
-            onClick = { navigate(Route.EditMedication(medication.id)) }) {
-            AppIcon(UiIcon.EDIT, description = uiText(R.string.catalog_edit_medication_availability_description))
-        }
-        if (ready.admin) Box {
-            AppIconButton(onClick = { detailMenuOpen = true }) { AppIcon(UiIcon.MORE, description = uiText(R.string.catalog_medication_options_description)) }
-            AppPopupMenu(expanded = detailMenuOpen, onDismissRequest = { detailMenuOpen = false }) {
-                DropdownMenuItem(text = { Text(uiText(R.string.history_medication_history_action)) },
-                    leadingIcon = { AppIcon(UiIcon.HISTORY) },
-                    onClick = { detailMenuOpen = false; viewModel.openHistory(medication.id) })
-            }
-        }
-    }
+    val title = appTopBarTitle(state.destination, titleMedication, readyForTitle, homeDestination, dualPane, uiText)
+    val medicationActions = rememberMedicationActions(viewModel, adminBusy, navigate)
     val pharmacyId = readyForTitle?.catalog?.pharmacy?.pharmacyId
     val drawerEligible = homeDestination && configured && readyForTitle != null
     var homeModalOpen by remember { mutableStateOf(false) }
@@ -185,23 +165,19 @@ import kotlinx.coroutines.flow.collect
         } finally { backProgress = 0f }
     }
     BackHandler(drawerState.isOpen) { scope.launch { drawerState.close() } }
-    if (dataTimesOpen && drawerEligible && !homeModalOpen) {
-        val refresh by viewModel.refreshUiState.collectAsStateWithLifecycle()
-        DataTimesDialog(readyForTitle, now, refresh = if (readyForTitle.canRefreshCatalog) ({ viewModel.refreshCatalog() }) else null, busy = refresh.busy) { dataTimesOpen = false }
+    if (dataTimesOpen && drawerEligible && !homeModalOpen && readyForTitle != null) {
+        AppDataTimesDialog(readyForTitle, now, viewModel) { dataTimesOpen = false }
     }
     val screen: @Composable () -> Unit = {
         Scaffold(
             containerColor = MaterialTheme.colorScheme.background,
             topBar = {
-                AppTopBar(title, titleMedication, readyForTitle, homeDestination, configured, drawerEligible,
+                AppTopBarHost(title, titleMedication, readyForTitle, homeDestination, configured, drawerEligible,
                     dualPane, homeModalOpen, dataTimesOpen, adminBusy, sharing,
                     showDataTimes = { afterDrawer { dataTimesOpen = true } },
-                    openMenu = {
-                        if (!homeModalOpen && !dataTimesOpen) {
-                            if (drawerEligible) { focus.clearFocus(); scope.launch { drawerState.open() } }
-                            else navigate(Route.Settings)
-                        }
-                    }, back = back, review = viewModel::review, medicationActions = medicationActions)
+                    openDrawer = { focus.clearFocus(); scope.launch { drawerState.open() } },
+                    openSettings = { navigate(Route.Settings) },
+                    back = back, review = viewModel::review, medicationActions = medicationActions)
             }, snackbarHost = { AppSnackbarHost(snackbar) },
         ) { insets ->
             ScreenFrame(wide = state.destination.isWide, form = state.destination.isForm,
@@ -215,21 +191,13 @@ import kotlinx.coroutines.flow.collect
     if (!configured) {
         screen()
     } else {
-        val background = MaterialTheme.colorScheme.background
-        ModalNavigationDrawer(
-            drawerState = drawerState,
-            modifier = Modifier.drawWithContent {
-                // Material 3 reads the scrim offset during drawing, even while the drawer is closed.
-                if (drawerState.currentOffset.isNaN()) drawRect(background) else drawContent()
-            },
-            gesturesEnabled = drawerEligible && !homeModalOpen && !dataTimesOpen,
+        AppDrawerHost(drawerState, drawerEligible, homeModalOpen, dataTimesOpen,
             drawerContent = {
                 DrawerFiltersContent(viewModel) { filters -> HomeDrawer(readyForTitle, filters, adminBusy || sharing.busy,
                     openRoute = { route -> afterDrawer { if (route != state.destination) navigate(route) } },
                     chooseCategory = { id -> afterDrawer { viewModel.setQuickCategory(id) } }) }
             },
-            content = screen,
-        )
+            content = screen)
     }
 }
 

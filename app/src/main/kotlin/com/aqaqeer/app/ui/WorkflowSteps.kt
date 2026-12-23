@@ -79,10 +79,10 @@ import com.aqaqeer.app.R
     val disclosureState = toggle?.let {
         text(if (expanded) R.string.shared_expanded_state_label else R.string.shared_collapsed_state_label)
     }
-    val description = listOfNotNull(status, progress, disclosureState).joinToString(" · ")
+    val description = metaJoin(status, progress, disclosureState)
     val disclosure = if (toggle == null) Modifier else Modifier.clickable(
         role = Role.Button, onClickLabel = text(R.string.shared_other_steps), onClick = toggle)
-    Row(modifier.fillMaxWidth().then(disclosure).semantics(mergeDescendants = true) {
+    Row(modifier.fillMaxWidth().heightIn(min = UiSpacing.touch).then(disclosure).semantics(mergeDescendants = true) {
         heading()
         stateDescription = description
     }.padding(horizontal = UiSpacing.section, vertical = UiSpacing.related),

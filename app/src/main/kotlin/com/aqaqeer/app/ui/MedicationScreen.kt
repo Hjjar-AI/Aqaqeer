@@ -18,6 +18,9 @@ import com.aqaqeer.app.R
 import com.aqaqeer.app.data.*
 import kotlinx.coroutines.launch
 
+/** The chips row is the single LazyColumn item emitted before the section cards. */
+private const val CHIPS_ITEM_COUNT = 1
+
 @OptIn(ExperimentalLayoutApi::class)
 @Composable internal fun MedicationScreen(ready: CatalogState.Ready, medication: Medication, now: java.time.Instant, showHijri: Boolean,
     pageHeader: (@Composable () -> Unit)?, vm: CatalogViewModel, openRelatedMedication: (String) -> Unit = {}) {
@@ -31,13 +34,18 @@ import kotlinx.coroutines.launch
     SideEffect { if (editor?.restored == true) editor = editor?.resolve(catalog) }
     val listState = androidx.compose.foundation.lazy.rememberLazyListState()
     val scope = rememberCoroutineScope()
+    // Section cards are emitted in catalog order directly after the keyed chips row; derive the
+    // scroll target from the same keys the cards use instead of trusting forEachIndexed + 1.
+    val sectionCardKeys = catalog.sections.map { "section_${it.id}" }
     val related = remember(catalog, medication, ready.admin) { relatedMedications(catalog, medication, ready.admin) }
     LazyColumn(Modifier.fillMaxSize().testTag("medication_detail"), state = listState, contentPadding = PaddingValues(UiSpacing.page),
         verticalArrangement = Arrangement.spacedBy(UiSpacing.group)) {
-        item {
+        item(key = "section_chips") {
             WrappingContent {
-                catalog.sections.forEachIndexed { index, section ->
-                    AssistChip(onClick = { scope.launch { listState.animateScrollToItem(index + 1) } }, label = {
+                catalog.sections.forEach { section ->
+                    AssistChip(onClick = {
+                        scope.launch { listState.animateScrollToItem(CHIPS_ITEM_COUNT + keyIndex(sectionCardKeys, "section_${section.id}")) }
+                    }, label = {
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(UiSpacing.hair),
                             verticalArrangement = Arrangement.spacedBy(UiSpacing.hair)) {
                             Text(section.nameAr, Modifier.align(Alignment.CenterVertically))
@@ -76,7 +84,7 @@ import kotlinx.coroutines.launch
             GroupedCard {
                 MedicationPresentation.names(medication.genericAr, medication.genericEn, NameDisplay.BOTH).drop(1).forEach { Text(bidi(it.text)) }
                 if (medication.nameAr != null || medication.nameEn != null)
-                    Text(uiText(R.string.catalog_trade_name_heading) + ": " + bidi(MedicationPresentation.names(medication.nameAr, medication.nameEn, NameDisplay.BOTH).joinToString(" · ") { it.text }))
+                    Text(uiText(R.string.catalog_trade_name_description_format, bidi(metaJoin(MedicationPresentation.names(medication.nameAr, medication.nameEn, NameDisplay.BOTH).map { it.text }))))
                 LabeledValue(uiText(R.string.catalog_dosage_form_label), catalog.formsById[medication.formId]?.nameAr.orEmpty())
                 LabeledValue(uiText(R.string.catalog_category_label), catalog.categoriesById[medication.categoryId]?.nameAr.orEmpty())
                 medication.expiryDate?.let { LabeledValue(uiText(R.string.catalog_gregorian_expiry_date_label), bidi(it.toString())); SecondaryHijriDate(it, showHijri) }
@@ -92,7 +100,7 @@ import kotlinx.coroutines.launch
             AppCard(Modifier.fillMaxWidth().clickable(enabled = !busy && editor == null, role = Role.Button,
                 onClick = { openRelatedMedication(other.id) })) {
                 ContentSection(Modifier.padding(UiSpacing.section)) {
-                    Text("${bidi(MedicationPresentation.westernDigits(other.strength))} · ${bidi(form)}",
+                    Text(metaJoin(bidi(MedicationPresentation.westernDigits(other.strength)), bidi(form)),
                         style = MaterialTheme.typography.titleSmall)
                     entry.sections.forEach { (section, status) ->
                         WrappingContent {

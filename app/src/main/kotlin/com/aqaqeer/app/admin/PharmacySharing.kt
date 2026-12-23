@@ -6,6 +6,7 @@ import android.content.Context
 import android.net.Uri
 import com.aqaqeer.app.BuildConfig
 import com.aqaqeer.app.R
+import com.aqaqeer.app.uiPlural
 import com.aqaqeer.app.uiText
 import com.aqaqeer.app.data.*
 import com.aqaqeer.app.security.SecureStore
@@ -15,7 +16,6 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -124,8 +124,8 @@ class PharmacySharing @Inject internal constructor(private val admin: AdminRepos
             val seconds = if (retryable) maxOf(2, e.retryAfterSeconds) else 0
             if (retryable) retryAt = android.os.SystemClock.elapsedRealtime() + seconds * 1000L
             val message = when (e.error) {
-                SnapshotReadError.RATE_LIMITED -> uiText(R.string.connection_import_rate_limit_error) +
-                    uiText(R.string.logic_retry_after, MedicationPresentation.displayDigits(seconds.toString()))
+                SnapshotReadError.RATE_LIMITED -> uiPlural(R.plurals.connection_import_rate_limit_error,
+                    seconds, MedicationPresentation.displayDigits(seconds.toString()))
                 SnapshotReadError.CERTIFICATE_TRUST -> uiText(R.string.shared_telegram_certificate_trust_error)
                 else -> uiText(R.string.publication_resume_failed_message)
             }
@@ -208,7 +208,7 @@ class PharmacySharing @Inject internal constructor(private val admin: AdminRepos
                     val key = "missing:${retained.publishId}:$reviewIdentity"
                     if (choices[key] != true) throw ReviewRequired(listOf(EditConflict(key, uiText(R.string.pin_recovery_title), uiText(R.string.pin_recovery_explicit),
                         "${retained.publishId} — ${retained.publishedAt}",
-                        uiText(R.string.pin_recovery_warning, initial.catalog.medications.size), uiText(R.string.pin_recovery_unavailable))))
+                        uiPlural(R.plurals.pin_recovery_warning, initial.catalog.medications.size, initial.catalog.medications.size), uiText(R.string.pin_recovery_unavailable))))
                     remote = retained
                 }
                 val live = remote

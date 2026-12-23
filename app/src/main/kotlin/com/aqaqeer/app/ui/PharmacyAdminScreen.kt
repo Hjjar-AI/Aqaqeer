@@ -39,22 +39,11 @@ import kotlinx.serialization.json.*
         PublicationReviewScreen(ready, vm, busy, message, sharing, pending)
         return
     }
-    FormPage(showFieldConvention = state.destination in setOf(Route.Create, Route.Promote, Route.Setup, Route.ExportConnection, Route.Taxonomy)) {
+    FormPage(showFieldConvention = state.destination in AdminFormRoutes) {
         val formFocus = LocalFormFocus.current
         val formScope = rememberCoroutineScope()
         fun revealInvalid() { submitted.value = true; formScope.launch { formFocus?.focusFirstInvalid() } }
         OperationStatus(busy || sharing.busy, message, sharing.message)
-        when {
-            state.destination == Route.Create -> { CreatePharmacyContent(state, ready, vm, busy, submitted, ::revealInvalid) }
-            state.destination == Route.Promote -> { PromoteAdminContent(vm, busy, submitted, ::revealInvalid) }
-            state.destination == Route.Leave -> { LeavePharmacyContent(ready, vm, busy, submitted, ::revealInvalid, leaveNameState, confirmedLeaveState) }
-            (!ready.admin && state.destination != Route.Admin) -> NoticeStrip(Notice(uiText(R.string.shared_admin_authorization_required_message), NoticeSeverity.WARNING))
-            ready.requiresUpdate && state.destination !in setOf(Route.Review, Route.Admin) -> NoticeStrip(Notice(uiText(R.string.shared_compatible_version_required_message), NoticeSeverity.WARNING))
-            ready.maintenancePaused && state.destination !in setOf(Route.Admin, Route.Review) -> NoticeStrip(Notice(uiText(R.string.maintenance_complete_before_editing_message), NoticeSeverity.WARNING))
-            state.destination == Route.Setup -> TelegramSetup(vm, busy, catalog.medications.isEmpty())
-            state.destination == Route.ExportConnection -> ConnectionExport(vm, ready.lifecycle == "SHARED", busy)
-            state.destination == Route.Taxonomy -> TaxonomyEditor(catalog, vm, busy)
-            else -> { AdminHubContent(ready, vm) }
-        }
+        AdminRouteContent(state, ready, vm, busy, submitted, ::revealInvalid, leaveNameState, confirmedLeaveState)
     }
 }

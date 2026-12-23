@@ -1,8 +1,6 @@
 package com.aqaqeer.app.ui
 
 import android.net.Uri
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -23,7 +21,8 @@ import com.aqaqeer.app.data.CatalogState
     var newPin by remember { mutableStateOf("") }
     var confirmation by remember { mutableStateOf("") }
     var confirmRotation by remember { mutableStateOf(false) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { selected = it }
+    val picker = rememberDocumentPicker(onPicked = { selected = it },
+        onFailure = { vm.adminMessage.value = text(R.string.maintenance_file_picker_failed_message) })
     FormPage(showFieldConvention = true) {
         OperationStatus(busy, message, cancel = vm::cancelAdminOperation)
         InformationCard(text(R.string.navigation_demo_build_label), text(R.string.demo_connection_help))
@@ -55,7 +54,7 @@ import com.aqaqeer.app.data.CatalogState
             }
         }
         GroupedCard(title = text(R.string.demo_replace_connection)) {
-            AppButton(enabled = !busy, onClick = { picker.launch(arrayOf("*/*")) }) { Text(text(R.string.review_select_file)) }
+            AppButton(enabled = !busy, onClick = { picker.launch() }) { Text(text(R.string.review_select_file)) }
             if (selected != null) {
                 SecretField(text(R.string.connection_file_password_label), password, { password = it }, required = true)
                 AppButton(enabled = !busy && password.isNotEmpty(), onClick = {

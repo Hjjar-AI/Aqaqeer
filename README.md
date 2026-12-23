@@ -10,51 +10,51 @@
 
 [Download APKs](https://github.com/Hjjar-AI/Aqaqeer/releases) · [دليل المستخدم](docs/user-guide-ar.md) · [Build and signing guide](docs/build.md) · [Verification evidence](docs/validation.md)
 
-Aqaqeer is an Android app with an Arabic RTL interface and support for Arabic and English medication names. Each phone holds one pharmacy, with independent availability states across 1–5 sections. Browsing and local administration work offline; connected phones exchange encrypted snapshots through a dedicated private Telegram group and bot.
+Android app, Arabic RTL, Arabic+English medication names. One pharmacy per phone, independent availability across 1–5 sections. Offline browsing/admin; connected phones exchange encrypted snapshots via dedicated private Telegram group + bot.
 
-The app tracks availability, not quantities or inventory transactions. It does not manage patients, prescribing or billing. The public `0.0.13` APK passed signing and package inspection. Android 6.0 support is a preview based on earlier emulator checks. Choose the universal APK if you are unsure which ARM version your phone uses. [Release 0.0.13](https://github.com/Hjjar-AI/Aqaqeer/releases/tag/v0.0.13) · [Verification status](docs/validation.md#private-release-preparation)
+Tracks availability only — no quantities, inventory transactions, patients, prescribing, billing. Public `0.0.13` APK passed signing/package inspection; Android 6.0 support = preview (earlier emulator checks). Unsure of ARM version? Choose universal. [Release 0.0.13](https://github.com/Hjjar-AI/Aqaqeer/releases/tag/v0.0.13) · [Verification status](docs/validation.md#private-release-preparation)
 
 ## What you can do
 
-- **Browse and find medications:** search Arabic/English names, trade names and strengths; filter by category, availability, expiry, unpublished edits or fetched changes.
-- **Read comfortably:** choose compact or expanded cards, adaptive or single-column lists, collapsible groups, bar placement, light/dark/AMOLED themes and optional secondary Hijri dates.
-- **Administer the catalog:** edit medications, sections, categories and dosage forms; save individual availability changes immediately or preview and confirm bulk changes.
-- **Share and reconcile:** publish pending work, refresh cached data and review conflicting changes while retaining publication and recovery safeguards.
-- **Import, report and recover:** preview CSV imports, export customizable Excel/PDF reports, create encrypted backups and restore through explicit reconciliation.
-- **Review local changes:** inspect before/after History with pharmacy-local dates and filters, without collecting editor names.
+- **Browse/find:** search AR/EN names, trade names, strengths; filter category/availability/expiry/unpublished/fetched.
+- **Read comfortably:** compact/expanded cards, adaptive/single-column, collapsible groups, bar placement, light/dark/AMOLED, optional secondary Hijri dates.
+- **Administer:** medications, sections, categories, forms; immediate single availability saves or previewed+confirmed bulk changes.
+- **Share/reconcile:** publish pending work, refresh cache, review conflicts (publication/recovery safeguards retained).
+- **Import/report/recover:** previewed CSV import, customizable Excel/PDF reports, encrypted backups, explicit-reconciliation restore.
+- **Review locally:** before/after History (pharmacy-local dates/filters), no editor names collected.
 
 ## Get started
 
 | Your situation | Start here |
 | --- | --- |
-| Joining an existing pharmacy | Obtain its encrypted `.aqz` connection file and password from an admin, then import, verify and activate it. Joining starts in Reader mode. |
-| Creating a pharmacy | Enter its name, timezone, first section and confirmed admin PIN. Add medications offline, then configure Telegram and publish when ready. |
-| Recovering a pharmacy | Import an encrypted `.aqbak` backup with its passphrase, review the restored state and reconcile with live data before publication. |
-| Exploring the interface | Use the separate demo app; it opens a local sample pharmacy with Reader and simulated Admin modes, without connecting to Telegram. |
+| Joining an existing pharmacy | Admin's encrypted `.aqz` + password → import, verify, activate. Starts Reader. |
+| Creating a pharmacy | Name, timezone, first section, confirmed admin PIN. Add meds offline; configure Telegram + publish when ready. |
+| Recovering a pharmacy | Import encrypted `.aqbak` + passphrase; review restored state; reconcile with live data before publication. |
+| Exploring the interface | Demo app: local sample pharmacy, Reader + simulated Admin, no Telegram. |
 
-Follow the [Arabic user guide](docs/user-guide-ar.md) for screen-by-screen instructions and [operations guide](docs/operations.md) for Telegram setup, backups and recovery.
+Screen-by-screen: [Arabic user guide](docs/user-guide-ar.md). Telegram setup/backups/recovery: [operations](docs/operations.md).
 
 ## Download and verify
 
-1. Open [GitHub Releases](https://github.com/Hjjar-AI/Aqaqeer/releases) and check whether the release is **production** or **debug**. For production, choose the universal APK unless you specifically need ARM32 or ARM64.
-2. Download `SHA256SUMS.txt` and its listed assets into one folder, then verify them:
+1. [GitHub Releases](https://github.com/Hjjar-AI/Aqaqeer/releases): check **production** vs **debug**. Production: universal APK unless ARM32/ARM64 specifically needed.
+2. Download `SHA256SUMS.txt` + listed assets into one folder, verify:
 
    ```sh
    sha256sum --check SHA256SUMS.txt
    ```
 
-   A missing listed asset means the bundle is incomplete; it is not a successful verification of the full bundle.
-3. Inspect the APK signer and compare its certificate fingerprint with the published fingerprint:
+   Missing listed asset = incomplete bundle (not a successful full-bundle verification).
+3. Inspect signer; compare certificate fingerprint with published fingerprint:
 
    ```sh
    apksigner verify --print-certs Aqaqeer.apk
    ```
 
-Replace `Aqaqeer.apk` with your downloaded filename. Checksums verify downloaded bytes; the certificate identifies the signer. Updates to an existing installation must retain its package and signing identity. Debug and production apps have separate packages/storage; installing one does not automatically transfer the other's pharmacy.
+Replace `Aqaqeer.apk` with your filename. Checksums verify bytes; certificate identifies signer. Updates must retain package + signing identity. Debug/production = separate packages/storage (no automatic pharmacy transfer).
 
 ## Build
 
-Use **JDK 21**, Python and the pinned Android SDK/Gradle toolchain described in the [build guide](docs/build.md). Android Studio is optional. Build from the repository root through the supplied helper and wrapper:
+**JDK 21** + Python + pinned SDK/Gradle ([build guide](docs/build.md)); Android Studio optional. From repo root:
 
 ```sh
 # Normal app: starts with pharmacy setup.
@@ -64,7 +64,7 @@ python3 tools/build_debug.py standard
 python3 tools/build_debug.py demo
 ```
 
-Choose `both` to build the flavors independently. Add `--offline` only when the required dependencies are already cached. Packaging reserves a version through the existing locked counter; use the documented wrappers and preserve consumed codes.
+`both` builds flavors independently. `--offline` only when deps already cached. Packaging reserves a version via locked counter; preserve consumed codes.
 
 | Variant | Package | Initial state |
 | --- | --- | --- |
@@ -72,32 +72,32 @@ Choose `both` to build the flavors independently. Add `--offline` only when the 
 | Demo debug | `com.aqaqeer.app.demo.debug` | Sample pharmacy: Reader / simulated Admin |
 | Production | `com.aqaqeer.app` | Unconfigured pharmacy |
 
-The demo contains [40 psychiatry/supportive-care sample entries](docs/demo-data.md), with fictional availability and expiry dates. Choose the demo mode in Settings. Simulated Admin can edit temporary samples, review changes and view History; Reader follows normal reader visibility. Reset restores the samples, and a fresh app process discards edits. No real synchronization/publication is available. Demo data never enters standard builds; demo release builds are disabled.
+Demo: [40 psychiatry/supportive-care samples](docs/demo-data.md), fictional availability/expiry. Settings demo mode: simulated Admin edits temporary samples, reviews, History; Reader normal visibility. Reset restores samples; fresh process discards edits. No real sync/publication. Demo never in standard builds; demo release disabled.
 
 ### GitHub Actions
 
-Use workflow **06** for debug build artifacts, **10** for debug Releases and **11** for production. See the [workflow directory](docs/build.md#manual-quality-and-security-workflows) for selections and [signing and releases](docs/release.md) for key setup and publication.
+**06** debug artifacts · **10** debug Releases · **11** production. [Workflow directory](docs/build.md#manual-quality-and-security-workflows) · [signing/releases](docs/release.md).
 
 ## Data and sharing model
 
-- **Encrypted local storage:** Room/SQLCipher stores pharmacy data, with keys protected by Android Keystore. Explicit encrypted backups are separate from connection files.
-- **Coordinated publication:** admins must coordinate publishing. Telegram sharing provides no distributed lock or guaranteed atomic concurrent writes.
-- **Trusted participants:** connected phones share Telegram credentials and a snapshot key. Reader/admin restrictions are enforced by the app, not cryptographically by Telegram.
-- **Local History:** History stays on the phone where it was recorded. A newly joined or restored phone starts without another phone’s History.
-- **Initial version-1 formats:** the current database and file definitions target fresh installations. Earlier development databases/files have no conversion path; incompatible data is rejected without automatic wiping.
+- **Encrypted local storage:** Room/SQLCipher, Keystore-protected keys. Explicit encrypted backups separate from connection files.
+- **Coordinated publication:** admins coordinate. No distributed lock / guaranteed atomic concurrent writes (Telegram).
+- **Trusted participants:** shared Telegram credentials + snapshot key; reader/admin enforced by app, not cryptographically by Telegram.
+- **Local History:** stays on recording phone. Joined/restored phones start without other phones' History.
+- **Initial v1 formats:** fresh-install targets. Earlier dev DBs/files: no conversion; incompatible data rejected without automatic wiping.
 
-Exact compatibility, encryption, size limits and recovery rules live in the [requirements](docs/requirements.md) and [file contracts](docs/crypto/READERS.md).
+Exact rules: [requirements](docs/requirements.md) · [file contracts](docs/crypto/READERS.md).
 
 ## Verification status
 
-See [validation](docs/validation.md) for results by revision and the [release plan](docs/plan.md) for remaining checks. The [backup evidence map](docs/validation.md#backuprestore-requirement-to-evidence-audit--2026-11-22) links the acceptance boundaries to earlier results.
+[Validation](docs/validation.md) by revision; [release plan](docs/plan.md) remaining checks; [backup evidence map](docs/validation.md#backuprestore-requirement-to-evidence-audit--2026-11-22).
 
 ## Documentation
 
-Use the [documentation index](docs/README.md) to find user instructions, build and release procedures, product contracts, and verification records. Contributors start with [AGENTS.md](AGENTS.md).
+[Documentation index](docs/README.md) · contributors: [AGENTS.md](AGENTS.md).
 
 ## License and contact
 
-Project-owned code uses [Apache-2.0](LICENSE). Third-party terms are retained in [license notices](licenses/THIRD-PARTY-NOTICES.txt). Report security issues through [private reporting](SECURITY.md).
+Project code [Apache-2.0](LICENSE); third-party terms in [license notices](licenses/THIRD-PARTY-NOTICES.txt); security via [private reporting](SECURITY.md).
 
-Created by **محمد علي حجار**. The app's About screen opens an email composer for **hjjarmhmmdali@gmail.com** without sending automatically.
+Created by **محمد علي حجار**. About screen opens an email composer for **hjjarmhmmdali@gmail.com** (never auto-sends).

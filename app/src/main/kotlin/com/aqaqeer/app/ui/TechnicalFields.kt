@@ -35,7 +35,7 @@ import java.util.Locale
         } else legacyCities[zone]
         return localized ?: zone.substringAfterLast('/').replace('_', ' ')
     }
-    NavigationRow(uiText(R.string.shared_timezone_label), { open = true }, supporting = city(value) + " · " + bidi(value))
+    NavigationRow(uiText(R.string.shared_timezone_label), { open = true }, supporting = metaJoin(city(value), bidi(value)))
     if (open) {
         var query by rememberSaveable { mutableStateOf("") }
         val zones = remember(value) {
@@ -50,7 +50,7 @@ import java.util.Locale
             searchLtr = true, viewportFraction = 0.85f, listFraction = 0.45f) {
             items(visible, key = { it }) { zone ->
                 AppButton(variant = AppButtonVariant.QUIET, onClick = { change(zone); open = false }, modifier = Modifier.fillMaxWidth()) {
-                    Column { Text(city(zone)); SupportingText(bidi("${zone} · UTC${offsets.getValue(zone).let { if (it == "Z") "+00:00" else it }}")) }
+                    Column { Text(city(zone)); SupportingText(bidi(metaJoin(zone, "UTC" + offsets.getValue(zone).let { if (it == "Z") "+00:00" else it }))) }
                 }
             }
         }
@@ -62,7 +62,7 @@ import java.util.Locale
     submitted: Boolean = false, required: Boolean = false, tag: String = label) {
     val uiText = rememberUiText()
     var open by rememberSaveable(label) { mutableStateOf(false) }
-    FormField(label, value, { change(MedicationPresentation.westernDigits(it)) }, supportingText = uiText(R.string.shared_gregorian_date_format_help), required = required, submitted = submitted, validate = FormGuidance::date, tag = tag, ltr = true, trailingContent = {
+    FormField(label, value, { change(MedicationPresentation.westernDigits(it)) }, supportingText = uiText(R.string.shared_gregorian_date_format_help), required = required, submitted = submitted, validate = { FormGuidance.date(it, uiText) }, tag = tag, ltr = true, trailingContent = {
             AppIconButton(onClick = { open = true }) {
                 AppIcon(UiIcon.CALENDAR, description = uiText(R.string.shared_gregorian_picker_description, label))
             }

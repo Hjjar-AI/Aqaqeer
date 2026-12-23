@@ -4,8 +4,6 @@ import com.aqaqeer.app.uiText
 import com.aqaqeer.app.R
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.focus.FocusDirection
@@ -48,8 +46,8 @@ import com.aqaqeer.app.data.CatalogSnapshot
         uiText(R.string.shared_field_required_error) else validate?.invoke(value)
     val error = validationError.takeIf { touched || submitted }
     val shortLabel = label
-    val hint = listOfNotNull(supportingText ?: rule,
-        if (required == false) uiText(R.string.shared_field_optional_label) else null).distinct().joinToString(" · ").takeIf { it.isNotBlank() }
+    val hint = metaJoin(listOfNotNull(supportingText ?: rule,
+        if (required == false) uiText(R.string.shared_field_optional_label) else null).distinct()).takeIf { it.isNotBlank() }
     val focusRequester = remember { FocusRequester() }
     val reveal = remember { BringIntoViewRequester() }
     val focusController = LocalFormFocus.current
@@ -167,7 +165,7 @@ import com.aqaqeer.app.data.CatalogSnapshot
             }
             return@forEach
         }
-        GroupedCard(title = "${conflict.entity} · ${fieldLabel(conflict.field)}") {
+        GroupedCard(title = metaJoin(conflict.entity, fieldLabel(conflict.field, text = uiText))) {
             val deletion = conflict.key.startsWith("delete:") || conflict.field == uiText(R.string.publication_changes_review_label)
             val restoreParent = conflict.key.startsWith("parent:")
             val restoreReference = conflict.key.startsWith("reference:")
@@ -193,7 +191,7 @@ import com.aqaqeer.app.data.CatalogSnapshot
     GroupedCard(title = uiText(R.string.pin_recovery_title)) {
         LabeledValue(uiText(R.string.pin_recovery_retained), bidi(conflict.base))
         Text(conflict.theirs)
-        Text(conflict.mine, color = MaterialTheme.colorScheme.error)
+        FieldError(conflict.mine)
         CheckChoiceRow(confirmed, uiText(R.string.pin_recovery_confirm), change = confirm)
     }
 }
@@ -226,7 +224,7 @@ internal class BackupExportSecrets {
 @Composable internal fun BackupPassphraseFields(password: String, confirmation: String, setPassword: (String) -> Unit,
     setConfirmation: (String) -> Unit) {
     val uiText = rememberUiText()
-    SecretField(uiText(R.string.backup_passphrase_label), password, setPassword, required = true, supportingText = uiText(R.string.backup_passphrase_help), validate = { if (it.codePointCount(0, it.length) >= 8) null else uiText(R.string.backup_passphrase_min_length_error) })
+    SecretField(uiText(R.string.backup_passphrase_label), password, setPassword, required = true, supportingText = uiText(R.string.backup_passphrase_help), validate = { if (com.aqaqeer.app.security.files.PassphraseRule.isValidLength(it)) null else uiText(R.string.backup_passphrase_min_length_error) })
     SecretField(uiText(R.string.backup_passphrase_confirmation_label), confirmation, setConfirmation, required = true, imeAction = ImeAction.Done, validate = { if (it == password) null else uiText(R.string.backup_passphrase_mismatch_error) })
 }
 

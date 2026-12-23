@@ -1,0 +1,58 @@
+package com.aqaqeer.app
+
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.unit.dp
+import com.aqaqeer.app.data.ThemeChoice
+import com.aqaqeer.app.ui.AqaqeerTheme
+import com.aqaqeer.app.ui.SegmentedTabs
+import org.junit.Assert.assertEquals
+import org.junit.Rule
+import org.junit.Test
+
+class SegmentedTabsUiTest {
+    @get:Rule val compose = createComposeRule()
+    private val labels = mapOf("a" to "Alpha", "b" to "Beta", "c" to "Gamma")
+
+    private fun content(selected: () -> String, enabled: Boolean = true, onSelect: (String) -> Unit) {
+        compose.setContent {
+            AqaqeerTheme(ThemeChoice.DARK) {
+                Column(Modifier.width(480.dp)) {
+                    SegmentedTabs(listOf("a", "b", "c"), selected(), { labels.getValue(it) }, onSelect, enabled)
+                }
+            }
+        }
+    }
+
+    @Test fun selectedTabIsExposedAsSelected() {
+        content(selected = { "b" }) { }
+        compose.onNodeWithText("Beta").assertIsSelected()
+        compose.onNodeWithText("Alpha").assertIsNotSelected()
+        compose.onNodeWithText("Gamma").assertIsNotSelected()
+    }
+
+    @Test fun clickingUnselectedTabReportsAndMovesSelection() {
+        var selected by mutableStateOf("a")
+        val picked = mutableListOf<String>()
+        content(selected = { selected }) { picked += it; selected = it }
+        compose.onNodeWithText("Gamma").performClick()
+        compose.runOnIdle { assertEquals(listOf("c"), picked) }
+        compose.onNodeWithText("Gamma").assertIsSelected()
+        compose.onNodeWithText("Alpha").assertIsNotSelected()
+    }
+
+    @Test fun disabledTabsExposeNoClickAction() {
+        val picked = mutableListOf<String>()
+        content(selected = { "a" }, enabled = false) { picked += it }
+        compose.onNodeWithText("Beta").assertIsNotEnabled()
+        compose.onNodeWithText("Gamma").assertIsNotEnabled()
+        compose.onAllNodes(hasClickAction()).assertCountEquals(0)
+        compose.runOnIdle { assertEquals(emptyList<String>(), picked) }
+    }
+}

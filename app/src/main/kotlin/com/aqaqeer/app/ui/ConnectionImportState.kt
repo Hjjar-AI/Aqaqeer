@@ -1,5 +1,6 @@
 package com.aqaqeer.app.ui
 
+import com.aqaqeer.app.uiPlural
 import com.aqaqeer.app.uiText
 import com.aqaqeer.app.R
 
@@ -61,8 +62,10 @@ internal fun connectionVerificationMessage(error: Exception): String = when (err
         SnapshotReadError.SNAPSHOT_UNAVAILABLE -> uiText(R.string.connection_import_pinned_snapshot_missing_error)
         SnapshotReadError.RESPONSE_TOO_LARGE -> uiText(R.string.connection_import_download_size_error)
         SnapshotReadError.RESOURCE_LIMIT -> uiText(R.string.connection_import_snapshot_resources_error)
-        SnapshotReadError.RATE_LIMITED -> uiText(R.string.connection_import_rate_limit_error) +
-            if (error.retryAfterSeconds > 0) uiText(R.string.logic_retry_after, MedicationPresentation.displayDigits(error.retryAfterSeconds.toString())) else ""
+        SnapshotReadError.RATE_LIMITED -> {
+            val seconds = error.retryAfterSeconds
+            uiPlural(R.plurals.connection_import_rate_limit_error, seconds, MedicationPresentation.displayDigits(seconds.toString()))
+        }
         SnapshotReadError.NETWORK -> uiText(R.string.connection_import_network_error)
         SnapshotReadError.CERTIFICATE_TRUST -> uiText(R.string.shared_telegram_certificate_trust_error)
         SnapshotReadError.CHANGED_DURING_READ -> uiText(R.string.connection_import_snapshot_changed_error)

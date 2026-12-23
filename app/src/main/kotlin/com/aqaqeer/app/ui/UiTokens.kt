@@ -14,28 +14,22 @@ internal object Space {
     val lg = 16.dp
     val xl = 24.dp
     val xxl = 32.dp
-    val xxxl = 48.dp
 }
 internal object Size {
     val checkbox = 24.dp
     val stripeSpacing = 16.dp
-    val dotS = 8.dp
     val dotM = 12.dp
     val dotL = 16.dp
     val drawerMin = 1.dp
     val layoutPreviewDivider = 72.dp
     val badgePadding = 10.dp
-    val iconXS = 12.dp
     val iconS = 14.dp
     val iconM = 18.dp
     val iconControl = 20.dp
     val iconL = 24.dp
     val dosageForm = iconL * 1.1f
-    val iconXL = 32.dp
     val avatarS = 32.dp
     val avatarM = 40.dp
-    val avatarL = 64.dp
-    val avatarXL = 96.dp
     val touchMin = 48.dp
     val illustrationSmall = 64.dp
     val illustrationLarge = 96.dp
@@ -53,7 +47,6 @@ internal object Radius {
     val lg = 16.dp
     val xl = 24.dp
     val materialExtraLarge = 28.dp
-    val pill = 999.dp
 }
 internal object AppStroke {
     val hairline = 1.dp
@@ -64,12 +57,9 @@ internal object AppStroke {
 internal object Alpha {
     const val stripe = 0.04f
     const val ghost = 0.30f
-    const val disabled = 0.38f
 }
 internal object Motion {
-    const val fast = 120
     const val standard = 180
-    const val slow = 300
 }
 internal object Leading {
     val compact = 16.sp

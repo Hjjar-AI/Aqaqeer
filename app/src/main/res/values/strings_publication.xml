@@ -12,7 +12,14 @@
     <string name="pin_recovery_retained">هوية ووقت النسخة المحتفظ بها</string>
     <string name="pin_recovery_title">نشر نسخة جديدة وتثبيتها</string>
     <string name="pin_recovery_unavailable">النسخة المشتركة مفقودة أو الرسالة المثبتة لا تخص عقاقير.</string>
-    <string name="pin_recovery_warning">ستُنشر البيانات المحتفظ بها على هذا الهاتف (%1$d دواء) مع التعديلات المراجعة وتُثبّت نسخة جديدة. قد تكون هناك تغييرات بعيدة غير مرئية لا يمكن استعادتها. راجع البيانات قبل التأكيد. سيُلغى تثبيت الرسالة السابقة إن كانت لا تخص عقاقير؛ تبقى الرسالة محفوظة، وقد يبقى التثبيت ملغى إذا تعذر إكمال النشر.</string>
+    <plurals name="pin_recovery_warning">
+        <item quantity="zero">"ستُنشر البيانات المحتفظ بها على هذا الهاتف (بدون أدوية) مع التعديلات المراجعة وتُثبّت نسخة جديدة. قد تكون هناك تغييرات بعيدة غير مرئية لا يمكن استعادتها. راجع البيانات قبل التأكيد. سيُلغى تثبيت الرسالة السابقة إن كانت لا تخص عقاقير؛ تبقى الرسالة محفوظة، وقد يبقى التثبيت ملغى إذا تعذر إكمال النشر."</item>
+        <item quantity="one">"ستُنشر البيانات المحتفظ بها على هذا الهاتف (%1$d دواء) مع التعديلات المراجعة وتُثبّت نسخة جديدة. قد تكون هناك تغييرات بعيدة غير مرئية لا يمكن استعادتها. راجع البيانات قبل التأكيد. سيُلغى تثبيت الرسالة السابقة إن كانت لا تخص عقاقير؛ تبقى الرسالة محفوظة، وقد يبقى التثبيت ملغى إذا تعذر إكمال النشر."</item>
+        <item quantity="two">"ستُنشر البيانات المحتفظ بها على هذا الهاتف (%1$d دواءين) مع التعديلات المراجعة وتُثبّت نسخة جديدة. قد تكون هناك تغييرات بعيدة غير مرئية لا يمكن استعادتها. راجع البيانات قبل التأكيد. سيُلغى تثبيت الرسالة السابقة إن كانت لا تخص عقاقير؛ تبقى الرسالة محفوظة، وقد يبقى التثبيت ملغى إذا تعذر إكمال النشر."</item>
+        <item quantity="few">"ستُنشر البيانات المحتفظ بها على هذا الهاتف (%1$d أدوية) مع التعديلات المراجعة وتُثبّت نسخة جديدة. قد تكون هناك تغييرات بعيدة غير مرئية لا يمكن استعادتها. راجع البيانات قبل التأكيد. سيُلغى تثبيت الرسالة السابقة إن كانت لا تخص عقاقير؛ تبقى الرسالة محفوظة، وقد يبقى التثبيت ملغى إذا تعذر إكمال النشر."</item>
+        <item quantity="many">"ستُنشر البيانات المحتفظ بها على هذا الهاتف (%1$d دواءً) مع التعديلات المراجعة وتُثبّت نسخة جديدة. قد تكون هناك تغييرات بعيدة غير مرئية لا يمكن استعادتها. راجع البيانات قبل التأكيد. سيُلغى تثبيت الرسالة السابقة إن كانت لا تخص عقاقير؛ تبقى الرسالة محفوظة، وقد يبقى التثبيت ملغى إذا تعذر إكمال النشر."</item>
+        <item quantity="other">"ستُنشر البيانات المحتفظ بها على هذا الهاتف (%1$d دواء) مع التعديلات المراجعة وتُثبّت نسخة جديدة. قد تكون هناك تغييرات بعيدة غير مرئية لا يمكن استعادتها. راجع البيانات قبل التأكيد. سيُلغى تثبيت الرسالة السابقة إن كانت لا تخص عقاقير؛ تبقى الرسالة محفوظة، وقد يبقى التثبيت ملغى إذا تعذر إكمال النشر."</item>
+    </plurals>
     <string name="publication_after_label" formatted="false">"بعد"</string>
     <string name="publication_automatic_reconnect_help" formatted="false">"قد تُنشر التعديلات المنتظرة تلقائياً عند عودة الاتصال. النسخ المشتركة لا تشمل السجل المحلي."</string>
     <string name="publication_before_label" formatted="false">"قبل"</string>
@@ -31,17 +38,12 @@
     <string name="publication_local_draft_label" formatted="false">"مسودة محلية — غير مشتركة"</string>
     <string name="publication_local_value_format">"نسختك: %1$s"</string>
     <string name="publication_maintenance_block_message" formatted="false">"النشر متوقف حتى إكمال صيانة الاتصال ومراجعتها."</string>
-    <string name="publication_medication_unpublished_suffix" formatted="false">" · تعديلات غير منشورة"</string>
     <string name="publication_no_verified_publication_message" formatted="false">"لا يوجد نشر متحقق منه"</string>
     <string name="publication_original_value_label" formatted="false">"القيمة قبل التعديل"</string>
     <string name="publication_pending_attempt_review_message" formatted="false">"توجد محاولة نشر محفوظة؛ راجع نتيجتها قبل المتابعة."</string>
-    <string name="publication_pending_banner_count_format">"التعديلات المنتظرة: %1$s"</string>
     <string name="publication_pending_busy_message" formatted="false">"جار تنفيذ عملية؛ احتُفظ بالعمل حتى اكتمال التحقق."</string>
     <string name="publication_pending_conflicts_message" formatted="false">"توجد تعارضات تحتاج مراجعة قبل النشر."</string>
     <string name="publication_pending_count_format">"التعديلات غير المنشورة: %1$s"</string>
-    <string name="publication_pending_local_draft_help" formatted="false">"مسودة محلية — النشر الأول يبدأ المشاركة."</string>
-    <string name="publication_pending_publish_action" formatted="false">"نشر"</string>
-    <string name="publication_pending_reconnect_help" formatted="false">"تعديلات محلية لم تُؤكد بعد؛ قد يُستأنف النشر المنتظر عند عودة الاتصال."</string>
     <string name="publication_pending_review_action" formatted="false">"مراجعة"</string>
     <string name="publication_pending_setup_required_message" formatted="false">"أكمل إعداد تيليغرام من أدوات الإدارة قبل النشر."</string>
     <string name="publication_pending_update_required_message" formatted="false">"يلزم إصدار متوافق قبل النشر؛ احتُفظ بالعمل."</string>
@@ -61,12 +63,4 @@
     <string name="publication_use_local_value_action" formatted="false">"استخدم نسختي"</string>
     <string name="publication_use_published_value_action" formatted="false">"استخدم النسخة المنشورة"</string>
     <string name="publish_multiple_attempts">توجد أكثر من محاولة نشر محفوظة. أُوقف النشر لحماية العمل؛ يلزم فحص المحاولات واستردادها.</string>
-    <string name="review_check_backup">إنشاء نسخة احتياطية</string>
-    <string name="review_check_catalog">إضافة الأدوية</string>
-    <string name="review_check_connection">إعداد الاتصال</string>
-    <string name="review_check_publish">نشر البيانات</string>
-    <string name="review_hide_checklist">إخفاء القائمة المكتملة</string>
-    <string name="review_publication_summary">ملخص التعديلات</string>
-    <string name="review_setup_checklist">خطوات إعداد الإدارة</string>
-    <string name="review_unpublished">غير منشور</string>
 </resources>

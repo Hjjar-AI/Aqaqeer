@@ -213,6 +213,16 @@ internal fun appColorScheme(choice: ThemeChoice, accent: ThemeAccent, systemDark
     }
 }
 
+/** Preview colours for the accent picker; one composition-local read instead of per-row appColorScheme calls. */
+@Composable internal fun rememberAccentSwatches(choice: ThemeChoice): Map<ThemeAccent, Color> {
+    val systemDark = isSystemInDarkTheme()
+    val context = LocalContext.current
+    val configuration = LocalConfiguration.current
+    return remember(choice, systemDark, context, configuration) {
+        ThemeAccent.entries.associateWith { appColorScheme(choice, it, systemDark, context.resources).primary }
+    }
+}
+
 @Composable fun AqaqeerTheme(choice: ThemeChoice, accent: ThemeAccent = ThemeAccent.default, content: @Composable () -> Unit) {
     val systemDark = isSystemInDarkTheme()
     val dark = themeIsDark(choice, systemDark)

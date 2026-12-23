@@ -369,6 +369,9 @@ UI_CASES = (
     ('ui-recent-aboutKeepsVersionAndContactWithoutRepeatingTheWordmarkTitleOrLegend', 'RecentUiUpdatesTest#aboutKeepsVersionAndContactWithoutRepeatingTheWordmarkTitleOrLegend', False),
     ('ui-recent-dosageGroupingCollapsesWithoutHidingOtherFormsOrLosingSearch', 'RecentUiUpdatesTest#dosageGroupingCollapsesWithoutHidingOtherFormsOrLosingSearch', False),
     ('ui-publication-order-guards', 'ViewModelInstrumentedTest#publicationActionsPrecedeChangesAndRetainPauseAndBusyGuards', False),
+    ('ui-segmented-tabs-selected', 'SegmentedTabsUiTest#selectedTabIsExposedAsSelected', False),
+    ('ui-segmented-tabs-click', 'SegmentedTabsUiTest#clickingUnselectedTabReportsAndMovesSelection', False),
+    ('ui-segmented-tabs-disabled', 'SegmentedTabsUiTest#disabledTabsExposeNoClickAction', False),
 )
 
 STANDARD_BATCHES = {'standard': STANDARD_CASES, 'storage': STORAGE_CASES,

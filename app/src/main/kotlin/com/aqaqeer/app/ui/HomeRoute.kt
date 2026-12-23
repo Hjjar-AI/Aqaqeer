@@ -23,23 +23,23 @@ import com.aqaqeer.app.data.*
     val selectedMedication = (state.destination as? Route.Medication)?.id
     val medication = catalogState.catalog.medications.firstOrNull { it.id == selectedMedication }
     val showReminder = catalogState.backupReminderAt != null
-    val noticeHeader: (@Composable (Set<String>) -> Unit)? = if (catalogState.maintenancePaused || catalogState.restorePaused ||
+    val noticeHeader: (@Composable (Set<NoticeKind>) -> Unit)? = if (catalogState.maintenancePaused || catalogState.restorePaused ||
         showReminder || catalogState.admin && !catalogState.isDemo && catalogState.lifecycle == "LOCAL_DRAFT") ({ visible ->
-        if (catalogState.maintenancePaused && "maintenance" in visible) {
+        if (catalogState.maintenancePaused && NoticeKind.MAINTENANCE in visible) {
             InformationCard(uiText(R.string.maintenance_publication_paused_title), uiText(R.string.maintenance_paused_browsing_help))
             NavigationCard(uiText(R.string.maintenance_continue_action), { navigate(Route.Maintenance) })
         }
-        if (catalogState.restorePaused && "restore" in visible) {
+        if (catalogState.restorePaused && NoticeKind.RESTORE in visible) {
             InformationCard(uiText(R.string.backup_restore_publication_paused_title), uiText(R.string.backup_restore_paused_browsing_help))
             NavigationCard(uiText(R.string.backup_review_restore_action), { navigate(Route.Backup) })
         }
-        if (showReminder && "backup" in visible) DueBackupReminder(catalogState,
+        if (showReminder && NoticeKind.BACKUP in visible) DueBackupReminder(catalogState,
             { navigate(Route.Backup) }, { viewModel.command { viewModel.backups.dismissReminder() } })
-        if (catalogState.admin && !catalogState.isDemo && catalogState.lifecycle == "LOCAL_DRAFT" && "local-draft" in visible)
+        if (catalogState.admin && !catalogState.isDemo && catalogState.lifecycle == "LOCAL_DRAFT" && NoticeKind.LOCAL_DRAFT in visible)
             SupportingText(uiText(R.string.publication_local_draft_label))
     }) else null
     val pageHeader: (@Composable () -> Unit)? = if (noticeHeader == null) null else ({
-        noticeHeader(setOf("maintenance", "restore", "backup", "local-draft"))
+        noticeHeader(setOf(NoticeKind.MAINTENANCE, NoticeKind.RESTORE, NoticeKind.BACKUP, NoticeKind.LOCAL_DRAFT))
     })
     Box(Modifier.fillMaxSize()) {
         val browseContent: @Composable () -> Unit = {

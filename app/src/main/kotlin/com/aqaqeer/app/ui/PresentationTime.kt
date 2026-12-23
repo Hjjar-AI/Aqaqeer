@@ -46,14 +46,23 @@ import java.time.ZoneId
 
 internal const val DEFAULT_PRESENTATION_TIMEZONE = "Asia/Damascus"
 
-internal fun relativeTime(at: Instant, now: Instant, text: UiText? = null): String {
-    val uiText = text ?: UiText(com.aqaqeer.app.AppStrings.resources)
+internal fun relativeTime(at: Instant, now: Instant, text: UiText): String {
+    val uiText = text
     val seconds = Duration.between(at, now).seconds
     return when {
         seconds < 0 -> uiText(R.string.shared_relative_time_future_message)
         seconds < 60 -> uiText(R.string.shared_relative_time_now_label)
-        seconds < 3600 -> uiText(R.string.shared_relative_time_minutes_format, MedicationPresentation.displayDigits((seconds / 60).toString()))
-        seconds < 86400 -> uiText(R.string.shared_relative_time_hours_format, MedicationPresentation.displayDigits((seconds / 3600).toString()))
-        else -> uiText(R.string.shared_relative_time_days_format, MedicationPresentation.displayDigits((seconds / 86400).toString()))
+        seconds < 3600 -> {
+            val minutes = (seconds / 60).toInt()
+            uiText.plural(R.plurals.shared_relative_time_minutes_format, minutes, MedicationPresentation.displayDigits(minutes.toString()))
+        }
+        seconds < 86400 -> {
+            val hours = (seconds / 3600).toInt()
+            uiText.plural(R.plurals.shared_relative_time_hours_format, hours, MedicationPresentation.displayDigits(hours.toString()))
+        }
+        else -> {
+            val days = (seconds / 86400).toInt()
+            uiText.plural(R.plurals.shared_relative_time_days_format, days, MedicationPresentation.displayDigits(days.toString()))
+        }
     }
 }

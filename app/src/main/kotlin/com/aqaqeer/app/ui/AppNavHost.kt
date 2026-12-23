@@ -66,8 +66,6 @@ import kotlinx.coroutines.launch
                                 setGroupingEnabled = viewModel::setGroupingEnabled,
                                 setGrouping = viewModel::setGrouping,
                                 openBackup = if (state.catalog is CatalogState.Ready && !state.catalog.isDemo && !configured) ({ navigate(Route.Backup) }) else null,
-                                openMaintenance = null,
-                                openLeave = null,
                                 changeDemoAdmin = viewModel::setDemoAdmin,
                                 resetDemo = viewModel::resetDemo,
                                 openAbout = { navigate(Route.About) })))
@@ -103,7 +101,9 @@ import kotlinx.coroutines.launch
             }
         }
         val displayedDestination = appDestinationKey(displayed.destination, dualPane)
-        if (displayedDestination == Route.Home || displayedDestination == Route.Taxonomy || displayed.destination is Route.EditMedication)
+        // Medication detail keeps its scroll position across Home/Related round trips, like Home and Taxonomy.
+        if (displayedDestination == Route.Home || displayedDestination == Route.Taxonomy ||
+            displayed.destination is Route.EditMedication || displayed.destination is Route.Medication)
             destinationStates.SaveableStateProvider(viewModel.destinationStateKey(displayedDestination), destinationContent)
         else destinationContent()
     }

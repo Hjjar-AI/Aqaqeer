@@ -27,7 +27,6 @@
     <string name="maintenance_destination_group_id_label" formatted="false">"معرّف المجموعة الخاصة للوجهة"</string>
     <string name="maintenance_destination_heading" formatted="false">"الوجهة"</string>
     <string name="maintenance_editing_publication_blocked_message" formatted="false">"التعديل والنشر متوقفان حتى إكمال الصيانة"</string>
-    <string name="maintenance_editing_publication_paused_message" formatted="false">"النشر والتعديل متوقفان أثناء المراجعة"</string>
     <string name="maintenance_empty_destination_help" formatted="false">"اختر مجموعة خاصة مخصصة دون أي رسالة مثبتة، وأضف البوت مشرفاً بصلاحيات المستندات والتثبيت."</string>
     <string name="maintenance_export_verified_backup_action" formatted="false">"حفظ نسخة مشفرة والتحقق من إغلاقها"</string>
     <string name="maintenance_file_picker_failed_message" formatted="false">"تعذر فتح منتقي الملفات"</string>
@@ -35,7 +34,6 @@
     <string name="maintenance_fresh_backup_required_help" formatted="false">"تغيير رمز البوت والمفتاح أو نقل المجموعة يحتاج نسخة احتياطية جديدة داخل العملية، بعد التحقق من المصدر. لا تكفي نسخة سابقة أو تذكير النسخ."</string>
     <string name="maintenance_fresh_backup_title" formatted="false">"نسخة احتياطية جديدة لهذه الصيانة"</string>
     <string name="maintenance_group_label" formatted="false">"المجموعة"</string>
-    <string name="maintenance_identity_unverified_label" formatted="false">"غير متحقق حالياً"</string>
     <string name="maintenance_inspect_source_action" formatted="false">"فحص المصدر ومراجعة حالته"</string>
     <string name="maintenance_new_admin_pin_label" formatted="false">رمز الإدارة الجديد</string>
     <string name="maintenance_new_admin_pin_label_with_guidance" formatted="false">"رمز الإدارة الجديد — أربعة أرقام على الأقل"</string>
@@ -67,7 +65,6 @@
     <string name="maintenance_reconcile_pending_first_message" formatted="false">"صالح التعديلات ومحاولة النشر أولاً."</string>
     <string name="maintenance_reconcile_without_publishing_action" formatted="false">"فحص ومصالحة العمل — دون نشر"</string>
     <string name="maintenance_relocation_confirmation_label" formatted="false">"أؤكد نقل الصيدلية نفسها إلى هذه الوجهة"</string>
-    <string name="maintenance_replace_connection_description" formatted="false">"استبدال اتصال هذه الصيدلية وصيانة الاعتماد"</string>
     <string name="maintenance_replace_local_connection_title" formatted="false">"استبدال اتصال هذا الجهاز"</string>
     <string name="maintenance_replacement_activation_help" formatted="false">"راجع الصيدلية والمجموعة أعلاه. التفعيل يتحقق مجدداً ويحفظ نسخة القراءة؛ لا ينشر العمل المحتفظ به."</string>
     <string name="maintenance_replacement_bot_token_label" formatted="false">"رمز البوت البديل"</string>
@@ -83,10 +80,7 @@
     <string name="maintenance_review_destination_snapshot_action" formatted="false">"مراجعة نسخة مختلفة موثقة في الوجهة"</string>
     <string name="maintenance_review_first_action" formatted="false">"مراجعة صيانة الاتصال أولاً"</string>
     <string name="maintenance_review_keep_key_action" formatted="false">"مراجعة إبقاء الرمز البديل مع المفتاح السابق دون نشر جديد"</string>
-    <string name="maintenance_same_pharmacy_connection_help" formatted="false">"ملف اتصال جديد للصيدلية نفسها يغيّر اتصال هذا الجهاز فقط، ولا يمنح القارئ صلاحيات إدارة."</string>
     <string name="maintenance_save_admin_pin_change_action" formatted="false">"حفظ تغيير الرمز محلياً ثم مراجعته للنشر"</string>
-    <string name="maintenance_shared_pharmacy_required_help" formatted="false">"صيانة النقل واستبدال الاتصال متاحان بعد مشاركة الصيدلية أولاً."</string>
-    <string name="maintenance_sharing_heading" formatted="false">"صيانة المشاركة"</string>
     <string name="maintenance_source_heading" formatted="false">"المصدر"</string>
     <string name="maintenance_source_unverified_warning" formatted="false">"المصدر غير متحقق الآن. النسخة المحتفظ بها قد لا تشمل تغييرات بعيدة لم يرصدها الجهاز."</string>
     <string name="maintenance_stage_replacement_file_action" formatted="false">"فحص الملف وحفظ استبدال معلق"</string>

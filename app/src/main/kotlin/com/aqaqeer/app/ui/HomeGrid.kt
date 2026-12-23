@@ -10,6 +10,27 @@ import com.aqaqeer.app.data.*
 
 private enum class HomeGridContent { MEDICATION, GROUP_HEADER, SECTION_HEADER }
 
+/**
+ * Position of [medicationId] in [HomeGrid]'s item order, or null when the grid does not render it.
+ * Keeps scroll math in the same file as the item emission so a new leading item, header or section cannot shift it.
+ */
+internal fun homeGridItemIndex(leadingCount: Int, groupingEnabled: Boolean, groups: List<MedicationGroup>,
+    visible: List<Medication>, collapsedGroups: Collection<String>, medicationId: String): Int? {
+    if (!groupingEnabled) {
+        val position = visible.indexOfFirst { it.id == medicationId }
+        return if (position < 0) null else leadingCount + position
+    }
+    var cursor = leadingCount
+    for (group in groups) {
+        cursor++ // sticky group header
+        if (group.key in collapsedGroups) continue
+        val member = group.medications.indexOfFirst { it.id == medicationId }
+        if (member >= 0) return cursor + member
+        cursor += group.medications.size
+    }
+    return null
+}
+
 /** Rendering only. Home retains projection freshness, selection bases and edit authorization. */
 @OptIn(ExperimentalFoundationApi::class)
 @Composable internal fun HomeGrid(state: LazyGridState, adaptive: Boolean, modifier: Modifier,

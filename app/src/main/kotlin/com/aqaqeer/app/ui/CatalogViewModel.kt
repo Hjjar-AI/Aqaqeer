@@ -5,16 +5,8 @@ import com.aqaqeer.app.R
 import com.aqaqeer.app.BuildConfig
 
 import android.net.Uri
-import android.content.BroadcastReceiver
 import android.content.Context
-import android.content.Intent
-import android.content.IntentFilter
-import android.net.ConnectivityManager
-import android.net.Network
-import android.net.NetworkCapabilities
-import android.net.NetworkRequest
 import android.os.Build
-import androidx.core.content.ContextCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import com.aqaqeer.app.admin.*
 import kotlinx.coroutines.delay
@@ -40,23 +32,6 @@ private data class BrowseRequest(val section: String?, val query: String, val fi
 internal data class UiFeedback(val message: String, val route: String, val medicationId: String? = null,
     val undo: AvailabilityUndo? = null, val id: String = java.util.UUID.randomUUID().toString()) {
     val destination: Route = RouteStorage.decode(route)
-}
-
-data class RefreshUiState(val busy: Boolean = false, val error: String? = null)
-
-internal class PullRefreshResult(val pharmacyId: String, val outcome: RefreshOutcome) {
-    val shownAt = android.os.SystemClock.elapsedRealtime()
-}
-
-internal data class RefreshFailure(val pharmacyId: String, val lastSuccess: Instant?, val message: String)
-
-internal data class RefreshProgress(val busy: Boolean = false, val failure: RefreshFailure? = null) {
-    fun presentation(ready: CatalogState.Ready?): RefreshUiState = RefreshUiState(
-        busy = busy,
-        error = failure?.takeIf {
-            ready != null && ready.catalog.pharmacy?.pharmacyId == it.pharmacyId && ready.lastSuccessfulRefreshAt == it.lastSuccess
-        }?.message,
-    )
 }
 
 data class AppUiState(
@@ -176,58 +151,20 @@ class CatalogViewModel @Inject constructor(
     internal fun saveReport(uri: Uri?) =
         exchangeController.saveReport(uri.takeIf { canHandleReport() }, ::currentReportOptions)
 
-    private val connectivity = context.getSystemService(ConnectivityManager::class.java)
-    private fun defaultNetworkValidated(): Boolean = connectivity.activeNetwork?.let {
-        connectivity.getNetworkCapabilities(it)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)
-    } == true
-
-    private var online = defaultNetworkValidated()
+    private val connectivity = ConnectivityMonitor(context, viewModelScope) { available ->
+        if (available) resumeReconnect() else if (readyForReconnect()) markReconnectSafely()
+    }
+    private val refreshController = RefreshController(
+        scope = viewModelScope, refreshes = refreshes,
+        catalog = ::currentCatalog, route = { route.value },
+        adminBusy = { adminBusy.value }, sharingBusy = { sharing.status.value.busy },
+        online = { connectivity.online }, hasActiveNetwork = { connectivity.hasActiveNetwork() },
+        feedback = feedback,
+        runOfflineCommand = { action -> command(queueOffline = false, action = action) })
+    internal val pullRefreshResult: StateFlow<PullRefreshResult?> = refreshController.pullRefreshResult
     private var foreground = false
     private var reconnectJob: Job? = null
-    private val networkObserver = object : ConnectivityManager.NetworkCallback() {
-        override fun onAvailable(network: Network) {
-            if (Build.VERSION.SDK_INT < 24) reconcileConnectivity()
-        }
-        override fun onCapabilitiesChanged(network: Network, capabilities: NetworkCapabilities) {
-            if (Build.VERSION.SDK_INT < 24) reconcileConnectivity()
-            else viewModelScope.launch { updateConnectivity(capabilities.hasCapability(NetworkCapabilities.NET_CAPABILITY_VALIDATED)) }
-        }
-        override fun onLost(network: Network) { reconcileConnectivity() }
-    }
-    private val legacyNetworkReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) { reconcileConnectivity() }
-    }
 
-    private fun reconcileConnectivity() {
-        viewModelScope.launch { updateConnectivity(defaultNetworkValidated()) }
-    }
-
-    private suspend fun updateConnectivity(available: Boolean) {
-        if (available == online) return
-        online = available
-        onlineState.value = available
-        if (available) resumeReconnect()
-        else if (readyForReconnect()) markReconnectSafely()
-    }
-
-    @Suppress("DEPRECATION") // API 23 delivers default route changes through this protected system broadcast.
-    private fun observeConnectivity() {
-        if (Build.VERSION.SDK_INT >= 24) {
-            connectivity.registerDefaultNetworkCallback(networkObserver)
-            return
-        }
-        ContextCompat.registerReceiver(context, legacyNetworkReceiver, IntentFilter(ConnectivityManager.CONNECTIVITY_ACTION),
-            ContextCompat.RECEIVER_EXPORTED)
-        try {
-            connectivity.registerNetworkCallback(NetworkRequest.Builder()
-                .addCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)
-                .removeCapability(NetworkCapabilities.NET_CAPABILITY_NOT_VPN)
-                .build(), networkObserver)
-        } catch (error: RuntimeException) {
-            context.unregisterReceiver(legacyNetworkReceiver)
-            throw error
-        }
-    }
     private var adminJob: Job? = null
     internal fun cancelAdminOperation() { adminJob?.cancel() }
     internal fun command(destination: String, queueOffline: Boolean = true, action: suspend () -> Unit) =
@@ -236,10 +173,10 @@ class CatalogViewModel @Inject constructor(
     internal fun command(destination: Route? = null, queueOffline: Boolean = true, action: suspend () -> Unit) {
         if (adminBusy.value) { feedback.value = UiFeedback(uiText(R.string.shared_operation_busy_message), route.value); return }
         val origin = route.value
-        refreshJob?.cancel()
+        refreshController.cancel()
         adminBusy.value = true; adminMessage.value = null
         adminJob = viewModelScope.launch {
-            try { action(); if (queueOffline && !online) markReconnectSafely(); if (destination != null) navigate(destination) }
+            try { action(); if (queueOffline && !connectivity.online) markReconnectSafely(); if (destination != null) navigate(destination) }
             catch (e: CancellationException) { throw e }
             catch (e: MaintenanceReview) { maintenance.conflicts.value = e.conflicts; adminMessage.value = uiText(R.string.maintenance_review_choices_error) }
             catch (e: Exception) {
@@ -298,11 +235,8 @@ class CatalogViewModel @Inject constructor(
     internal fun onForeground(active: Boolean) {
         foreground = active
         if (active) {
-            if (Build.VERSION.SDK_INT < 24) {
-                online = defaultNetworkValidated()
-                onlineState.value = online
-            }
-            if (!online && readyForReconnect()) viewModelScope.launch { markReconnectSafely() }
+            if (Build.VERSION.SDK_INT < 24) connectivity.recheckLegacy()
+            if (!connectivity.online && readyForReconnect()) viewModelScope.launch { markReconnectSafely() }
             resumeReconnect()
         }
     }
@@ -318,12 +252,12 @@ class CatalogViewModel @Inject constructor(
     private fun resumeReconnect() {
         // Essential startup alone owns initial database/key creation. Connectivity callbacks
         // must not open another handle while local startup is still loading or recovering.
-        if (!foreground || !online || !readyForReconnect() || reconnectJob?.isActive == true) return
+        if (!foreground || !connectivity.online || !readyForReconnect() || reconnectJob?.isActive == true) return
         reconnectJob = viewModelScope.launch {
             try {
             if (!admin.shouldReconnect()) return@launch
             repeat(3) { attempt ->
-                if (!foreground || !online) return@launch
+                if (!foreground || !connectivity.online) return@launch
                 sharing.publish()
                 admin.clearReconnectIfDone(sharing.status.value.verified)
                 if (!admin.shouldReconnect() || !sharing.status.value.retryable) return@launch
@@ -334,29 +268,19 @@ class CatalogViewModel @Inject constructor(
         }
     }
     override fun onCleared() {
-        if (Build.VERSION.SDK_INT < 24) context.unregisterReceiver(legacyNetworkReceiver)
-        connectivity.unregisterNetworkCallback(networkObserver)
+        connectivity.close()
         super.onCleared()
     }
-    private val refreshState = MutableStateFlow(RefreshProgress())
-    private val pullResult = MutableStateFlow<PullRefreshResult?>(null)
-    internal val pullRefreshResult = pullResult.asStateFlow()
     private val connectionController = ConnectionImportController(connectionImports, viewModelScope) { navigate(it) }
     val connectionImport: StateFlow<ConnectionImportUiState> = connectionController.connectionImport
-    private val onlineState = MutableStateFlow(online)
     private val navigation = NavigationController(savedState,
         routeAllowed = { !BuildConfig.IS_DEMO || demoRouteAllowed(it) },
         beforeRoute = ::beforeRoute, beforeBack = ::beforeBack)
     private val route = navigation.route
     private val section = savedState.getStateFlow<String?>("section", null)
-    internal val query = savedState.getStateFlow("query", "")
-    private val appliedQuery = query.debounce { if (MedicationPresentation.normalizedSearch(it).isEmpty()) 0L else 250L }
-    private val statuses = savedState.getStateFlow("statuses", arrayListOf<String>())
-    private val categories = savedState.getStateFlow("categories", arrayListOf<String>())
-    private val extraFilters = savedState.getStateFlow("extraFilters", arrayListOf<String>())
-    private val browsing = combine(query, appliedQuery, statuses, categories, extraFilters) { query, applied, statuses, categories, extra ->
-        Triple(query, applied, HomeFilters(MedicationPresentation.editableStatuses.filter { it.name in statuses }.toSet(), categories.toSet(), "expiry" in extra, "unpublished" in extra, "fetched" in extra))
-    }
+    private val browseFilters = BrowseFilterState(savedState)
+    internal val query: StateFlow<String> = browseFilters.query
+    private val browsing = browseFilters.browsing
     private val catalogRetry = MutableStateFlow(0)
     internal fun retryProtectedStorage() {
         if (state.value.catalog == CatalogState.RecoveryRequired) catalogRetry.update { it + 1 }
@@ -386,13 +310,13 @@ class CatalogViewModel @Inject constructor(
         val pharmacyId = ready?.catalog?.pharmacy?.pharmacyId
         base.copy(fetchedIds = ids[pharmacyId].orEmpty(), fetchedRemoved = removed[pharmacyId].orEmpty())
     }
-    val state: StateFlow<AppUiState> = combine(liveBase, preferences.home, browsing, refreshState, onlineState) { base, home, browsing, refresh, online ->
+    val state: StateFlow<AppUiState> = combine(liveBase, preferences.home, browsing, refreshController.progress, connectivity.onlineFlow) { base, home, browsing, refresh, online ->
         val ready = base.catalog as? CatalogState.Ready
         val readerStockOnly = ready != null && !ready.admin
-        base.copy(homePreferences = home, query = browsing.first, appliedQuery = browsing.second,
-            filters = browsing.third.copy(
-                statuses = if (readerStockOnly) emptySet() else browsing.third.statuses,
-                unpublishedOnly = browsing.third.unpublishedOnly && ready?.admin == true),
+        base.copy(homePreferences = home, query = browsing.query, appliedQuery = browsing.appliedQuery,
+            filters = browsing.filters.copy(
+                statuses = if (readerStockOnly) emptySet() else browsing.filters.statuses,
+                unpublishedOnly = browsing.filters.unpublishedOnly && ready?.admin == true),
             refresh = refresh.presentation(ready), online = if (BuildConfig.IS_DEMO) DemoSession.initialize().online else online)
     }.stateIn(viewModelScope, SharingStarted.Eagerly, DisplayPreferences.startupPresentation(context).let { (theme, accent) ->
         AppUiState(theme = theme, accent = accent)
@@ -488,88 +412,16 @@ class CatalogViewModel @Inject constructor(
     }
     internal fun retryHistory() { historyRequest.update { it.copy(refresh = it.refresh + 1) } }
 
-    private var refreshJob: Job? = null
-    private var routeVisit = 0L
-    internal suspend fun cancelReaderWorkIfIneligible() {
-        if (BuildConfig.IS_DEMO) return
-        try { refreshes.cancelReaderWorkIfIneligible() }
-        catch (error: CancellationException) { throw error }
-        catch (_: Exception) { /* The worker rechecks eligibility before contacting Telegram. */ }
-    }
-
-    fun refreshCatalog(automatic: Boolean = false) = refreshCatalog(automatic, fromPull = false)
-
-    internal fun pullToRefresh() {
-        pullResult.value = null
-        refreshCatalog(automatic = false, fromPull = true)
-    }
-
-    internal fun dismissPullResult(result: PullRefreshResult) {
-        pullResult.compareAndSet(result, null)
-    }
-
-    private fun refreshCatalog(automatic: Boolean, fromPull: Boolean) {
-        val ready = state.value.catalog as? CatalogState.Ready ?: return
-        if (ready.restorePaused || ready.maintenancePaused || ready.lifecycle != "SHARED" ||
-            ready.catalog.pharmacy == null || refreshJob?.isActive == true) return
-        val origin = route.value
-        val visit = routeVisit
-        val pharmacyId = ready.catalog.pharmacy.pharmacyId
-        fun reportSuccess(result: RefreshOutcome) {
-            if (automatic || route.value != origin ||
-                (state.value.catalog as? CatalogState.Ready)?.catalog?.pharmacy?.pharmacyId != pharmacyId) return
-            if (fromPull) {
-                if (routeVisit == visit) pullResult.value = PullRefreshResult(pharmacyId, result)
-            } else {
-                feedback.value = UiFeedback(uiText(result.messageResource), origin)
-            }
-        }
-        if (ready.isDemo) {
-            if (!automatic && !adminBusy.value) command(queueOffline = false) {
-                DemoSession.refresh()
-                reportSuccess(RefreshOutcome.UNCHANGED)
-            }
-            return
-        }
-        val offline = if (automatic) !online else connectivity.activeNetwork == null
-        if (adminBusy.value || sharing.status.value.busy || (offline && (ready.admin || !automatic))) {
-            if (!automatic) feedback.value = UiFeedback(if (offline) uiText(R.string.logic_offline) else uiText(R.string.logic_busy), route.value)
-            return
-        }
-        val age = ready.lastSuccessfulRefreshAt?.let { java.time.Duration.between(it, Instant.now()).toMillis() }
-        if (ready.admin && automatic && age != null && age in 0 until 5 * 60 * 1000L) return
-        refreshJob = viewModelScope.launch {
-            try {
-                val result = if (ready.admin) {
-                    refreshState.value = RefreshProgress(busy = true)
-                    refreshes.refresh()
-                } else {
-                    refreshes.refreshReader(automatic) { refreshState.value = RefreshProgress(busy = true) }
-                }
-                result?.let(::reportSuccess)
-            }
-            catch (error: CancellationException) { throw error }
-            catch (error: ReaderRefreshCooldown) {
-                if (!automatic && route.value == origin)
-                    feedback.value = UiFeedback(uiText(R.string.logic_reader_refresh_cooldown, error.minutesRemaining.toString()), origin)
-            }
-            catch (_: ReaderRefreshDeferred) {
-                if (!automatic && route.value == origin) feedback.value = UiFeedback(uiText(R.string.logic_offline), origin)
-            }
-            catch (error: Exception) {
-                if ((state.value.catalog as? CatalogState.Ready)?.catalog?.pharmacy?.pharmacyId == pharmacyId)
-                    refreshState.value = RefreshProgress(failure = RefreshFailure(pharmacyId, ready.lastSuccessfulRefreshAt, refreshMessage(error)))
-            }
-            finally { refreshState.update { it.copy(busy = false) } }
-        }
-    }
+    internal suspend fun cancelReaderWorkIfIneligible() = refreshController.cancelReaderWorkIfIneligible()
+    fun refreshCatalog(automatic: Boolean = false) = refreshController.refreshCatalog(automatic)
+    internal fun pullToRefresh() = refreshController.pullToRefresh()
+    internal fun dismissPullResult(result: PullRefreshResult) = refreshController.dismissPullResult(result)
 
     private fun currentCatalog(): CatalogState = state.value.catalog
     private fun currentRoute(): String = route.value
-    private fun currentOnline(): Boolean = online
+    private fun currentOnline(): Boolean = connectivity.online
     private fun beforeRoute(destination: Route) {
-        routeVisit++
-        pullResult.value = null
+        refreshController.onRouteChanged()
         if (destination !is Route.History) historyRequest.value = HistoryRequest()
         adminMessage.value = null
         feedback.value = null
@@ -600,13 +452,13 @@ class CatalogViewModel @Inject constructor(
         DemoSession.reset()
         exchangeController.reconcileAccess(null)
         pendingEdits.value = emptyList(); highlightedMedication.value = null; availabilitySavedId.value = null
-        pullResult.value = null
+        refreshController.clearPullResult()
         clearFilters(); setQuery(""); navigate(Route.Home)
     }
     fun back() = navigation.back()
 
     init {
-        observeConnectivity()
+        connectivity.observe()
         viewModelScope.launch {
             // Required catalog recovery owns first storage access. Housekeeping and pending
             // connection discovery can start after it resolves, independently of each other.
@@ -638,33 +490,26 @@ class CatalogViewModel @Inject constructor(
     }
     fun setTheme(theme: ThemeChoice) = preferenceWriter.setTheme(theme)
     fun setAccent(accent: ThemeAccent) = preferenceWriter.setAccent(accent)
-    fun setQuery(value: String) { savedState["query"] = value }
+    fun setQuery(value: String) = browseFilters.setQuery(value)
     fun toggleStatus(value: AvailabilityStatus) {
         val ready = state.value.catalog as? CatalogState.Ready ?: return
         if (!ready.admin) return
-        if (value !in MedicationPresentation.editableStatuses) return
-        savedState["statuses"] = ArrayList(statuses.value.toSet().let { if (value.name in it) it - value.name else it + value.name })
+        browseFilters.toggleStatus(value)
     }
     internal fun toggleAvailableFilter() {
         val ready = state.value.catalog as? CatalogState.Ready ?: return
         if (!ready.admin) return
-        val available = setOf(AvailabilityStatus.AVAILABLE.name, AvailabilityStatus.LOW.name)
-        savedState["statuses"] = ArrayList(if (statuses.value.toSet() == available) emptySet() else available)
+        browseFilters.toggleAvailableFilter()
     }
-    fun toggleCategory(id: String) {
-        savedState["categories"] = ArrayList(categories.value.toSet().let { if (id in it) it - id else it + id })
-    }
+    fun toggleCategory(id: String) = browseFilters.toggleCategory(id)
     /** Quick drawer choice replaces categories only; advanced filters retain multi-select. */
     fun setQuickCategory(id: String?) {
         val ready = state.value.catalog as? CatalogState.Ready ?: return
         if (id != null && ready.catalog.categories.none { it.id == id }) return
-        savedState["categories"] = if (id == null) arrayListOf<String>() else arrayListOf(id)
+        browseFilters.setQuickCategory(id)
     }
-    internal fun toggleExtraFilter(key: String) {
-        val current = extraFilters.value.toSet()
-        savedState["extraFilters"] = ArrayList(if (key in current) current - key else current + key)
-    }
-    fun clearFilters() { savedState["statuses"] = arrayListOf<String>(); savedState["categories"] = arrayListOf<String>(); savedState["extraFilters"] = arrayListOf<String>() }
+    internal fun toggleExtraFilter(key: String) = browseFilters.toggleExtraFilter(key)
+    fun clearFilters() = browseFilters.clearFilters()
     fun setSort(value: HomeSort) = preferenceWriter.setSort(value)
     fun setGroupingEnabled(value: Boolean) = preferenceWriter.setGroupingEnabled(value)
     fun setGrouping(value: HomeGrouping) = preferenceWriter.setGrouping(value)

@@ -1,22 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="review_adaptive_columns">أعمدة تلقائية</string>
-    <string name="review_adaptive_columns_help">يتكيف عدد الأعمدة مع العرض وحجم الخط</string>
-    <string name="review_appearance">المظهر</string>
-    <string name="review_dates_placement">التواريخ ومواضع الأشرطة</string>
-    <string name="review_demo_admin">إدارة تجريبية</string>
-    <string name="review_demo_edit_help">مساحة عرض مؤقتة مع اتصال ونشر وهميين. الإدارة ترى التعديلات المحلية، والقارئ يرى آخر نسخة منشورة تجريبياً. التقارير وCSV والنسخ المشفرة تعمل على بيانات العرض؛ تحفظ الملفات التي تختار تصديرها. تنتهي المساحة عند انتهاء عملية التطبيق.</string>
-    <string name="review_demo_local_only">النشر والتحديث هنا محاكاة محلية؛ لا تتصل النسخة بتيليغرام.</string>
-    <string name="review_demo_mode">وضع العرض التجريبي</string>
-    <string name="review_demo_reader">قارئ</string>
-    <string name="review_demo_reset">إعادة البيانات التجريبية</string>
-    <string name="review_demo_reset_help">ستُحذف التعديلات والسجل التجريبي وتعود بيانات العرض الأصلية.</string>
-    <string name="review_list_display">عرض القائمة</string>
     <string name="settings_accent_blue_label" formatted="false">"أزرق"</string>
     <string name="settings_accent_rose_label" formatted="false">"وردي"</string>
     <string name="settings_accent_green_label" formatted="false">"أخضر"</string>
-    <string name="settings_accent_purple_label" formatted="false">"نحاسي"</string>
-    <string name="settings_appearance_display_heading" formatted="false">"المظهر والعرض"</string>
+    <string name="settings_accent_copper_label">نحاسي</string>
     <string name="settings_card_compact_label" formatted="false">"مختصرة"</string>
     <string name="settings_card_expanded_label" formatted="false">"موسعة"</string>
     <string name="settings_card_preview_details" formatted="false">"الاسم التجاري · الشكل الدوائي · التصنيف"</string>
@@ -34,9 +21,7 @@
     <string name="settings_names_arabic_label" formatted="false">"العربية"</string>
     <string name="settings_names_both_label" formatted="false">"العربية والإنجليزية"</string>
     <string name="settings_names_english_label" formatted="false">"الإنجليزية"</string>
-    <string name="settings_pharmacy_data_heading" formatted="false">"بيانات الصيدلية"</string>
     <string name="settings_primary_accent_label" formatted="false">"اللون الأساسي"</string>
-    <string name="settings_secondary_hijri_description" formatted="false">"إظهار تاريخ هجري ثانوي للعرض فقط"</string>
     <string name="settings_secondary_hijri_help" formatted="false">"يظهر بجانب الميلادي في التفاصيل والسجل؛ الإدخال والحسابات تبقى ميلادية."</string>
     <string name="settings_secondary_hijri_label" formatted="false">"تاريخ هجري ثانوي للعرض فقط"</string>
     <string name="settings_sort_arabic_trade_name_label" formatted="false">"الاسم التجاري العربي"</string>

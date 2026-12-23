@@ -16,7 +16,9 @@ import androidx.core.content.res.ResourcesCompat
 import androidx.core.graphics.withClip
 import androidx.core.graphics.withTranslation
 import androidx.core.text.BidiFormatter
+import com.aqaqeer.app.META_SEPARATOR
 import com.aqaqeer.app.R
+import com.aqaqeer.app.joinMeta
 import com.aqaqeer.app.uiText
 import com.aqaqeer.app.data.*
 import dagger.hilt.android.qualifiers.ApplicationContext
@@ -173,7 +175,7 @@ private class TableReport(
             val generated = bidi.unicodeWrap(MedicationPresentation.timestamp(snapshot.generatedAt, snapshot.timezone))
             val metadata = listOf(
                 uiText(R.string.report_summary_source) + ": " + source,
-                uiText(R.string.report_summary_generated) + ": " + generated + " · " + bidi.unicodeWrap(snapshot.timezone),
+                uiText(R.string.report_summary_generated) + ": " + joinMeta(META_SEPARATOR, generated, bidi.unicodeWrap(snapshot.timezone)),
             )
             metadata.forEach { text ->
                 val block = layout(text, width, size = 7.2f)

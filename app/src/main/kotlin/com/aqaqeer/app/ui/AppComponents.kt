@@ -38,9 +38,26 @@ internal enum class AppButtonVariant { PRIMARY, SECONDARY, QUIET, DESTRUCTIVE, D
     }
 }
 
+/** One tooltip chrome for every control: anchored above, plain surface, one rememberTooltipState per control. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable internal fun AppTooltip(tooltip: String, content: @Composable () -> Unit) {
+    TooltipBox(positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text(tooltip) } }, state = rememberTooltipState(), content = content)
+}
+
 @Composable internal fun AppIconButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
-    content: @Composable () -> Unit) {
-    IconButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+    tooltip: String? = null, content: @Composable () -> Unit) {
+    val button: @Composable () -> Unit = {
+        IconButton(onClick = onClick, modifier = modifier.sizeIn(minWidth = UiSpacing.touch, minHeight = UiSpacing.touch),
+            enabled = enabled, content = content)
+    }
+    if (tooltip == null) button() else AppTooltip(tooltip, button)
+}
+
+/** Inline validation / operation error copy; one colour and style for every screen. */
+@Composable internal fun FieldError(text: String, modifier: Modifier = Modifier) {
+    Text(text, modifier = modifier, style = MaterialTheme.typography.bodySmall,
+        color = MaterialTheme.colorScheme.error)
 }
 
 @Composable internal fun AppSpinner() {

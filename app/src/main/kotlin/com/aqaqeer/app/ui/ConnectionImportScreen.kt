@@ -3,8 +3,6 @@ package com.aqaqeer.app.ui
 import com.aqaqeer.app.uiText
 import com.aqaqeer.app.R
 
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.text.KeyboardOptions
@@ -13,9 +11,7 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.platform.testTag
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
-import androidx.compose.ui.text.input.PasswordVisualTransformation
 import com.aqaqeer.app.data.CatalogState
 import com.aqaqeer.app.data.MedicationPresentation
 import com.aqaqeer.app.BuildConfig
@@ -25,13 +21,23 @@ import com.aqaqeer.app.BuildConfig
     discard: (String) -> Unit, retryStorage: () -> Unit, verify: (String) -> Unit,
     activate: (String) -> Unit) {
     val uiText = rememberUiText()
+    val pickerFailure = remember { mutableStateOf<String?>(null) }
+    val picker = rememberDocumentPicker(
+        onPicked = { uri -> if (uri != null) { pickerFailure.value = null; select(uri) } },
+        onFailure = { pickerFailure.value = uiText(R.string.maintenance_file_picker_failed_message) })
+    ConnectionImportContent(state, catalog, select, stage, cancel, discard, retryStorage, verify, activate,
+        chooseFile = { picker.launch() }, pickerError = pickerFailure.value)
+}
+
+/** Stateless rendering for previews; the ViewModel adapter owns the file picker. */
+@Composable internal fun ConnectionImportContent(state: ConnectionImportUiState, catalog: CatalogState,
+    select: (android.net.Uri) -> Unit, stage: (CharArray) -> Unit, cancel: () -> Unit,
+    discard: (String) -> Unit, retryStorage: () -> Unit, verify: (String) -> Unit,
+    activate: (String) -> Unit, chooseFile: () -> Unit, pickerError: String? = null) {
+    val uiText = rememberUiText()
     val focus = LocalFocusManager.current
     var password by remember(state.selectedUri) { mutableStateOf("") }
     var confirmDiscard by remember(state.pending?.id) { mutableStateOf(false) }
-    var pickerError by remember { mutableStateOf<String?>(null) }
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) { password = ""; pickerError = null; select(uri) }
-    }
     val ready = catalog as? CatalogState.Ready
     val eligible = ready != null && !ready.isDemo && ready.catalog.pharmacy == null
     LazyColumn(Modifier.fillMaxSize().testTag("connection_import"),
@@ -65,10 +71,10 @@ import com.aqaqeer.app.BuildConfig
                     if (verification != null) {
                         item { InformationCard(if (requiresUpdate) uiText(R.string.connection_import_verified_update_required_title) else uiText(R.string.connection_import_verified_title),
                             verification.pharmacyName ?: uiText(R.string.connection_import_verified_identity_help)) }
-                        item { Text(uiText(R.string.connection_import_verified_time_utc_prefix) + bidi(MedicationPresentation.timestamp(verification.checkedAt, "UTC"))) }
-                        item { Text(uiText(R.string.connection_import_publication_time_utc_prefix) + bidi(MedicationPresentation.timestamp(verification.publication.publishedAt, "UTC"))) }
+                        item { Text(uiText(R.string.connection_import_verified_time_utc_format, bidi(MedicationPresentation.timestamp(verification.checkedAt, "UTC")))) }
+                        item { Text(uiText(R.string.connection_import_publication_time_utc_format, bidi(MedicationPresentation.timestamp(verification.publication.publishedAt, "UTC")))) }
                         verification.medicationCount?.let { count -> item {
-                            Text(uiText(R.string.connection_import_medication_count_prefix) + MedicationPresentation.displayDigits(count.toString()))
+                            Text(uiText(R.string.connection_import_medication_count_format, MedicationPresentation.displayDigits(count.toString())))
                         } }
                     }
                     item { Text(uiText(R.string.connection_import_not_activated_help)) }
@@ -85,10 +91,7 @@ import com.aqaqeer.app.BuildConfig
                 } else if (!state.busy) {
                     item {
                         AppButton(onClick = {
-                            focus.clearFocus(); pickerError = null
-                            try { picker.launch(arrayOf("*/*")) }
-                            catch (_: android.content.ActivityNotFoundException) { pickerError = uiText(R.string.connection_import_file_picker_missing_message) }
-                            catch (_: SecurityException) { pickerError = uiText(R.string.connection_import_file_picker_failed_message) }
+                            focus.clearFocus(); chooseFile()
                         }, modifier = Modifier.testTag("choose_connection")) {
                             Text(if (state.selectedUri == null) uiText(R.string.connection_import_choose_connection_file_action) else uiText(R.string.connection_import_choose_another_file_action))
                         }

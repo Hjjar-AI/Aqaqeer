@@ -1,6 +1,8 @@
 package com.aqaqeer.app.reports
 
+import com.aqaqeer.app.ARABIC_LIST_SEPARATOR
 import com.aqaqeer.app.R
+import com.aqaqeer.app.joinMeta
 import com.aqaqeer.app.uiText
 import com.aqaqeer.app.data.*
 import kotlinx.serialization.Serializable
@@ -160,10 +162,10 @@ internal fun ReportSnapshot.summaryRows(): List<ReportSummaryRow> = buildList {
     row(overview, R.string.home_publication_time_label, publishedAt?.let { MedicationPresentation.timestamp(it, timezone) }
         ?: uiText(R.string.exchange_report_unpublished_label))
     row(overview, R.string.report_summary_count, medications.size.toString())
-    row(scope, R.string.report_sections, sections.joinToString("، ") {
+    row(scope, R.string.report_sections, joinMeta(ARABIC_LIST_SEPARATOR, sections.map {
         it.nameAr + if (!it.isActive) uiText(R.string.catalog_closed_section_suffix) else ""
-    })
-    row(presentation, R.string.report_fields, columns().joinToString("، ") { it.title })
+    }))
+    row(presentation, R.string.report_fields, joinMeta(ARABIC_LIST_SEPARATOR, columns().map { it.title }))
     row(presentation, R.string.report_name_language, uiText(when (request.options.names) {
         ReportNames.ARABIC -> R.string.report_names_arabic
         ReportNames.ENGLISH -> R.string.report_names_english
@@ -174,13 +176,13 @@ internal fun ReportSnapshot.summaryRows(): List<ReportSummaryRow> = buildList {
     }
     if (request.query.isNotBlank()) row(scope, R.string.shared_search_label, request.query)
     if (request.categoryIds.isNotEmpty()) row(scope, R.string.report_categories,
-        categories.filter { it.id in request.categoryIds }.joinToString("، ") { it.nameAr })
+        joinMeta(ARABIC_LIST_SEPARATOR, categories.filter { it.id in request.categoryIds }.map { it.nameAr }))
     if (request.formIds.isNotEmpty()) row(scope, R.string.report_forms,
-        forms.filter { it.id in request.formIds }.joinToString("، ") { it.nameAr })
+        joinMeta(ARABIC_LIST_SEPARATOR, forms.filter { it.id in request.formIds }.map { it.nameAr }))
     row(scope, R.string.report_medication_selection,
         request.medicationIds?.size?.toString() ?: uiText(R.string.report_all_medications))
     if (request.effectiveStatuses.isNotEmpty()) row(scope, statusMatchLabel(request.effectiveMatch),
-        request.effectiveStatuses.joinToString("، ") { MedicationPresentation.statusLabel(it) })
+        joinMeta(ARABIC_LIST_SEPARATOR, request.effectiveStatuses.map { MedicationPresentation.statusLabel(it) }))
     row(scope, R.string.report_expiry_filter, uiText(expiryLabel(request.effectiveExpiry)))
     if (request.fromDate.isNotEmpty() || request.throughDate.isNotEmpty()) {
         row(scope, R.string.report_expiry_range, "${request.fromDate} — ${request.throughDate}")

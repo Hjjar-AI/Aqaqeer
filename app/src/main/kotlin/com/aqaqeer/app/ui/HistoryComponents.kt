@@ -47,10 +47,10 @@ import kotlinx.serialization.json.*
     }
     GroupedCard(modifier = Modifier.animateContentSize(tween(Motion.standard))) {
         Text(bidi(name), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
-        Text(context + if (publication || recovery) "" else " · ${fieldLabel(entry.field, entry.entityType)}")
+        Text(if (publication || recovery) context else metaJoin(context, fieldLabel(entry.field, entry.entityType, text = uiText)))
         if (entry.entityType == "availability") {
             val sectionId = entry.entityId.substringAfter('/', "")
-            Text(uiText(R.string.history_section_prefix) + (catalog.sections.find { it.id == sectionId }?.nameAr ?: uiText(R.string.history_deleted_section_label)))
+            Text(uiText(R.string.history_section_format, catalog.sections.find { it.id == sectionId }?.nameAr ?: uiText(R.string.history_deleted_section_label)))
         }
         if (!publication && !recovery) {
             if (entry.valuesHidden) Text(if (entry.entityType in setOf("snapshot", "maintenance"))
@@ -61,17 +61,17 @@ import kotlinx.serialization.json.*
                 val afterStatus = remember(entry.entityType, entry.after) { if (entry.entityType == "availability") historyStatus(entry.after) else null }
                 if (beforeStatus != null && afterStatus != null) WrappingContent {
                     Column { Text(uiText(R.string.publication_before_label)); StatusBadge(beforeStatus) }
-                    Text("→")
+                    AppIcon(UiIcon.ARROW_CHANGE)
                     Column { Text(uiText(R.string.publication_after_label)); StatusBadge(afterStatus) }
                 } else {
                     HistoryValueLine(uiText(R.string.publication_before_label), entry.field, entry.before, catalog)
-                    Text("→")
+                    AppIcon(UiIcon.ARROW_CHANGE)
                     HistoryValueLine(uiText(R.string.publication_after_label), entry.field, entry.after, catalog)
                 }
             }
         }
-        Text((if (observed) uiText(R.string.history_observed_time_prefix) else "") +
-            (time?.let { bidi(MedicationPresentation.timestamp(it, timezone)) } ?: uiText(R.string.history_unknown_time_label)),
+        val timeText = time?.let { bidi(MedicationPresentation.timestamp(it, timezone)) } ?: uiText(R.string.history_unknown_time_label)
+        Text(if (observed) uiText(R.string.history_observed_time_format, timeText) else timeText,
             style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         time?.let { SecondaryHijriDate(MedicationPresentation.today(it, timezone), showHijri) }
         if (observed) SupportingText(uiText(R.string.history_observed_time_caveat_help))
@@ -82,8 +82,8 @@ import kotlinx.serialization.json.*
             CopyableValue(if (publication || recovery) uiText(R.string.history_publication_identifier_label) else uiText(R.string.history_entity_identifier_label), entry.entityId)
             if (publication) Text(uiText(R.string.history_publication_attribution_help))
             if (entry.entityType == "maintenance") Text(uiText(R.string.history_non_medication_event_help))
-            if (!publication) Text(uiText(R.string.history_original_edit_time_prefix) +
-                (entry.editedAt?.let { bidi(MedicationPresentation.timestamp(it, timezone)) } ?: uiText(R.string.history_unknown_label)))
+            if (!publication) Text(uiText(R.string.history_original_edit_time_format,
+                entry.editedAt?.let { bidi(MedicationPresentation.timestamp(it, timezone)) } ?: uiText(R.string.history_unknown_label)))
             entry.editedAt?.takeIf { it != time }?.let { SecondaryHijriDate(MedicationPresentation.today(it, timezone), showHijri) }
             entry.observedAt?.let {
                 Text(uiText(R.string.history_device_observed_time_format, bidi(MedicationPresentation.timestamp(it, timezone))))

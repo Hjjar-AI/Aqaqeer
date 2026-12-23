@@ -40,8 +40,6 @@
     <string name="connection_import_file_io_error" formatted="false">"تعذرت قراءة الملف أو تنظيف النسخة المؤقتة. اختر الملف مجدداً وحاول مرة أخرى."</string>
     <string name="connection_import_file_password_help" formatted="false">"أربعة أرقام على الأقل؛ تُقبل الأرقام العربية والإنجليزية. لا تُحفظ كلمة المرور."</string>
     <string name="connection_import_file_password_label" formatted="false">"كلمة مرور الملف"</string>
-    <string name="connection_import_file_picker_failed_message" formatted="false">"تعذر فتح تطبيق الملفات."</string>
-    <string name="connection_import_file_picker_missing_message" formatted="false">"لا يوجد تطبيق ملفات متاح للاختيار."</string>
     <string name="connection_import_file_resources_error" formatted="false">"لا تكفي الموارد لمعالجة هذا الملف."</string>
     <string name="connection_import_file_selected_help" formatted="false">"تم اختيار ملف. أدخل كلمة المرور التي أعطاك إياها المسؤول."</string>
     <string name="connection_import_file_size_error" formatted="false">"يتجاوز الملف الحد المسموح: 10 ميبيبايت."</string>
@@ -50,7 +48,7 @@
     <string name="connection_import_invalid_file_error" formatted="false">"هذا ليس ملف اتصال صالحاً."</string>
     <string name="connection_import_invalid_payload_error" formatted="false">"بيانات ملف الاتصال غير صالحة لهذه العملية."</string>
     <string name="connection_import_keep_pending_action" formatted="false">"احتفاظ"</string>
-    <string name="connection_import_medication_count_prefix" formatted="false">"عدد الأدوية في النسخة: "</string>
+    <string name="connection_import_medication_count_format">"عدد الأدوية في النسخة: %1$s"</string>
     <string name="connection_import_network_error" formatted="false">"تعذر الاتصال بتيليغرام. تحقق من الإنترنت وحاول مجدداً؛ احتُفظ بالاتصال المعلق."</string>
     <string name="connection_import_not_activated_help" formatted="false">"لم تُفعّل بيانات الصيدلية على هذا الجهاز بعد. لا يمنح ملف الاتصال صلاحية مسؤول."</string>
     <string name="connection_import_open_file_title" formatted="false">"فتح ملف الاتصال"</string>
@@ -67,8 +65,15 @@
     <string name="connection_import_pinned_snapshot_missing_error" formatted="false">"نسخة الصيدلية غير متاحة في الرسالة المثبّتة. تواصل مع المسؤول."</string>
     <string name="connection_import_protected_storage_error" formatted="false">"تعذرت قراءة البيانات المحمية. احتُفظ بها؛ حاول مجدداً أو تواصل مع المسؤول."</string>
     <string name="connection_import_protected_storage_help" formatted="false">"يجب استعادة إمكانية فتح البيانات المحمية قبل استيراد اتصال. يمكنك الرجوع إلى الإعدادات والمساعدة."</string>
-    <string name="connection_import_publication_time_utc_prefix" formatted="false">"وقت النشر (التوقيت العالمي): "</string>
-    <string name="connection_import_rate_limit_error" formatted="false">"طلب تيليغرام الانتظار. حاول مجدداً لاحقاً."</string>
+    <string name="connection_import_publication_time_utc_format">"وقت النشر (التوقيت العالمي): %1$s"</string>
+    <plurals name="connection_import_rate_limit_error">
+        <item quantity="zero">"طلب تيليغرام الانتظار. حاول مجدداً لاحقاً."</item>
+        <item quantity="one">"طلب تيليغرام الانتظار. حاول مجدداً لاحقاً؛ أعد المحاولة بعد %1$s ثانية."</item>
+        <item quantity="two">"طلب تيليغرام الانتظار. حاول مجدداً لاحقاً؛ أعد المحاولة بعد ثانيتين."</item>
+        <item quantity="few">"طلب تيليغرام الانتظار. حاول مجدداً لاحقاً؛ أعد المحاولة بعد %1$s ثوانٍ."</item>
+        <item quantity="many">"طلب تيليغرام الانتظار. حاول مجدداً لاحقاً؛ أعد المحاولة بعد %1$s ثانيةً."</item>
+        <item quantity="other">"طلب تيليغرام الانتظار. حاول مجدداً لاحقاً؛ أعد المحاولة بعد %1$s ثانية."</item>
+    </plurals>
     <string name="connection_import_read_permission_error" formatted="false">"لم يعد إذن قراءة الملف متاحاً. اختره مجدداً."</string>
     <string name="connection_import_response_invalid_error" formatted="false">"استجابة تيليغرام أو بيانات النسخة غير صالحة. احتُفظ بالاتصال المعلق."</string>
     <string name="connection_import_retry_storage_action" formatted="false">"حاول قراءة البيانات المحمية مجدداً"</string>
@@ -87,7 +92,7 @@
     <string name="connection_import_update_required_help" formatted="false">"اطلب من المسؤول ملف APK متوافقاً وثبّته يدوياً. لن يزيل ملف اتصال أقدم هذا المتطلب."</string>
     <string name="connection_import_verification_progress" formatted="false">"جار التحقق عبر تيليغرام…"</string>
     <string name="connection_import_verified_identity_help" formatted="false">"تم التحقق من هوية الصيدلية ومتطلبات النسخة."</string>
-    <string name="connection_import_verified_time_utc_prefix" formatted="false">"وقت التحقق (التوقيت العالمي): "</string>
+    <string name="connection_import_verified_time_utc_format">"وقت التحقق (التوقيت العالمي): %1$s"</string>
     <string name="connection_import_verified_title" formatted="false">"تم التحقق من النسخة المنشورة"</string>
     <string name="connection_import_verified_update_required_title" formatted="false">"تم توثيق النسخة؛ يلزم تحديث التطبيق"</string>
     <string name="connection_import_verify_action" formatted="false">"التحقق عبر تيليغرام"</string>

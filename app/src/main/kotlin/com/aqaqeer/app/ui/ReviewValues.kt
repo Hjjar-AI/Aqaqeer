@@ -6,13 +6,13 @@ import com.aqaqeer.app.R
 import com.aqaqeer.app.data.*
 import kotlinx.serialization.json.*
 
-internal fun entityLabel(type: String, text: UiText? = null) = run {
-    val uiText = text ?: UiText(com.aqaqeer.app.AppStrings.resources)
+internal fun entityLabel(type: String, text: UiText) = run {
+    val uiText = text
     when (type) { "medication" -> uiText(R.string.catalog_entity_medication_label); "availability" -> uiText(R.string.catalog_entity_availability_label); "category" -> uiText(R.string.catalog_entity_category_label); "form" -> uiText(R.string.catalog_entity_dosage_form_label); "section" -> uiText(R.string.catalog_entity_section_label); else -> uiText(R.string.catalog_entity_pharmacy_label) }
 }
 
-internal fun fieldLabel(field: String, entityType: String? = null, text: UiText? = null) = run {
-    val uiText = text ?: UiText(com.aqaqeer.app.AppStrings.resources)
+internal fun fieldLabel(field: String, entityType: String? = null, text: UiText) = run {
+    val uiText = text
     when(field) {
     "connectionActivated" -> uiText(R.string.history_connection_activated_label); "maintenanceFinished" -> uiText(R.string.history_maintenance_completed_label)
     "record" -> uiText(R.string.history_observed_entity_change_label); "adminPinVerifier" -> uiText(R.string.history_admin_pin_verifier_label)
@@ -26,8 +26,8 @@ internal fun fieldLabel(field: String, entityType: String? = null, text: UiText?
 }
 }
 
-internal fun reviewValue(field: String, raw: String, catalog: CatalogSnapshot, limit: Int = 500, text: UiText? = null): String {
-    val uiText = text ?: UiText(com.aqaqeer.app.AppStrings.resources)
+internal fun reviewValue(field: String, raw: String, catalog: CatalogSnapshot, limit: Int = 500, text: UiText): String {
+    val uiText = text
     if (field == uiText(R.string.publication_changes_review_label)) return raw
     val element = runCatching { Json.parseToJsonElement(raw) }.getOrNull()
     if (element == JsonNull) return if (field == "@entity") uiText(R.string.publication_deleted_value_label) else uiText(R.string.publication_empty_value_label)

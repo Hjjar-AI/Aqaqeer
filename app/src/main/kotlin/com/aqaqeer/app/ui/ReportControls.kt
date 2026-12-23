@@ -1,5 +1,8 @@
 package com.aqaqeer.app.ui
 
+import com.aqaqeer.app.data.*
+import androidx.compose.ui.text.input.KeyboardCapitalization
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.*
@@ -7,9 +10,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.semantics
 import com.aqaqeer.app.R
 import com.aqaqeer.app.data.MedicationPresentation
 import com.aqaqeer.app.reports.*
@@ -100,10 +100,10 @@ internal data class ReportChoice(val id: String, val label: String)
                 val later = fields.getOrNull(index + 1)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     Text(text(R.string.report_field_position, index + 1, label), Modifier.weight(1f))
-                    FieldOrderButton("↑", text(R.string.report_move_field_earlier, label), !busy && earlier != null) {
+                    FieldOrderButton(UiIcon.ARROW_UP, text(R.string.report_move_field_earlier, label), !busy && earlier != null) {
                         earlier?.let { swap(field, it) }
                     }
-                    FieldOrderButton("↓", text(R.string.report_move_field_later, label), !busy && later != null) {
+                    FieldOrderButton(UiIcon.ARROW_DOWN, text(R.string.report_move_field_later, label), !busy && later != null) {
                         later?.let { swap(field, it) }
                     }
                 }
@@ -116,9 +116,76 @@ internal data class ReportChoice(val id: String, val label: String)
     }
 }
 
-@Composable private fun FieldOrderButton(arrow: String, label: String, enabled: Boolean, onClick: () -> Unit) {
-    AppIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(UiSpacing.touch)
-        .semantics { contentDescription = label }) {
-        Text(arrow, Modifier.clearAndSetSemantics { }, style = MaterialTheme.typography.titleLarge)
+@Composable private fun FieldOrderButton(arrow: UiIcon, label: String, enabled: Boolean, onClick: () -> Unit) {
+    AppIconButton(onClick = onClick, enabled = enabled, modifier = Modifier.size(UiSpacing.touch),
+        tooltip = label) {
+        AppIcon(arrow, description = label)
+    }
+}
+
+@Composable
+internal fun ReportScopeControls(catalog: CatalogSnapshot, request: ReportRequest, busy: Boolean,
+    filtersOpen: Boolean, toggleFilters: () -> Unit, change: (ReportRequest) -> Unit) {
+    val text = rememberUiText()
+    val defaults = ReportRequest(includeUnpublished = request.includeUnpublished, pharmacyId = request.pharmacyId)
+    val sectionChoices = remember(catalog.sections, text) {
+        catalog.sections.map {
+            ReportChoice(it.id, it.nameAr + if (!it.isActive) text(R.string.catalog_closed_section_suffix) else "")
+        }
+    }
+    val sections = request.sectionIds ?: catalog.sections.filter { it.isActive }.map { it.id }.toSet()
+
+    ActionGroup {
+        AppButton(variant = AppButtonVariant.QUIET, enabled = !busy, onClick = { change(defaults) }) {
+            Text(text(R.string.report_all_medications))
+        }
+        AppButton(variant = AppButtonVariant.QUIET, enabled = !busy, onClick = {
+            change(defaults.copy(statuses = setOf(AvailabilityStatus.OUT), statusMatch = ReportStatusMatch.ANY_SECTION))
+        }) { Text(text(R.string.report_shortages_any)) }
+        AppButton(variant = AppButtonVariant.QUIET, enabled = !busy, onClick = { change(defaults.copy(expiry = ReportExpiry.SOON)) }) {
+            Text(text(R.string.report_expiry_soon))
+        }
+    }
+    ReportMultiPicker(text(R.string.report_sections), sectionChoices, sections, !busy) { change(request.copy(sectionIds = it)) }
+    if (sections.isEmpty() && (ReportField.AVAILABILITY in request.options.fields ||
+            request.effectiveStatuses.isNotEmpty() || request.options.sort == ReportSort.AVAILABILITY)) {
+        FieldError(text(R.string.report_sections_required))
+    }
+    CollapsibleGroup(text(R.string.report_filters), filtersOpen, toggleFilters) {
+        FormField(text(R.string.shared_search_label), request.query, { change(request.copy(query = it)) },
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, capitalization = KeyboardCapitalization.None))
+        val categories = remember(catalog.categories) { catalog.categories.map { ReportChoice(it.id, it.nameAr) } }
+        val forms = remember(catalog.forms) { catalog.forms.map { ReportChoice(it.id, it.nameAr) } }
+        ReportMultiPicker(text(R.string.report_categories), categories, request.categoryIds, !busy, true) { change(request.copy(categoryIds = it)) }
+        ReportMultiPicker(text(R.string.report_forms), forms, request.formIds, !busy, true) { change(request.copy(formIds = it)) }
+        Text(text(R.string.report_availability_filter), style = MaterialTheme.typography.titleSmall)
+        WrappingContent {
+            AvailabilityStatus.entries.forEach { status ->
+                AppChip(status in request.statuses, enabled = !busy, onClick = {
+                    val statuses = if (status in request.statuses) request.statuses - status else request.statuses + status
+                    change(request.copy(statuses = statuses))
+                }, label = { Text(statusLabel(status, text = text)) })
+            }
+        }
+        SupportingText(text(R.string.report_empty_filter_all))
+        ChoicePicker(text(R.string.report_status_match), ReportStatusMatch.entries, request.statusMatch,
+            { text(statusMatchLabel(it)) }, enabled = !busy, itemKey = { it.name }) { change(request.copy(statusMatch = it)) }
+        ChoicePicker(text(R.string.report_expiry_filter), ReportExpiry.entries, request.expiry, { text(expiryLabel(it)) },
+            enabled = !busy, itemKey = { it.name }) { change(request.copy(expiry = it)) }
+        GregorianDateField(text(R.string.report_date_from), request.fromDate, { change(request.copy(fromDate = it)) })
+        GregorianDateField(text(R.string.report_date_through), request.throughDate, { change(request.copy(throughDate = it)) })
+        CheckChoiceRow(request.medicationIds == null, text(R.string.report_all_medications), enabled = !busy) {
+            change(request.copy(medicationIds = if (it) null else emptySet()))
+        }
+        val selectedMedications = request.medicationIds
+        if (selectedMedications != null) {
+            val medications = remember(catalog.medications) { catalog.medications.map { ReportChoice(it.id, MedicationPresentation.identity(it)) } }
+            ReportMultiPicker(text(R.string.report_medication_selection), medications, selectedMedications, !busy) {
+                change(request.copy(medicationIds = it))
+            }
+        }
+        AppButton(variant = AppButtonVariant.QUIET, enabled = !busy, onClick = { change(defaults) }) {
+            Text(text(R.string.report_reset_filters))
+        }
     }
 }

@@ -49,10 +49,12 @@ import com.aqaqeer.app.data.*
             enabled = !homeModalOpen && !dataTimesOpen,
             onClick = {
                 if (!homeModalOpen && !dataTimesOpen) openMenu()
-            }, modifier = Modifier.testTag("home_menu")) {
+            }, modifier = Modifier.testTag("home_menu"),
+            tooltip = if (drawerEligible) uiText(R.string.navigation_open_drawer_description) else uiText(R.string.navigation_settings_title)) {
             AppIcon(if (drawerEligible) UiIcon.MENU else UiIcon.SETTINGS, description = if (drawerEligible) uiText(R.string.navigation_open_drawer_description) else uiText(R.string.navigation_settings_title))
         }
-        if (!homeDestination) AppIconButton(enabled = !adminBusy, onClick = back, modifier = Modifier.testTag("back")) {
+        if (!homeDestination) AppIconButton(enabled = !adminBusy, onClick = back, modifier = Modifier.testTag("back"),
+            tooltip = uiText(R.string.navigation_back_description)) {
             AppIcon(UiIcon.BACK, description = uiText(R.string.navigation_back_description))
         }
     }, actions = {
@@ -88,10 +90,8 @@ import com.aqaqeer.app.data.*
         else -> UiIcon.PUBLISH to text(R.string.publication_toolbar_ready)
     }
     val pending = text(R.string.publication_pending_count_format, count)
-    val label = text(R.string.publication_pending_review_action) + ". " + pending
-    TooltipBox(positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text(text(R.string.publication_toolbar_pending_count_format, count) + ". " + status) } },
-        state = rememberTooltipState()) {
+    val label = text(R.string.shared_sentence_pair_format, text(R.string.publication_pending_review_action), pending)
+    AppTooltip(text(R.string.shared_sentence_pair_format, text(R.string.publication_toolbar_pending_count_format, count), status)) {
         AppButton(variant = AppButtonVariant.QUIET, enabled = enabled, onClick = review,
             contentPadding = PaddingValues(horizontal = UiSpacing.related),
             modifier = Modifier.sizeIn(minWidth = UiSpacing.touch, minHeight = UiSpacing.touch).semantics {
@@ -124,20 +124,19 @@ import com.aqaqeer.app.data.*
         ready.isDemo -> text(R.string.home_demo_data_label)
         ready.lifecycle == "LOCAL_DRAFT" -> text(R.string.publication_unpublished_local_draft_label)
         last == null -> text(R.string.home_never_refreshed_label)
-        else -> text(R.string.home_last_refresh_label) + ": " + relativeTime(last, now, text)
+        else -> text(R.string.shared_label_value_format, text(R.string.home_last_refresh_label), relativeTime(last, now, text))
     }
     val label = when {
         ready.isDemo -> text(R.string.home_demo_short_label)
         ready.lifecycle == "LOCAL_DRAFT" -> text(R.string.home_draft_short_label)
         seconds == null -> text(R.string.home_refresh_missing_short_label)
-        seconds < 0 -> "—"
+        seconds < 0 -> text(R.string.shared_empty_value_placeholder)
         else -> homeRefreshTimeLabel(requireNotNull(last), now, timezone)?.let(::bidi)
     }
-    TooltipBox(positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
-        tooltip = { PlainTooltip { Text(description) } }, state = rememberTooltipState()) {
+    AppTooltip(description) {
         Surface(onClick = showDataTimes, enabled = enabled,
             modifier = modifier.sizeIn(minWidth = UiSpacing.touch, minHeight = UiSpacing.touch).semantics {
-                contentDescription = description + ". " + text(R.string.home_data_times_description)
+                contentDescription = text(R.string.shared_sentence_pair_format, description, text(R.string.home_data_times_description))
             }, shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainerHigh,
             contentColor = MaterialTheme.colorScheme.onSurfaceVariant) {
             Box(Modifier.padding(horizontal = UiSpacing.hair), contentAlignment = Alignment.Center) {

@@ -7,7 +7,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import com.aqaqeer.app.R
 import com.aqaqeer.app.data.*
@@ -31,13 +30,10 @@ import com.aqaqeer.app.data.*
     val setGroupingEnabled = actions.setGroupingEnabled
     val setGrouping = actions.setGrouping
     val openBackup = actions.openBackup
-    val openMaintenance = actions.openMaintenance
-    val openLeave = actions.openLeave
     val changeDemoAdmin = actions.changeDemoAdmin
     val resetDemo = actions.resetDemo
     val openAbout = actions.openAbout
-    val systemDark = androidx.compose.foundation.isSystemInDarkTheme()
-    val resources = androidx.compose.ui.platform.LocalContext.current.resources
+    val swatches = rememberAccentSwatches(theme)
     LazyColumn(Modifier.fillMaxSize().testTag("settings"), contentPadding = PaddingValues(UiSpacing.page),
         verticalArrangement = Arrangement.spacedBy(UiSpacing.group)) {
         if (demo) item(key = "demo_mode") { DemoModeControls(demoAdmin, changeDemoAdmin, resetDemo) }
@@ -48,12 +44,12 @@ import com.aqaqeer.app.data.*
             }, choiceModifier = { Modifier.testTag("theme_${it.name}") })
             SettingsChoiceRows(uiText(R.string.settings_primary_accent_label), ThemeAccent.entries, accent, setAccent, {
                 uiText(when (it) {
-                    ThemeAccent.PURPLE -> R.string.settings_accent_purple_label
+                    ThemeAccent.PURPLE -> R.string.settings_accent_copper_label
                     ThemeAccent.BLUE -> R.string.settings_accent_blue_label
                     ThemeAccent.GREEN -> R.string.settings_accent_green_label
                     ThemeAccent.ROSE -> R.string.settings_accent_rose_label
                 })
-            }, swatch = { appColorScheme(theme, it, systemDark, resources).primary })
+            }, swatch = { swatches.getValue(it) })
         } }
         item { SettingsGroup(uiText(R.string.review_list_display)) {
             SettingsChoiceRows(uiText(R.string.settings_medication_sort_label), HomeSort.entries, preferences.sort, setSort, label = {

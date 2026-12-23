@@ -2,6 +2,8 @@ package com.aqaqeer.app.ui
 
 import com.aqaqeer.app.uiText
 import com.aqaqeer.app.R
+import com.aqaqeer.app.META_SEPARATOR
+import com.aqaqeer.app.joinMeta
 
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -17,14 +19,23 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.aqaqeer.app.data.*
 import java.time.LocalDate
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable internal fun HistoryScreen(ready: CatalogState.Ready?, medicationId: String?, vm: CatalogViewModel, showHijri: Boolean = false) {
+    val observed by vm.history.collectAsStateWithLifecycle()
+    HistoryContent(ready, medicationId, observed, showHijri,
+        applyFilter = vm::filterHistory, retry = vm::retryHistory, page = vm::historyPage,
+        navigate = vm::navigate)
+}
+
+/** Stateless rendering for previews; the ViewModel adapter owns history loading, filters and pagination. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable internal fun HistoryContent(ready: CatalogState.Ready?, medicationId: String?, observed: HistoryUiState,
+    showHijri: Boolean = false, applyFilter: (HistoryFilter) -> Unit = {}, retry: () -> Unit = {},
+    page: (Int) -> Unit = {}, navigate: (Route) -> Unit = {}) {
     val uiText = rememberUiText()
     if (ready == null || !ready.admin) {
         FormPage { InformationCard(uiText(R.string.navigation_history_title), uiText(R.string.history_admin_required_message)) }
         return
     }
-    val observed by vm.history.collectAsStateWithLifecycle()
     val state = observed.takeIf { it.pharmacyId == ready.catalog.pharmacy?.pharmacyId && it.medicationScope == medicationId }
         ?: HistoryUiState(request = HistoryRequest(HistoryFilter(medicationId = medicationId)), loading = true)
     val page = state.page
@@ -36,7 +47,7 @@ import java.time.LocalDate
         state = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         scroll = Modifier.verticalScroll(rememberScrollState()), maxHeight = viewportHeight(0.65f)) {
         HistoryFilters(state.request.filter, medicationId, page?.medications.orEmpty(), ready.catalog.pharmacy?.timezone ?: DEFAULT_PRESENTATION_TIMEZONE) {
-            vm.filterHistory(it)
+            applyFilter(it)
             filtersOpen = false
         }
     }
@@ -53,7 +64,7 @@ import java.time.LocalDate
                 ExpandableInformation(uiText(R.string.history_local_history_title), uiText(R.string.history_local_history_help))
                 InlineOperationStatus(state.loading, state.error)
                 if (state.error != null) {
-                    AppButton(variant = AppButtonVariant.QUIET, onClick = vm::retryHistory) {
+                    AppButton(variant = AppButtonVariant.QUIET, onClick = { retry() }) {
                         Text(uiText(R.string.history_retry_action))
                     }
                 }
@@ -73,16 +84,16 @@ import java.time.LocalDate
             }) }
             items(entries, key = { it.id }) { entry ->
                 HistoryEntryCard(entry, ready.catalog, zone.id, medicationNames = medicationNames, showHijri = showHijri,
-                    editMedication = if (ready.requiresUpdate || ready.maintenancePaused) null else ({ id -> vm.navigate(Route.EditMedication(id)) }))
+                    editMedication = if (ready.requiresUpdate || ready.maintenancePaused) null else ({ id -> navigate(Route.EditMedication(id)) }))
             }
         }
         item {
             ActionGroup {
                 AppButton(variant = AppButtonVariant.QUIET, enabled = !state.loading && state.request.page > 0,
-                    onClick = { vm.historyPage(state.request.page - 1) }) { Text(uiText(R.string.history_newer_action)) }
+                    onClick = { page(state.request.page - 1) }) { Text(uiText(R.string.history_newer_action)) }
                 Text(uiText(R.string.history_page_format, MedicationPresentation.displayDigits((state.request.page + 1).toString())))
                 AppButton(variant = AppButtonVariant.QUIET, enabled = !state.loading && page?.hasMore == true,
-                    onClick = { vm.historyPage(state.request.page + 1) }) { Text(uiText(R.string.history_older_action)) }
+                    onClick = { page(state.request.page + 1) }) { Text(uiText(R.string.history_older_action)) }
             }
         }
     }
@@ -117,7 +128,7 @@ import java.time.LocalDate
             HistoryOption("taxonomy", uiText(R.string.logic_history_taxonomy)), HistoryOption("pharmacy", uiText(R.string.logic_history_pharmacy)), HistoryOption("snapshot", uiText(R.string.logic_history_publication)),
             HistoryOption("maintenance", uiText(R.string.logic_history_maintenance))), entityType) { entityType = it }
         if (medicationScope == null) HistoryFilterPicker(uiText(R.string.history_medication_filter_label), medications, medication) { medication = it }
-        if (!valid) Text(uiText(R.string.history_date_range_error), color = MaterialTheme.colorScheme.error)
+        if (!valid) FieldError(uiText(R.string.history_date_range_error))
         ActionGroup {
             AppButton(enabled = valid, onClick = { apply(HistoryFilter(fromDate, throughDate, medicationScope ?: medication, entityType)) }) { Text(uiText(R.string.history_apply_filters_action)) }
             AppButton(variant = AppButtonVariant.QUIET, onClick = {
@@ -133,7 +144,7 @@ import java.time.LocalDate
     val all = HistoryOption("", uiText(R.string.history_all_filter_label))
     val selected = if (selectedId == null) all else values.find { it.id == selectedId } ?: HistoryOption(selectedId, uiText(R.string.history_identifier_format, selectedId))
     ChoicePicker(label, listOf(all) + values, selected, {
-        if (it.id.isEmpty()) it.name else "${bidi(it.name)} · ${bidi(it.id)}"
+        if (it.id.isEmpty()) it.name else joinMeta(META_SEPARATOR, bidi(it.name), bidi(it.id))
     }, itemKey = { it.id }) { choose(it.id.takeIf(String::isNotEmpty)) }
 }
 

@@ -1,5 +1,7 @@
 package com.aqaqeer.app.admin
 
+import com.aqaqeer.app.ARABIC_LIST_SEPARATOR
+import com.aqaqeer.app.joinMeta
 import com.aqaqeer.app.data.*
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.*
@@ -223,9 +225,9 @@ internal object CatalogEdits {
             val mine = retained(l)
             val theirs = retained(remoteRows)
             fun labels(keys: List<String>, branch: Map<String, JsonObject>) =
-                "يُحذف توفر الأقسام المستبعدة؛ الاحتفاظ بـ: " + keys.joinToString("، ") {
+                "يُحذف توفر الأقسام المستبعدة؛ الاحتفاظ بـ: " + joinMeta(ARABIC_LIST_SEPARATOR, keys.map {
                     (r[it] ?: branch.getValue(it)).getValue("nameAr").jsonPrimitive.content
-                }
+                })
             val selected = choices[choiceKey]?.let { if (it) mine else theirs }
             if (selected == null) conflicts += EditConflict(choiceKey, "عدد الأقسام بعد الدمج", "الأقسام",
                 "يلزم قسم واحد إلى خمسة أقسام؛ يمكن تعديل الأقسام محلياً قبل النشر", labels(mine, l), labels(theirs, remoteRows))

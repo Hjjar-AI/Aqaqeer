@@ -74,8 +74,8 @@ import java.time.LocalDate
     MedicationNameLines(medication.genericAr, medication.genericEn, names, prominent, query, primaryStyle,
         strength = medication.strength, titleTrailing = titleTrailing, highlightTokens = highlightTokens)
     if (medication.nameAr != null || medication.nameEn != null) {
-        val commercial = MedicationPresentation.names(medication.nameAr, medication.nameEn, names).joinToString(" · ") { it.text }
-        Text(uiText(R.string.catalog_trade_name_heading) + ": " + bidi(commercial),
+        val commercial = metaJoin(MedicationPresentation.names(medication.nameAr, medication.nameEn, names).map { it.text })
+        Text(uiText(R.string.catalog_trade_name_description_format, bidi(commercial)),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
     form?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
@@ -95,7 +95,7 @@ import java.time.LocalDate
     val presentation = availabilityBadge(status)
     AvailabilityBadge(presentation.text, presentation.tone, dense = dense, onClick = onClick,
         editable = editable, enabled = enabled, saving = saving,
-        actionDescription = "${presentation.text} · ${editLabel.orEmpty()}", actionLabel = uiText(R.string.availability_edit_action))
+        actionDescription = metaJoin(presentation.text, editLabel), actionLabel = uiText(R.string.availability_edit_action))
 }
 
 @Composable internal fun MedicationCard(row: MedicationRowUi, sectionId: String?,
@@ -125,7 +125,8 @@ import java.time.LocalDate
         onLongClick = onLongClick, hapticFeedbackEnabled = false, onLongClickLabel = if (onLongClick != null) uiText(R.string.availability_bulk_select_description) else null)
         else Modifier.toggleable(value = bulkSelected, enabled = selectionEnabled, role = Role.Checkbox,
             onValueChange = { toggleSelection() }).semantics {
-                contentDescription = uiText(R.string.availability_medication_selection_description_format, name, statusLabel(status, text = uiText)) + if (unpublished) uiText(R.string.publication_medication_unpublished_suffix) else ""
+                contentDescription = if (unpublished) uiText(R.string.availability_medication_selection_unpublished_description_format, name, statusLabel(status, text = uiText))
+                    else uiText(R.string.availability_medication_selection_description_format, name, statusLabel(status, text = uiText))
             }
     val quickEditAction = if (bulkSelected == null && onQuickEdit != null) Modifier.semantics {
         customActions = listOf(CustomAccessibilityAction(uiText(R.string.availability_edit_action)) {
@@ -164,7 +165,7 @@ import java.time.LocalDate
                 quickMenuOpen, dismissQuickMenu, chooseStatus, selectionEnabled, editableStatus, savingStatus)
 
             if (!compact && !(preferences.groupingEnabled && preferences.grouping == HomeGrouping.CATEGORY)) LabeledValue(uiText(R.string.catalog_category_label), row.category)
-            if (preferences.showOtherSectionAvailability) AvailabilityElsewhereTip(medication.id, sectionId, row.elsewhere)
+            if (preferences.showOtherSectionAvailability) AvailabilityElsewhereTip(medication.id, row.elsewhere)
         }
     }
 }

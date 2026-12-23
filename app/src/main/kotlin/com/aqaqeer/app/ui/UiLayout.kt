@@ -26,9 +26,7 @@ internal object UiSpacing {
     val section = Space.md
     val related = Space.sm
     val group = Space.xl
-    val pendingMarker = Space.sm
     val filterButton = Size.touchMin
-    val fabClearance = Size.illustrationLarge
     val tabMeasurementAllowance = related * 2
     val touch = Size.touchMin
     val listDetailBreakpoint = LayoutTokens.expandedWidth
@@ -118,3 +116,9 @@ internal val LocalFormFocus = staticCompositionLocalOf<FormFocusController?> { n
 /** Uses the actual window and font-aware scroll containers rather than a fixed pixel-height cap. */
 @Composable internal fun viewportHeight(fraction: Float = 0.85f): Dp =
     LocalLayoutMetrics.current.height * fraction
+
+/**
+ * Index of [key] in the list of keys the LazyColumn actually emits. Scroll targets read this
+ * instead of a hand-maintained ordinal so inserting or reordering items cannot mis-target.
+ */
+internal fun keyIndex(keys: List<String>, key: String): Int = keys.indexOf(key).coerceAtLeast(0)

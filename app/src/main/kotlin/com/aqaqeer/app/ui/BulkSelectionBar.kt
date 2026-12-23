@@ -34,7 +34,7 @@ import com.aqaqeer.app.data.MedicationPresentation
                     actions()
                 }
             }
-            if (!valid) Text(uiText(R.string.availability_deleted_selection_error), color = MaterialTheme.colorScheme.error)
+            if (!valid) FieldError(uiText(R.string.availability_deleted_selection_error))
             content()
         }
     }

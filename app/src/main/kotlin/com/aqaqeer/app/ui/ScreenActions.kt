@@ -83,8 +83,6 @@ internal data class SettingsCallbacks(
     val setGroupingEnabled: (Boolean) -> Unit,
     val setGrouping: (HomeGrouping) -> Unit,
     val openBackup: (() -> Unit)? = null,
-    val openMaintenance: (() -> Unit)? = null,
-    val openLeave: (() -> Unit)? = null,
     val changeDemoAdmin: (Boolean) -> Unit = {},
     val resetDemo: () -> Unit = {},
     val setOtherSectionAvailability: (Boolean) -> Unit = {},
@@ -105,8 +103,6 @@ internal class SettingsActions(private val current: State<SettingsCallbacks>) {
     val setGroupingEnabled: (Boolean) -> Unit get() = current.value.setGroupingEnabled
     val setGrouping: (HomeGrouping) -> Unit get() = current.value.setGrouping
     val openBackup: (() -> Unit)? get() = current.value.openBackup
-    val openMaintenance: (() -> Unit)? get() = current.value.openMaintenance
-    val openLeave: (() -> Unit)? get() = current.value.openLeave
     val changeDemoAdmin: (Boolean) -> Unit get() = current.value.changeDemoAdmin
     val resetDemo: () -> Unit get() = current.value.resetDemo
     val setOtherSectionAvailability: (Boolean) -> Unit get() = current.value.setOtherSectionAvailability

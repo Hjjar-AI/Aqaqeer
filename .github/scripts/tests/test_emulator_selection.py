@@ -64,7 +64,7 @@ class EmulatorSelectionTest(unittest.TestCase):
             self.assertEqual(cases, runner.select_cases(name))
             self.assertTrue(cases)
             combined.extend(case[1] for case in cases)
-        self.assertEqual(294, len(combined))
+        self.assertEqual(297, len(combined))
         self.assertEqual(len(combined), len(set(combined)))
 
     def test_recent_product_and_ui_updates_are_explicitly_selectable(self):

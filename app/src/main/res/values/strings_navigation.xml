@@ -3,7 +3,6 @@
     <string name="contact_email" translatable="false">hjjarmhmmdali@gmail.com</string>
     <string name="navigation_about_app_help" formatted="false">"لمعرفة توافر الأدوية حسب أقسام الصيدلية، والاطلاع على البيانات المحفوظة دون اتصال."</string>
     <string name="navigation_about_app_title" formatted="false">"عن عقاقير"</string>
-    <string name="navigation_about_description" formatted="false">"الإصدار والمطوّر والتواصل"</string>
     <string name="navigation_about_title" formatted="false">"حول التطبيق"</string>
     <string name="navigation_add_medication_title" formatted="false">"إضافة دواء"</string>
     <string name="navigation_admin_tools_title" formatted="false">"أدوات الإدارة"</string>
@@ -23,8 +22,6 @@
     <string name="navigation_drawer_catalog_history_heading" formatted="false">"الأدوية والسجل"</string>
     <string name="navigation_drawer_categories_heading" formatted="false">"التصنيفات"</string>
     <string name="navigation_drawer_home_label" formatted="false">"الرئيسية"</string>
-    <string name="navigation_drawer_setup_sharing_label" formatted="false">"إعداد المشاركة"</string>
-    <string name="navigation_drawer_sharing_security_heading" formatted="false">"المشاركة والحماية"</string>
     <string name="navigation_edit_medication_title" formatted="false">"تعديل الدواء"</string>
     <string name="navigation_email_app_missing_message" formatted="false">"لا يوجد تطبيق بريد. العنوان ظاهر أدناه للتواصل."</string>
     <string name="navigation_email_app_open_failed_message" formatted="false">"تعذر فتح تطبيق البريد. يمكنك استخدام العنوان الظاهر."</string>
@@ -44,6 +41,4 @@
     <string name="navigation_taxonomy_title" formatted="false">"الأقسام والتصنيفات والأشكال"</string>
     <string name="navigation_telegram_setup_title" formatted="false">"إعداد تيليغرام"</string>
     <string name="navigation_welcome_title" formatted="false">"إعداد الصيدلية"</string>
-    <string name="review_legend">دليل الحالات والعلامات</string>
-    <string name="review_legend_body">متوفر: الدواء متاح. توفر محدود: المخزون محدود. غير متوفر: يظهر مع خطوط خلفية. غير منشور: توجد تعديلات محلية. محدّث: تغير الدواء بعد جلب البيانات.</string>
 </resources>

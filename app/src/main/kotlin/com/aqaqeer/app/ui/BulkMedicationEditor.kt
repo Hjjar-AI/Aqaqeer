@@ -59,11 +59,11 @@ private data class BulkFieldOption(val value: String?, val label: String)
             if (formId != null || categoryId != null) SupportingText(uiText(R.string.availability_bulk_shared_fields_help))
         } else {
             val count = selection.medications.count(::changed)
-            Text(uiText(R.string.availability_bulk_change_count_format, MedicationPresentation.displayDigits(count.toString()), MedicationPresentation.displayDigits(selection.expected.size.toString())))
+            Text(uiText.plural(R.plurals.availability_bulk_change_count_format, selection.expected.size, MedicationPresentation.displayDigits(count.toString()), MedicationPresentation.displayDigits(selection.expected.size.toString())))
             LazyColumn(Modifier.fillMaxWidth().heightIn(max = viewportHeight() * 0.55f)) {
             items(selection.expected.keys.toList(), key = { it }) { id ->
                 val med = selectedMedications[id]
-                if (med == null) Text(uiText(R.string.logic_missing_medication) + " · " + bidi(id))
+                if (med == null) Text(metaJoin(uiText(R.string.logic_missing_medication), bidi(id)))
                 else {
                 AppDivider()
                 MedicationSummary(med, prominent = true, form = selection.formNames[med.formId])
@@ -81,10 +81,8 @@ private data class BulkFieldOption(val value: String?, val label: String)
             }
             }
         }
-        if (!contextValid && selection.medications.isNotEmpty()) Text(uiText(R.string.availability_bulk_stale_selection_error),
-            color = MaterialTheme.colorScheme.error)
-        if (preview && !fieldsValid) Text(uiText(R.string.availability_bulk_invalid_choices_error),
-            color = MaterialTheme.colorScheme.error)
+        if (!contextValid && selection.medications.isNotEmpty()) FieldError(uiText(R.string.availability_bulk_stale_selection_error))
+        if (preview && !fieldsValid) FieldError(uiText(R.string.availability_bulk_invalid_choices_error))
         InlineOperationStatus(busy, message)
         ActionGroup {
             AppButton(enabled = fieldsValid && contextValid && !busy, onClick = {

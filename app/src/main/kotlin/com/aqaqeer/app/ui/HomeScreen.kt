@@ -34,8 +34,6 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withTimeoutOrNull
 import java.time.Instant
 
-internal enum class HomeLeadingItem { BULK_HELP, OPERATION, NO_SECTION, SEARCH_SECTION, REMOVED, FIRST_REFRESH, WHATS_NEW_EMPTY, EMPTY }
-
 private class QuickStatusSave(val medicationId: String, val status: AvailabilityStatus)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalFoundationApi::class)
@@ -44,7 +42,7 @@ private class QuickStatusSave(val medicationId: String, val status: Availability
     now: Instant,
     availabilityBusy: Boolean = false,
     availabilityMessage: String? = null,
-    pageHeader: (@Composable (Set<String>) -> Unit)? = null,
+    pageHeader: (@Composable (Set<NoticeKind>) -> Unit)? = null,
     availabilitySavedId: String? = null,
     publicationBusy: Boolean = false,
     publicationBlockReason: String? = null,
@@ -73,8 +71,6 @@ private class QuickStatusSave(val medicationId: String, val status: Availability
     val onModalVisibilityChanged = actions.onModalVisibilityChanged
     val availabilityInProgress = actions.availabilityInProgress
     val canOpenHomeModal = actions.canOpenHomeModal
-    val setGroupingEnabled = actions.setGroupingEnabled
-    val setGrouping = actions.setGrouping
     val saveBulk = actions.saveBulk
     val prefillMedication = actions.prefillMedication
     val onBulkModeChanged = actions.onBulkModeChanged
@@ -245,39 +241,23 @@ private class QuickStatusSave(val medicationId: String, val status: Availability
             }
         }
         var collapsedGroups by rememberSaveable(catalog.pharmacy.pharmacyId, selected?.id, state.homePreferences.grouping) { mutableStateOf(emptyList<String>()) }
-        val leadingItems = buildList {
-            if (canEdit && selected != null && bulkMode && contextValid) add(HomeLeadingItem.BULK_HELP)
-            if (editor == null && (availabilityBusy || availabilityMessage != null)) add(HomeLeadingItem.OPERATION)
-            if (ready.needsFirstRefresh) {
-                add(HomeLeadingItem.FIRST_REFRESH)
-            } else {
-                if (selected == null) add(HomeLeadingItem.NO_SECTION)
-                if (displayed != null && searching && selected != null) add(HomeLeadingItem.SEARCH_SECTION)
-                if (showRemoved) add(HomeLeadingItem.REMOVED)
-                if (displayed != null && visible.isEmpty() && otherSectionResults.isEmpty() && !showRemoved) {
-                    if (whatsNew && projectionReady) add(HomeLeadingItem.WHATS_NEW_EMPTY)
-                    if (!whatsNew) add(HomeLeadingItem.EMPTY)
-                }
-            }
-        }
+        val leadingItems = homeLeadingItems(
+            canEdit = canEdit, hasSelected = selected != null, bulkMode = bulkMode, contextValid = contextValid,
+            editorOpen = editor != null, availabilityBusy = availabilityBusy, availabilityMessage = availabilityMessage,
+            needsFirstRefresh = ready.needsFirstRefresh, searching = searching && displayed != null,
+            showRemoved = showRemoved, hasResults = displayed != null && (visible.isNotEmpty() || otherSectionResults.isNotEmpty()),
+            whatsNew = whatsNew, projectionReady = projectionReady)
         var didScrollToHighlight by remember(catalog.pharmacy.pharmacyId, highlightedMedication) { mutableStateOf(false) }
         LaunchedEffect(highlightedMedication, projectionReady) {
             if (highlightedMedication != null && projectionReady && !didScrollToHighlight) {
-                val medicationIndex = visible.indexOfFirst { it.id == highlightedMedication }
-                if (medicationIndex >= 0) {
-                    val containing = groups.firstOrNull { group -> group.medications.any { it.id == highlightedMedication } }?.key
-                    if (containing != null) collapsedGroups = collapsedGroups - containing
-                    val groupedIndex = if (!state.homePreferences.groupingEnabled) medicationIndex else {
-                        var offset = 0
-                        for (group in groups) {
-                            val member = group.medications.indexOfFirst { it.id == highlightedMedication }
-                            if (member >= 0) { offset += member + 1; break }
-                            offset += (if (group.key in collapsedGroups) 0 else group.medications.size) + 1
-                        }
-                        offset
-                    }
+                val containing = groups.firstOrNull { group -> group.medications.any { it.id == highlightedMedication } }?.key
+                val expanded = if (containing != null) collapsedGroups - containing else collapsedGroups
+                if (containing != null) collapsedGroups = expanded
+                val targetIndex = homeGridItemIndex(leadingCount = leadingItems.size, groupingEnabled = state.homePreferences.groupingEnabled,
+                    groups = groups, visible = visible, collapsedGroups = expanded, medicationId = highlightedMedication)
+                if (targetIndex != null) {
                     didScrollToHighlight = true
-                    gridState.animateScrollToItem(leadingItems.size + groupedIndex)
+                    gridState.animateScrollToItem(targetIndex)
                 }
             }
         }
@@ -394,8 +374,8 @@ private class QuickStatusSave(val medicationId: String, val status: Availability
                 }
             }
             if (canEdit && selected != null && bulkMode && contextValid) {
-                HomeBulkBar(HomeBulkPresentation(selected.nameAr, selectedIds.size, selectionValid, availabilityBusy,
-                    if (projectionReady) projection.visible.size else 0), cancel = ::exitBulk,
+                HomeBulkBottomBar(selected, selectedIds.size, selectionValid, availabilityBusy,
+                    if (projectionReady) projection.visible.size else 0, exitBulk = ::exitBulk,
                     selectVisible = { if (projectionReady) changeBulkSelection(selectedIds + projection.visible.map { it.id }) },
                     clear = { changeBulkSelection(emptySet()) }, openEditor = { focus.clearFocus(); bulkSheetOpen = true })
                 }
@@ -405,7 +385,7 @@ private class QuickStatusSave(val medicationId: String, val status: Availability
                 reportHeight = { reportBottomHeight(it) }, search = searchControls, sections = browseHeading)
 
             if (bulkSheetOpen && canEdit && selected != null && bulkMode && contextValid) {
-                HomeBulkSheet(editor?.takeIf { it.bulk && editorCurrent }, catalog, availabilityBusy, availabilityMessage,
+                HomeBulkEditorSheet(editor?.takeIf { it.bulk && editorCurrent }, catalog, availabilityBusy, availabilityMessage,
                     availabilityInProgress, { filtersOpen }, canOpenHomeModal, saveBulk, { editor == it },
                     dismissSheet = { bulkSheetOpen = false }, exitBulk = ::exitBulk,
                     complete = selectionState::clear)
@@ -413,13 +393,6 @@ private class QuickStatusSave(val medicationId: String, val status: Availability
         }
 
     }
-}
-
-@Composable internal fun <T : Enum<T>> PreferenceChoices(title: String, choices: List<T>, selected: T,
-    tag: String, select: (T) -> Unit, label: (T) -> String) {
-    PreferenceChoiceRow(title, choices, selected, select, label,
-        modifier = Modifier.testTag("${tag}_preference"),
-        choiceModifier = { Modifier.testTag("${tag}_${it.name}") })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -434,7 +407,7 @@ private class QuickStatusSave(val medicationId: String, val status: Availability
         AppButton(variant = AppButtonVariant.SECONDARY, onClick = refresh, enabled = enabled && !state.busy, modifier = Modifier.testTag("refresh_catalog")) {
             Text(if (state.busy) uiText(R.string.home_refresh_progress) else uiText(R.string.home_refresh_action))
         }
-        state.error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.testTag("refresh_error")) }
+        state.error?.let { FieldError(it, modifier = Modifier.testTag("refresh_error")) }
     }
 }
 

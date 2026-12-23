@@ -164,8 +164,7 @@ internal class V1BackupEnvelope(private val workspace: () -> Long = {
 
     companion object {
         const val LIMIT = 67_108_864L
-        fun validatePassword(password: CharArray) { if (Character.codePointCount(password, 0, password.size) < 8 || password.any { it.isSurrogate() } && !validSurrogates(password)) throw EnvelopeException(EnvelopeError.INVALID_CREDENTIAL) }
-        private fun validSurrogates(chars: CharArray): Boolean { var i = 0; while (i < chars.size) { val c = chars[i++]; if (c.isHighSurrogate()) { if (i == chars.size || !chars[i++].isLowSurrogate()) return false } else if (c.isLowSurrogate()) return false }; return true }
+        fun validatePassword(password: CharArray) { if (!PassphraseRule.isAcceptable(password)) throw EnvelopeException(EnvelopeError.INVALID_CREDENTIAL) }
         private fun derive(password: CharArray, salt: ByteArray): ByteArray {
             validatePassword(password)
             return Pbkdf2Sha256.derive(password, salt, PasswordEnvelopeKdfV1.ITERATIONS)

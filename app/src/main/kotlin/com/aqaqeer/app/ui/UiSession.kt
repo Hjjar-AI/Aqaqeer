@@ -23,4 +23,11 @@ internal object UiSession {
 }
 
 internal val LocalNoticeScope = staticCompositionLocalOf { "preview" }
-internal data class HomeNotice(val kind: String, val text: String, val content: List<String> = listOf(text))
+/** Stable identity keys for the notices Home can raise; the wire string stays the dismissal key. */
+internal enum class NoticeKind(val key: String) {
+    UPDATE("update"), MAINTENANCE("maintenance"), RESTORE("restore"), PUBLICATION_BLOCK("publication-block"),
+    REFRESH_ERROR("refresh-error"), PUBLICATION_PROGRESS("publication-progress"), UNCERTAIN("uncertain"),
+    BACKUP("backup"), LOCAL_DRAFT("local-draft"), OFFLINE("offline"), NEVER_REFRESHED("never-refreshed"),
+    STALE("stale"), DEMO("demo"),
+}
+internal data class HomeNotice(val kind: NoticeKind, val text: String, val content: List<String> = listOf(text))

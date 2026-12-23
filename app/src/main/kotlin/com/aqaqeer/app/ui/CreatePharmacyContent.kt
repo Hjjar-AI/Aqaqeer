@@ -31,7 +31,7 @@ import kotlinx.serialization.json.*
         FormField(uiText(R.string.catalog_initial_section_name_label), section, { section = it }, submitted = formSubmitted, required = true)
         if (creating) SupportingText(uiText(R.string.catalog_creation_progress))
         else key(pinEntryVersion) {
-            SecretField(uiText(R.string.catalog_creation_admin_pin_label), pin, { pin = it }, submitted = formSubmitted, required = true, numericSecret = true, validate = FormGuidance::pin, rule = uiText(R.string.catalog_creation_admin_pin_rule), tag = uiText(R.string.catalog_admin_pin_label_with_guidance))
+            SecretField(uiText(R.string.catalog_creation_admin_pin_label), pin, { pin = it }, submitted = formSubmitted, required = true, numericSecret = true, validate = { FormGuidance.pin(it, uiText) }, rule = uiText(R.string.catalog_creation_admin_pin_rule), tag = uiText(R.string.catalog_admin_pin_label_with_guidance))
             SecretField(uiText(R.string.catalog_admin_pin_confirmation_label), confirm, { confirm = it }, submitted = formSubmitted, required = true, numericSecret = true, imeAction = ImeAction.Done, validate = {
                     if (it.map { c -> Character.digit(c, 10) } == pin.map { c -> Character.digit(c, 10) }) null
                     else uiText(R.string.catalog_admin_pin_mismatch_error)
@@ -42,8 +42,8 @@ import kotlinx.serialization.json.*
     AppButton(enabled = !creating, onClick = {
         if (vm.adminBusy.value) return@AppButton
         formSubmitted = true
-        if (name.isBlank() || section.isBlank() || FormGuidance.timezone(zone) != null ||
-            FormGuidance.pin(pin) != null || FormGuidance.pin(confirm) != null ||
+        if (name.isBlank() || section.isBlank() || FormGuidance.timezone(zone, uiText) != null ||
+            FormGuidance.pin(pin, uiText) != null || FormGuidance.pin(confirm, uiText) != null ||
             pin.map { Character.digit(it, 10) } != confirm.map { Character.digit(it, 10) }) {
             revealInvalid(); return@AppButton
         }

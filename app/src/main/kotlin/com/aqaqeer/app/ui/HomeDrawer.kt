@@ -31,9 +31,9 @@ import com.aqaqeer.app.data.*
         categories.sortedWith(compareBy<Category> { it.id == CatalogSeeds.UNCATEGORIZED_ID }
             .thenBy { normalizedName(it.nameAr) }.thenBy { it.nameAr }.thenBy { it.id })
     }
-    var categoriesOpen by rememberSaveable(pharmacy?.pharmacyId) { mutableStateOf(true) }
-    var catalogOpen by rememberSaveable(pharmacy?.pharmacyId) { mutableStateOf(false) }
-    var applicationOpen by rememberSaveable(pharmacy?.pharmacyId) { mutableStateOf(false) }
+    var categoriesOpen by rememberSaveable("drawer_categories_${pharmacy?.pharmacyId}") { mutableStateOf(true) }
+    var catalogOpen by rememberSaveable("drawer_catalog_${pharmacy?.pharmacyId}") { mutableStateOf(false) }
+    var applicationOpen by rememberSaveable("drawer_application_${pharmacy?.pharmacyId}") { mutableStateOf(false) }
     val drawerWidth = (LocalLayoutMetrics.current.width - Size.drawerOutside).coerceIn(Size.drawerMin, Size.drawerMax)
     ModalDrawerSheet(modifier = Modifier.requiredWidth(drawerWidth)) {
         Column(Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()).padding(UiSpacing.related),

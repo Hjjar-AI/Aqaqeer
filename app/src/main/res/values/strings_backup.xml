@@ -55,5 +55,4 @@
     <string name="backup_review_restore_action" formatted="false">"مراجعة الاستعادة"</string>
     <string name="backup_validate_restore_action" formatted="false">"فحص النسخة واستعادتها"</string>
     <string name="backup_verify_connection_group_action" formatted="false">"التحقق من الاتصال والمجموعة"</string>
-    <string name="review_restore_step">مراجعة الاستعادة</string>
 </resources>

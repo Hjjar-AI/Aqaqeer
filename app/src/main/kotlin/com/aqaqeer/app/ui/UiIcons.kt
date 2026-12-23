@@ -35,6 +35,7 @@ internal enum class UiIcon(val resource: Int, val intrinsicColors: Boolean = fal
     CHECK(R.drawable.ic_check), WARNING(R.drawable.ic_warning), REMOVE(R.drawable.ic_remove),
     VISIBILITY(R.drawable.ic_visibility), INFO(R.drawable.ic_info), HISTORY(R.drawable.ic_history),
     PUBLISH(R.drawable.ic_publish), BLOCKED(R.drawable.ic_blocked), ADD(R.drawable.ic_add), CALENDAR(R.drawable.ic_calendar),
+    ARROW_CHANGE(R.drawable.ic_arrow_direction), ARROW_UP(R.drawable.ic_arrow_up), ARROW_DOWN(R.drawable.ic_arrow_down),
 }
 
 @Composable internal fun AppIcon(icon: UiIcon, modifier: Modifier = Modifier, description: String? = null, size: androidx.compose.ui.unit.Dp? = null) {

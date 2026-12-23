@@ -53,7 +53,7 @@ internal val RefreshOutcome.messageResource: Int
     GroupedCard(title = text(R.string.home_first_refresh_title)) {
         SupportingText(text(if (online) R.string.home_first_refresh_help else R.string.home_first_refresh_offline_help))
         if (refresh != null) RefreshControls(state, refresh, enabled = online)
-        else state.error?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+        else state.error?.let { FieldError(it) }
     }
 }
 

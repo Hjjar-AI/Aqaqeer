@@ -16,7 +16,15 @@ import com.aqaqeer.app.data.*
 import kotlinx.serialization.json.*
 
 @Composable internal fun PublicationReviewScreen(ready: CatalogState.Ready, vm: CatalogViewModel,
-    busy: Boolean, message: String?, sharing: SharingStatus, pending: List<PendingOperation>) {
+    busy: Boolean, message: String?, sharing: SharingStatus, pending: List<PendingOperation>) =
+    PublicationReviewContent(ready, busy, message, sharing, pending,
+        publish = { choices, recoverPin -> vm.publish(choices, recoverPin = recoverPin) },
+        navigate = vm::navigate)
+
+/** Stateless rendering for previews; the ViewModel adapter owns publication and navigation. */
+@Composable internal fun PublicationReviewContent(ready: CatalogState.Ready,
+    busy: Boolean, message: String?, sharing: SharingStatus, pending: List<PendingOperation>,
+    publish: (Map<String, Boolean>, Boolean) -> Unit = { _, _ -> }, navigate: (Route) -> Unit = {}) {
     val uiText = rememberUiText()
     val catalog = ready.catalog
 
@@ -37,11 +45,11 @@ import kotlinx.serialization.json.*
                 OperationStatus(busy || sharing.busy, message, sharing.message)
                 if (ready.maintenancePaused) {
                     NoticeStrip(Notice(uiText(R.string.publication_maintenance_block_message), NoticeSeverity.WARNING,
-                        uiText(R.string.maintenance_review_first_action), { vm.navigate(Route.Maintenance) }))
+                        uiText(R.string.maintenance_review_first_action), { navigate(Route.Maintenance) }))
                 }
                 if (ready.restorePaused) {
                     NoticeStrip(Notice(uiText(R.string.publication_restore_review_block_message), NoticeSeverity.WARNING,
-                        uiText(R.string.backup_complete_restore_review_action), { vm.navigate(Route.Backup) }))
+                        uiText(R.string.backup_complete_restore_review_action), { navigate(Route.Backup) }))
                 }
             }
         }
@@ -54,10 +62,10 @@ import kotlinx.serialization.json.*
                     if (ready.isDemo) SupportingText(uiText(R.string.review_demo_local_only))
                     AppButton(enabled = canPublish &&
                         (ready.pendingCount > 0 || ready.uncertain || ready.lifecycle == "LOCAL_DRAFT"),
-                        onClick = { vm.publish(choices) }) { Text(uiText(R.string.publication_publish_verify_action)) }
+                        onClick = { publish(choices, false) }) { Text(uiText(R.string.publication_publish_verify_action)) }
                 }
                 if (!ready.isDemo && ready.lifecycle == "SHARED") {
-                    PinRecoveryAction(enabled = canPublish, recover = { vm.publish(choices, recoverPin = true) })
+                    PinRecoveryAction(enabled = canPublish, recover = { publish(choices, true) })
                 }
             }
         }

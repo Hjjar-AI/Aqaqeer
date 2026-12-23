@@ -75,4 +75,21 @@ class UiGuidanceTest {
         assertNull(FormGuidance.group(Long.MIN_VALUE.toString()))
         listOf("0", "42", "", "-999999999999999999999").forEach { assertNotNull(FormGuidance.group(it)) }
     }
+    @Test fun guidanceOverloadsReadThroughAnExplicitUiText() {
+        val resources = mockk<Resources>()
+        every { resources.getString(any()) } returns "explicit-hint"
+        every { resources.getQuantityString(any(), any()) } returns "explicit-plural"
+        val text = UiText(resources)
+        assertEquals("explicit-hint", FormGuidance.pin("12a", text))
+        assertEquals("explicit-hint", FormGuidance.timezone("missing/zone", text))
+        assertEquals("explicit-hint", FormGuidance.date("2025-02-29", text))
+        assertEquals("explicit-hint", FormGuidance.threshold("-1", text))
+        assertEquals("explicit-hint", FormGuidance.group("0", text))
+        assertNull(FormGuidance.pin("123456", text))
+        assertNull(FormGuidance.timezone("Asia/Damascus", text))
+        assertNull(FormGuidance.date("2024-02-29", text))
+        assertNull(FormGuidance.threshold("3", text))
+        assertNull(FormGuidance.group((-5).toString(), text))
+        assertEquals("explicit-plural", text.plural(R.plurals.logic_reader_refresh_cooldown, 7, "٧"))
+    }
 }

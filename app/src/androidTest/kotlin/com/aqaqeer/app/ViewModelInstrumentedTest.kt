@@ -988,8 +988,8 @@ class ViewModelInstrumentedTest {
     }
     private var taxonomyType = R.string.catalog_entity_section_label
     private fun chooseType(label: Int) {
-        compose.onNodeWithText(uiText(R.string.catalog_taxonomy_type_label)).performScrollTo().performClick()
-        compose.onNodeWithText(uiText(label)).performClick()
+        // Type selection is inline segmented tabs now (no dialog picker): click the tab directly.
+        compose.onNodeWithText(uiText(label)).performScrollTo().performClick()
         taxonomyType = label
     }
     private fun row(name: String): SemanticsNodeInteraction {
