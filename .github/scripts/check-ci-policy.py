@@ -335,7 +335,7 @@ def check(path):
                     if guarded and step.get('if') != "${{ steps.selection.outputs.has_checks == 'true' }}":
                         problem(name, 'empty emulator batches must skip Android tooling and device setup')
             if path.name == 'emulator.yml' and name == 'emulator':
-                expected_guard = "${{ inputs.demo_checks && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}"
+                expected_guard = "${{ inputs.demo_checks && github.event.repository.private == false && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || inputs.allow_non_default_ref) }}"
                 dispatch = triggers.get('workflow_dispatch', {})
                 inputs = dispatch.get('inputs', {}) if isinstance(dispatch, dict) else {}
                 if inputs.get('demo_retry_methods') != {
@@ -343,8 +343,13 @@ def check(path):
                     'type': 'string', 'required': False, 'default': '',
                 } or job.get('env', {}).get('CI_DEMO_RETRY_METHODS') != '${{ inputs.demo_retry_methods }}':
                     problem(name, 'demo retries must retain the exact optional allowlist input and environment')
+                if inputs.get('allow_non_default_ref') != {
+                    'description': 'Options: false = run only from the default branch (Final); true = also allow this manual dispatch from a non-default branch. Default: false. Cache saves remain default-branch-only.',
+                    'type': 'boolean', 'default': False,
+                }:
+                    problem(name, 'non-default emulator dispatch must be explicit opt-in defaulting to false')
             if path.name == 'emulator.yml' and name == 'standard-functional':
-                expected_guard = "${{ !cancelled() && inputs.standard_functional && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}"
+                expected_guard = "${{ !cancelled() && inputs.standard_functional && github.event.repository.private == false && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || inputs.allow_non_default_ref) }}"
                 dispatch = triggers.get('workflow_dispatch', {})
                 inputs = dispatch.get('inputs', {}) if isinstance(dispatch, dict) else {}
                 if inputs.get('standard_functional') != {
@@ -357,7 +362,7 @@ def check(path):
                 } or job.get('env', {}).get('CI_STANDARD_BATCHES') != '${{ inputs.standard_batches }}' or job.get('needs') != 'emulator':
                     problem(name, 'standard functional checks must be opt-in and wait for the demo emulators')
             if path.name == 'emulator.yml' and name == 'android6':
-                expected_guard = "${{ (inputs.android6_checks || inputs.android7_boundary) && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}"
+                expected_guard = "${{ (inputs.android6_checks || inputs.android7_boundary) && github.event.repository.private == false && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || inputs.allow_non_default_ref) }}"
                 inputs = triggers['workflow_dispatch']['inputs']
                 if inputs.get('android6_checks') != {
                     'description': 'Options: false = omit Android 6 checks; true = run the focused offline Standard and Demo profiles on API 23. Default: true.',

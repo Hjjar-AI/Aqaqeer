@@ -3,6 +3,10 @@ name: 07 - Verify - Emulator with visual evidence
 on:
   workflow_dispatch:
     inputs:
+      allow_non_default_ref:
+        description: "Options: false = run only from the default branch (Final); true = also allow this manual dispatch from a non-default branch. Default: false. Cache saves remain default-branch-only."
+        type: boolean
+        default: false
       demo_checks:
         description: "Options: true = run demo checks on API 29 and 35; false = skip demo checks for a targeted standard retry. Default: true."
         type: boolean
@@ -62,7 +66,7 @@ jobs:
     env:
       CI_DEMO_RETRY_METHODS: ${{ inputs.demo_retry_methods }}
     # Standard public-repository runners only; never select a paid larger runner.
-    if: ${{ inputs.demo_checks && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    if: ${{ inputs.demo_checks && github.event.repository.private == false && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || inputs.allow_non_default_ref) }}
     runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
@@ -160,7 +164,7 @@ jobs:
     # Wait for the demo matrix so only one emulator runs at a time. Demo failures do not mask this selection.
     needs: emulator
     # Standard public-repository runners only; never select a paid larger runner.
-    if: ${{ !cancelled() && inputs.standard_functional && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    if: ${{ !cancelled() && inputs.standard_functional && github.event.repository.private == false && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || inputs.allow_non_default_ref) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
@@ -241,7 +245,7 @@ jobs:
 
   android6:
     name: Android ${{ inputs.android7_boundary && '7' || '6' }} ${{ matrix.suite }} preview checks
-    if: ${{ (inputs.android6_checks || inputs.android7_boundary) && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}
+    if: ${{ (inputs.android6_checks || inputs.android7_boundary) && github.event.repository.private == false && (github.ref == format('refs/heads/{0}', github.event.repository.default_branch) || inputs.allow_non_default_ref) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 45
     strategy:
