@@ -203,7 +203,7 @@ Targeted Demo retry (29/35): `android6_checks=false`, `demo_checks=true`, `stand
 
 [Catalog UX selection](test-coverage.md#catalog-ux-acceptance-automation): 17 Standard API 35 + 3 large-text Demo theme cases per API 29/35. Download both Demo artifacts to review removed-medication card + full-list dialog.
 
-02/03/04/05/07/12 use `.github/scripts/run-gradle-ci.py` (original task args). 12: 600s/invocation incl. retry waits; second config-cache invocation still checked for reuse. CodeQL keeps `--no-build-cache --rerun-tasks`. Packaging 06/08/10/11 set `AQAQEER_CI_RETRY_LOG`: wrapper reserves code once, helper `--command` mode reuses the fully constructed Java command (incl. code); exhausted retries + new dispatch reserve normally. Local/Windows unchanged. Dependency-only HTTP 429: ≤3 attempts, 120s/240s waits. Kotlin-Compose-plugin-marker-only failure before any task: 1 retry after 30s. Compiler/assertion/mixed/signal failures stop immediately. Full log retained; `*.attempt-N.log` per attempt (1-day diagnostics). No repo/version/cache changes, no instrumentation reruns, no counter overrides. 03's standard-unit job first runs six mocked retry-boundary methods in `.github/scripts/tests/test_gradle_ci.py` (no Gradle/network; authoring ≠ execution result).
+02/03/04/05/07/12 use `.github/scripts/run-gradle-ci.py` (original task args). 12: 600s/invocation incl. retry waits; second config-cache invocation still checked for reuse. CodeQL keeps `--no-build-cache --rerun-tasks`. Packaging 06/08/10/11 set `AQAQEER_CI_RETRY_LOG`: wrapper reserves code once, helper `--command` mode reuses the fully constructed Java command (incl. code); exhausted retries + new dispatch reserve normally. Local/Windows unchanged. Dependency-only HTTP 429: ≤3 attempts, 120s/240s waits. Kotlin-Compose-plugin-marker-only failure before any task: 1 retry after 30s. Compiler/assertion/mixed/signal failures stop immediately. Full log retained; `*.attempt-N.log` per attempt (1-day diagnostics). On a final failure the helper also republishes a bounded excerpt as check annotations (≤9 file/line annotations + 1 grouped annotation with the first 120 matched compiler/failure lines), readable via the Checks API when raw logs/artifacts cannot be downloaded. No repo/version/cache changes, no instrumentation reruns, no counter overrides. 03's standard-unit job first runs six mocked retry-boundary methods in `.github/scripts/tests/test_gradle_ci.py` (no Gradle/network; authoring ≠ execution result).
 
 Emulator 07/08/16 cache system-image packages via `.github/actions/cache-system-image`; AVDs recreated every run. [Cache scope/refresh/limits](ci-free-tier.md). Cache setup launches nothing, installs no SDK.
 
@@ -231,6 +231,14 @@ gh run download RUN_ID --dir ./ci-output/downloads
 ```
 
 Use real workflow filename + run ID. Logs may exist without artifact upload. Inspect before sharing; ignored `ci-output/` holds public diagnostics only. No background monitoring.
+
+If raw-log/artifact downloads fail, final Gradle failures are also available as check annotations (see retry-helper paragraph above):
+
+```sh
+gh run view RUN_ID --json jobs --jq '.jobs[] | [.databaseId, .name, .conclusion] | @tsv'
+gh api --paginate repos/Hjjar-AI/Aqaqeer/check-runs/CHECK_RUN_ID/annotations \
+  --jq '.[] | [.path, (.start_line // ""), .title, .message] | @tsv'
+```
 
 ## Isolated verification tools
 

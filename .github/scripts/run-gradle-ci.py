@@ -2,6 +2,9 @@
 
 No task selection, cache replacement, version reservation or workflow dispatch occurs here.
 Keep every attempt in the diagnostics directory; compiler/test failures stop immediately.
+On a final failure, republish a bounded compiler/failure excerpt as GitHub
+annotations so it remains readable through the Checks API even when the raw
+job log or diagnostics artifact cannot be downloaded.
 """
 
 import argparse
@@ -14,6 +17,128 @@ import threading
 
 
 ROOT = Path(__file__).resolve().parents[2]
+
+_MAX_ANNOTATION_LINES = 120
+_MAX_INDIVIDUAL_ANNOTATIONS = 9
+_MAX_ANNOTATION_LINE_LENGTH = 300
+_ANSI_ESCAPE = re.compile(r'\x1b\[[0-9;]*m')
+_KOTLIN_ERROR = re.compile(
+    r'^e:\s+(?:file://)?(?P<path>\S+?\.kt):(?P<line>\d+)(?::(?P<column>\d+))?'
+    r'\s+(?P<message>.*)$'
+)
+_JAVA_ERROR = re.compile(
+    r'^(?P<path>\S+?\.(?:java|kt)):(?P<line>\d+)(?::(?P<column>\d+))?'
+    r':\s*(?:error:\s*)?(?P<message>.*)$'
+)
+_GENERIC_FAILURE = re.compile(
+    r'^(?:FAILURE:|Execution failed for task\b|\* What went wrong:'
+    r'|e:\s+|.*>\s+Task\s+:\S+\s+FAILED$'
+    r'|.*>\s+(?:Compilation error|Kotlin compiler error)\b'
+    r'|There were failing tests$'
+    r'|\d+\s+tests?\s+completed,.*\bfailed\b.*)',
+    re.I,
+)
+_SECRET_PATTERNS = (
+    re.compile(r'(?i)\b(authorization\s*:\s*(?:bearer|token)\s+)\S+'),
+    re.compile(r'\b(?:ghp|github_pat)_[A-Za-z0-9_]+'),
+    re.compile(r'(?i)\b(password|passwd|secret|token|api[_-]?key)\s*=\s*[^\s,;]+'),
+)
+
+
+def _workflow_data(value):
+    return value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+
+
+def _workflow_property(value):
+    return _workflow_data(value).replace(':', '%3A').replace(',', '%2C')
+
+
+def _redact(text):
+    for pattern in _SECRET_PATTERNS:
+        text = pattern.sub(lambda match: f'{match.group(1)}<redacted>' if match.groups() else '<redacted>', text)
+    return text
+
+
+def _annotation_path(raw_path):
+    path = Path(raw_path)
+    if not path.is_absolute():
+        return path.as_posix().removeprefix('./')
+    try:
+        return path.relative_to(ROOT).as_posix()
+    except ValueError:
+        parts = path.parts
+        aqaqeer_indexes = [index for index, part in enumerate(parts) if part == 'Aqaqeer']
+        if aqaqeer_indexes:
+            return Path(*parts[aqaqeer_indexes[-1] + 1:]).as_posix()
+        return path.name
+
+
+def _failure_matches(output):
+    matches = []
+    seen = set()
+    matched_count = 0
+    for raw_line in output.splitlines():
+        line = _ANSI_ESCAPE.sub('', raw_line).strip()
+        if not line:
+            continue
+        match = _KOTLIN_ERROR.match(line) or _JAVA_ERROR.match(line)
+        if match:
+            data = match.groupdict()
+            relative_path = _annotation_path(data['path'])
+            location = relative_path
+            properties = [f"file={_workflow_property(relative_path)}"]
+            if data.get('line'):
+                location += f":{data['line']}"
+                properties.append(f"line={data['line']}")
+            if data.get('column'):
+                location += f":{data['column']}"
+                properties.append(f"col={data['column']}")
+            message = ' '.join((data.get('message') or '').split())[:500]
+            display = f"{location} {message}".strip()
+            kind = 'compiler'
+        elif _GENERIC_FAILURE.match(line):
+            properties = []
+            message = ' '.join(line.split())[:500]
+            display = message
+            kind = 'generic'
+        else:
+            continue
+        matched_count += 1
+        display = _redact(display)[:_MAX_ANNOTATION_LINE_LENGTH]
+        if display in seen:
+            continue
+        seen.add(display)
+        if len(matches) < _MAX_ANNOTATION_LINES:
+            matches.append((kind, properties, _redact(message), display))
+    return matches, matched_count
+
+
+def emit_failure_annotations(output, source_name):
+    """Publish bounded final-failure excerpts through workflow-command annotations."""
+    matches, matched_count = _failure_matches(output)
+    individual = [match for match in matches if match[0] == 'compiler'][:_MAX_INDIVIDUAL_ANNOTATIONS]
+    if not individual:
+        individual = matches[:_MAX_INDIVIDUAL_ANNOTATIONS]
+    for _, properties, message, _ in individual:
+        suffix = f" {','.join(properties)}" if properties else ''
+        print(f'::error{suffix}::{_workflow_data(message)}', flush=True)
+    if matches:
+        heading = (
+            f'Gradle failure excerpt from {source_name} '
+            f'(first {len(matches)} of {matched_count} matched lines):'
+        )
+        excerpt = '\n'.join([heading, *(match[3] for match in matches),
+                             'Full log remains in the job diagnostics artifact.'])
+    else:
+        excerpt = (
+            f'Gradle failed in {source_name}, but no compiler/failure lines were matched. '
+            'Inspect the full log in the job diagnostics artifact.'
+        )
+    print(
+        f"::error title={_workflow_property('Gradle failure excerpt')}"
+        f"::{_workflow_data(excerpt)}",
+        flush=True,
+    )
 
 
 def dependency_rate_limit(output):
@@ -94,19 +219,20 @@ def main():
             combined.flush()
             if status == 0:
                 return 0
-            if status < 0 or attempt == 3:
+            output = attempt_log.read_text(encoding='utf-8', errors='replace')
+            retry_reason = None
+            delay = 0
+            if status > 0 and attempt < 3:
+                if dependency_rate_limit(output):
+                    retry_reason = 'dependency HTTP 429'
+                    delay = 120 * attempt
+                elif attempt == 1 and compose_plugin_resolution_failure(output):
+                    retry_reason = 'Kotlin Compose plugin resolution failed before tasks'
+                    delay = 30
+            if retry_reason is None or (deadline and time.monotonic() + delay >= deadline):
+                emit_failure_annotations(output, attempt_log.name)
                 return status if status > 0 else 128 - status
-            output = attempt_log.read_text(encoding='utf-8')
-            if dependency_rate_limit(output):
-                delay = 120 * attempt
-                reason = 'dependency HTTP 429'
-            elif attempt == 1 and compose_plugin_resolution_failure(output):
-                delay = 30
-                reason = 'Kotlin Compose plugin resolution failed before tasks'
-            else:
-                return status
-            if deadline and time.monotonic() + delay >= deadline:
-                return status
+            reason = retry_reason
             message = f'CI: {reason}; retry {attempt + 1}/3 after {delay}s.\n'
             print(message, end='', flush=True)
             combined.write(message)
