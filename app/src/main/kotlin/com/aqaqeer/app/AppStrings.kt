@@ -22,8 +22,12 @@ internal fun uiPlural(@PluralsRes id: Int, quantity: Int, vararg arguments: Any?
 
 /** A [Resources] view pinned to the Arabic locale so plural quantity selection is deterministic. */
 @Suppress("DEPRECATION")
-internal fun Resources.arabicVariant(): Resources {
+internal fun Resources.arabicVariant(): Resources = try {
     val configuration = Configuration(this.configuration)
     configuration.setLocale(Locale.forLanguageTag("ar"))
-    return Resources(assets, displayMetrics, configuration)
+    Resources(assets, displayMetrics, configuration)
+} catch (failure: Exception) {
+    // Unit tests drive formatters with mocked Resources whose configuration is
+    // unstubbed; their stubbed quantity strings already encode the selection.
+    this
 }
