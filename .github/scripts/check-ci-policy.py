@@ -275,7 +275,7 @@ def check(path):
         if not isinstance(jobs, dict) or not jobs:
             return errors + ['nonempty jobs mapping required']
         expected_jobs = {
-            'android.yml': {'reserve', 'build-debug', 'sign-debug'},
+            'android.yml': {'reserve', 'build-debug', 'sign-debug', 'branch-preview'},
             'publish-debug.yml': {'reserve', 'build-debug', 'sign-debug', 'publish'},
             'publish-release.yml': {'reserve', 'build', 'publish'},
         }
@@ -407,6 +407,15 @@ def check(path):
                     'api': "${{ fromJSON(inputs.android6_startup && '[35,23]' || '[35]') }}",
                 }} or job.get('env', {}).get('CI_SMOKE_API') != '${{ matrix.api }}':
                     problem(name, 'release startup must default to both serialized API 35 and 23 runs')
+            if path.name == 'android.yml' and name == 'branch-preview':
+                expected_guard = "${{ inputs.branch_preview && github.event.repository.private == false && github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}"
+                dispatch = triggers.get('workflow_dispatch', {})
+                inputs = dispatch.get('inputs', {}) if isinstance(dispatch, dict) else {}
+                if inputs.get('branch_preview') != {
+                    'description': 'Options: false = use the normal reserved/signed build (default branch only); true = build an ephemeral branch-preview APK from a non-default ref with a fake static version code, no reservation or shared signing. Default: false.',
+                    'type': 'boolean', 'default': False,
+                }:
+                    problem(name, 'branch preview must be explicit opt-in defaulting to false')
             if job.get('if') != expected_guard:
                 problem(name, 'exact public/default-branch guard required')
             if job.get('runs-on') != 'ubuntu-24.04':
@@ -521,6 +530,19 @@ def check(path):
                 expected_matrix = "${{ fromJSON(inputs.flavor == 'both' && '[\"standard\",\"demo\"]' || format('[\"{0}\"]', inputs.flavor)) }}"
                 if job.get('strategy') != {'fail-fast': False, 'max-parallel': 1, 'matrix': {'flavor': expected_matrix}}:
                     problem(name, 'both flavors must use independent, serialized matrix jobs without fail-fast')
+            if path.name == 'android.yml' and name == 'branch-preview':
+                if job.get('needs') is not None or job.get('environment') is not None:
+                    problem(name, 'branch preview must not depend on reservation or signing')
+                steps = job.get('steps', [])
+                commands = [step for step in steps if isinstance(step, dict) and step.get('id') == 'build-preview']
+                if (len(commands) != 1
+                        or commands[0].get('env', {}).get('AQAQEER_MIN_BUILD_CODE') != '2000000001'
+                        or 'tools/build_debug.py' not in commands[0].get('run', '')
+                        or 'ci-output/branch-preview/gradle-build.log' not in commands[0].get('run', '')):
+                    problem(name, 'branch preview must use the shared single-flavor selector with the fake static floor')
+                preview_matrix = "${{ fromJSON(inputs.flavor == 'both' && '[\"standard\",\"demo\"]' || format('[\"{0}\"]', inputs.flavor)) }}"
+                if job.get('strategy') != {'fail-fast': False, 'max-parallel': 1, 'matrix': {'flavor': preview_matrix}}:
+                    problem(name, 'branch preview flavors must be independent, serialized matrix jobs without fail-fast')
             if cleanup:
                 steps = job.get('steps', [])
                 checkouts = [step for step in steps if isinstance(step, dict)

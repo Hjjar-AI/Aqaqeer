@@ -12,6 +12,10 @@ on:
           - standard
           - demo
           - both
+      branch_preview:
+        description: "Options: false = use the normal reserved/signed build (default branch only); true = build an ephemeral branch-preview APK from a non-default ref with a fake static version code, no reservation or shared signing. Default: false."
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -154,5 +158,65 @@ jobs:
         with:
           name: debug-release-${{ matrix.flavor }}-${{ github.run_id }}
           path: release-files/${{ matrix.flavor }}/
+          retention-days: 1
+          if-no-files-found: error
+
+  branch-preview:
+    name: Branch preview ${{ matrix.flavor }} debug APK
+    if: ${{ inputs.branch_preview && github.event.repository.private == false && github.ref != format('refs/heads/{0}', github.event.repository.default_branch) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      max-parallel: 1
+      matrix:
+        flavor: ${{ fromJSON(inputs.flavor == 'both' && '["standard","demo"]' || format('["{0}"]', inputs.flavor)) }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Prepare diagnostics
+        run: mkdir -p ci-output/branch-preview ci-output/build
+      - name: Set up Android tooling
+        uses: ./.github/actions/setup-android
+        with:
+          diagnostics-directory: ci-output/branch-preview
+      # Ephemeral preview only: fresh-runner counter + fake-static floor; no shared reservation or signing environment.
+      - name: Build branch preview APK
+        id: build-preview
+        shell: bash
+        env:
+          CI_BUILD_FLAVOR: ${{ matrix.flavor }}
+          AQAQEER_MIN_BUILD_CODE: '2000000001'
+          AQAQEER_CI_RETRY_LOG: ci-output/branch-preview/gradle-build-retry.log
+        run: |
+          set -euo pipefail
+          python3 tools/build_debug.py "$CI_BUILD_FLAVOR" --no-export \
+            2>&1 | tee ci-output/branch-preview/gradle-build.log
+      - name: Write build summary and APK checksums
+        if: ${{ !cancelled() }}
+        env:
+          CI_JOB_STATUS: ${{ job.status }}
+          CI_COMMAND_OUTCOME: ${{ steps.build-preview.outcome }}
+          CI_BUILD_FLAVOR: ${{ matrix.flavor }}
+        run: |
+          python3 .github/scripts/ci-summary.py build
+          cat >> "$GITHUB_STEP_SUMMARY" <<'EOF'
+          ### Branch preview build
+
+          - Fake static versionCode: `2000000001` (versionName `0.0.2000000001`); no shared reservation consumed
+          - Ephemeral AGP debug certificate: uninstall before installing a different branch build
+          - Test-only: do not distribute or use for update/signing continuity checks
+          EOF
+      - name: Retain branch preview APK and diagnostics
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: branch-debug-${{ matrix.flavor }}-${{ github.run_number }}-${{ github.run_attempt }}
+          path: |
+            app/build/outputs/apk/${{ matrix.flavor }}/debug/*.apk
+            ci-output/branch-preview/
+            ci-output/build/
           retention-days: 1
           if-no-files-found: error
