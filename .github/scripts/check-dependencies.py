@@ -68,6 +68,20 @@ def scan(packages, request):
     return {key: sorted(ids) for key, ids in sorted(findings.items())}
 
 
+def _emit_vulnerability_annotation(active):
+    """Publish one bounded grouped check annotation (Checks API readable)."""
+    def escape(value):
+        return value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+
+    total = sum(len(ids) for ids in active.values())
+    lines = [f'Unexcepted OSV advisories: {total} across {len(active)} coordinate(s). '
+             'Full review in ci-output/dependencies/results.md (diagnostics artifact).']
+    lines += [f'{coordinate}: {", ".join(ids)}' for coordinate, ids in list(active.items())[:30]]
+    if len(active) > 30:
+        lines.append(f'… and {len(active) - 30} more coordinate(s) (see diagnostics artifact).')
+    print(f'::error title=Dependency vulnerabilities::{escape(chr(10).join(lines))}')
+
+
 def main():
     directory = Path('ci-output/dependencies')
     lines = ['## Dependency vulnerability review', '']
@@ -108,6 +122,7 @@ def main():
         lines += ['', 'Unexcepted advisories fail this check; exceptions require a reason and a future expiry. Dependency pins are unchanged.',
                   'No advisory match is not proof of safety. Embedded native component versions, non-Maven build tooling and unreported vulnerabilities remain outside this coordinate scan.']
         if active:
+            _emit_vulnerability_annotation(active)
             raise SystemExit(1)
     except Exception:
         lines.append('Review incomplete: inventory/resolution/OSV access failed; this is not a clean scan.')
