@@ -24,7 +24,7 @@ class BrowseFilterStateTest {
     }
 
     @Test fun savedInitialValuesAreHonored(): Unit = runTest {
-        val handle = SavedStateHandle(mapOf(
+        val handle = SavedStateHandle(mutableMapOf(
             "query" to "seed",
             "statuses" to arrayListOf("LOW"),
             "extraFilters" to arrayListOf("unpublished"),
@@ -127,5 +127,23 @@ class BrowseFilterStateTest {
         state.clearFilters()
         testScheduler.runCurrent()
         assertFalse(seen.last().filters.hasAny)
+    }
+
+    @Test fun togglesSurviveRecreationFromSameHandle(): Unit = runTest {
+        val handle = SavedStateHandle()
+        val first = BrowseFilterState(handle)
+        first.setQuery("abc")
+        first.toggleStatus(AvailabilityStatus.OUT)
+        first.toggleCategory("cat-9")
+        first.toggleExtraFilter("expiry")
+        // A fresh delegate over the same handle (process-death restore) sees the same inputs.
+        val restored = BrowseFilterState(handle)
+        val seen = mutableListOf<BrowseSnapshots>()
+        backgroundScope.launch { restored.browsing.collect { seen += it } }
+        testScheduler.advanceTimeBy(250)
+        assertEquals("abc", seen.last().appliedQuery)
+        assertEquals(setOf(AvailabilityStatus.OUT), seen.last().filters.statuses)
+        assertEquals(setOf("cat-9"), seen.last().filters.categoryIds)
+        assertTrue(seen.last().filters.expiringSoon)
     }
 }

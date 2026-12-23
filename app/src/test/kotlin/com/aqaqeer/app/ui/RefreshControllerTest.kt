@@ -171,4 +171,25 @@ class RefreshControllerTest {
         testScheduler.advanceUntilIdle()
         coVerify(exactly = 1) { repo.refresh() }
     }
+
+    @Test fun manualRefreshWhileAdminBusyReportsBusy(): Unit = runTest {
+        val repo = mockk<SnapshotRefreshRepository>()
+        val feedback = MutableStateFlow<UiFeedback?>(null)
+        controller(this, repo, catalog = { ready() }, adminBusy = { true },
+            feedback = feedback).refreshCatalog()
+        testScheduler.advanceUntilIdle()
+        assertEquals("busy-stub", feedback.value?.message)
+        assertEquals("home", feedback.value?.route)
+        coVerify(exactly = 0) { repo.refresh() }
+    }
+
+    @Test fun manualReaderRefreshAppliesUnchangedFeedback(): Unit = runTest {
+        val repo = mockk<SnapshotRefreshRepository>()
+        coEvery { repo.refreshReader(any(), any()) } returns RefreshOutcome.UNCHANGED
+        val feedback = MutableStateFlow<UiFeedback?>(null)
+        controller(this, repo, catalog = { ready(admin = false) }, feedback = feedback).refreshCatalog()
+        testScheduler.advanceUntilIdle()
+        assertEquals("current-stub", feedback.value?.message)
+        coVerify(exactly = 1) { repo.refreshReader(any(), any()) }
+    }
 }
