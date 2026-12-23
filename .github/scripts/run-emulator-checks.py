@@ -372,6 +372,8 @@ UI_CASES = (
     ('ui-segmented-tabs-selected', 'SegmentedTabsUiTest#selectedTabIsExposedAsSelected', False),
     ('ui-segmented-tabs-click', 'SegmentedTabsUiTest#clickingUnselectedTabReportsAndMovesSelection', False),
     ('ui-segmented-tabs-disabled', 'SegmentedTabsUiTest#disabledTabsExposeNoClickAction', False),
+    ('ui-segmented-tabs-scrollable', 'SegmentedTabsUiTest#selectedTabStaysSelectedInScrollableRow', False),
+    ('ui-viewmodel-cooldown-plurals', 'ViewModelInstrumentedTest#readerCooldownPluralUsesArabicQuantityForms', False),
 )
 
 STANDARD_BATCHES = {'standard': STANDARD_CASES, 'storage': STORAGE_CASES,
@@ -444,6 +446,11 @@ def select_cases(suite, methods=''):
     all_cases = DEMO_CASES if suite == 'demo' else tuple(case for batch in STANDARD_BATCHES.values() for case in batch)
     cases = DEMO_CASES if suite == 'demo' else STANDARD_BATCHES[suite]
     return filter_retry_cases(cases, all_cases, methods)
+
+
+def batch_selected(suite, batches):
+    """CI_STANDARD_BATCHES unset/all selects every standard batch; otherwise only the named suite."""
+    return batches in ('', 'all') or batches == suite
 
 
 def filter_retry_cases(cases, all_cases, methods):
@@ -836,6 +843,9 @@ def main():
     exchange_only = os.environ.get('CI_ANDROID6_EXCHANGE_ONLY', 'false')
     if exchange_only not in ('true', 'false') or (exchange_only == 'true' and phase == 'none'):
         parser.error('CI_ANDROID6_EXCHANGE_ONLY must be false or true with a Standard backup exchange phase')
+    batches = os.environ.get('CI_STANDARD_BATCHES', 'all')
+    if batches not in ('all', 'standard', 'storage', 'sharing', 'ui'):
+        parser.error('CI_STANDARD_BATCHES must be all or one of standard/storage/sharing/ui')
     if phase in ('peer', 'return'):
         OUTPUT /= f'exchange-{phase}'
     retry_methods = ''
@@ -847,7 +857,9 @@ def main():
     else:
         retry_methods = os.environ.get('CI_DEMO_RETRY_METHODS' if args.suite == 'demo' else 'CI_RETRY_METHODS', '')
         cases = select_cases(args.suite, retry_methods)
-    if not cases and not retry_methods:
+        if args.suite in STANDARD_BATCHES and not batch_selected(args.suite, batches):
+            cases = ()
+    if not cases and not retry_methods and batch_selected(args.suite, batches):
         message = f'Expected at least one check for the {args.suite} batch without a retry selector'
         OUTPUT.mkdir(parents=True, exist_ok=True)
         save_results(args.suite, cases, [], [])

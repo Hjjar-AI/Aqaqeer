@@ -121,7 +121,7 @@ CsvReportsInstrumentedTest#manualVariantsSaveWithoutConfirmationButExactProducts
 BottomPlacementSettingsUiTest#dosageFormGroupingPersistsAcrossRecreationAndCanBeDisabled,BottomPlacementSettingsUiTest#readerGuideOpensFromDrawerSurvivesRecreationAndBackReturnsHome
 ```
 
-Current Standard allowlist: 297 methods. Full Demo: 24 invocations of 20 methods per API (2 methods × 3 themes).
+Current Standard allowlist: 299 methods. Full Demo: 24 invocations of 20 methods per API (2 methods × 3 themes).
 
 ## Evidence by revision and environment
 

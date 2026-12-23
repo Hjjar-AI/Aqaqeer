@@ -153,6 +153,16 @@ class ViewModelInstrumentedTest {
             .assertTextContains(primary.nameAr).assertTextContains(secondary.nameAr).assert(hasText(closed.nameAr).not())
     }
 
+    @Test fun readerCooldownPluralUsesArabicQuantityForms() {
+        // displayDigits is the identity for Latin digits, matching the production argument.
+        fun cooldown(quantity: Int) = uiPlural(R.plurals.logic_reader_refresh_cooldown, quantity, quantity.toString())
+        assertEquals("يمكنك التحديث مجدداً بعد 1 دقيقة", cooldown(1))
+        assertEquals("يمكنك التحديث مجدداً بعد دقيقتين", cooldown(2))
+        assertEquals("يمكنك التحديث مجدداً بعد 5 دقائق", cooldown(5))
+        assertEquals("يمكنك التحديث مجدداً بعد 11 دقيقةً", cooldown(11))
+        assertEquals("يمكنك التحديث مجدداً بعد 100 دقيقة", cooldown(100))
+    }
+
     @Test fun completedPullDoesNotLeakAcrossHomeVisitsAndButtonRefreshUsesSnackbar(): Unit = runBlocking {
         val connectivity = requireNotNull(p.context.getSystemService(ConnectivityManager::class.java))
         assertNotNull("Manual refresh needs the hosted emulator's active network",

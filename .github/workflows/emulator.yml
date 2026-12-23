@@ -18,9 +18,20 @@ on:
         required: false
         default: ''
       standard_functional:
-        description: "Options: false = omit standard batches; true = run 297 offline standard checks in four serialized API-35 batches after selected demo checks. Default: false."
+        description: "Options: false = omit standard batches; true = run 299 offline standard checks in four serialized API-35 batches after selected demo checks. Default: false."
         type: boolean
         default: false
+      standard_batches:
+        description: "Options: all = run all four serialized batches; standard/storage/sharing/ui = run only that batch and skip the others without device setup. Default: all. Applies only when standard_functional=true."
+        type: choice
+        required: true
+        default: all
+        options:
+          - all
+          - standard
+          - storage
+          - sharing
+          - ui
       android6_checks:
         description: "Options: false = omit Android 6 checks; true = run the focused offline Standard and Demo profiles on API 23. Default: true."
         type: boolean
@@ -145,6 +156,7 @@ jobs:
     env:
       CI_STANDARD_SUITE: ${{ matrix.suite }}
       CI_RETRY_METHODS: ${{ inputs.retry_methods }}
+      CI_STANDARD_BATCHES: ${{ inputs.standard_batches }}
     # Wait for the demo matrix so only one emulator runs at a time. Demo failures do not mask this selection.
     needs: emulator
     # Standard public-repository runners only; never select a paid larger runner.

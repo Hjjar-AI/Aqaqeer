@@ -3,6 +3,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import subprocess
 from subprocess import CompletedProcess
 import sys
 import tempfile
@@ -64,8 +65,21 @@ class EmulatorSelectionTest(unittest.TestCase):
             self.assertEqual(cases, runner.select_cases(name))
             self.assertTrue(cases)
             combined.extend(case[1] for case in cases)
-        self.assertEqual(297, len(combined))
+        self.assertEqual(299, len(combined))
         self.assertEqual(len(combined), len(set(combined)))
+
+    def test_standard_batches_filter_skips_unselected_suites(self):
+        self.assertTrue(runner.batch_selected('ui', 'all'))
+        self.assertTrue(runner.batch_selected('ui', ''))
+        self.assertTrue(runner.batch_selected('ui', 'ui'))
+        self.assertFalse(runner.batch_selected('standard', 'ui'))
+        for suite, expected in (('standard', 'false'), ('ui', 'true')):
+            with tempfile.NamedTemporaryFile('w', delete=False) as output:
+                path = output.name
+            env = {**os.environ, 'CI_STANDARD_BATCHES': 'ui', 'GITHUB_OUTPUT': path}
+            subprocess.run([sys.executable, '.github/scripts/run-emulator-checks.py', '--suite', suite,
+                            '--selection-only'], cwd=ROOT, env=env, check=True, capture_output=True, text=True)
+            self.assertIn(f'has_checks={expected}', Path(path).read_text())
 
     def test_recent_product_and_ui_updates_are_explicitly_selectable(self):
         required = {

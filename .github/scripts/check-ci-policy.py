@@ -1,8 +1,10 @@
 """Enforce public CI safeguards and the single scheduled cleanup exception."""
 
 from pathlib import Path
+import importlib.util
 import json
 import re
+import sys
 
 import yaml
 
@@ -30,6 +32,27 @@ COMPAT_API = "${{ inputs.android7_boundary && '24' || '23' }}"
 COMPAT_AVD = "${{ inputs.android7_boundary && 'aqaqeer-android7' || 'aqaqeer-android6' }}"
 COMPAT_SUITE = '"$CI_ANDROID6_SUITE" "--api$CI_COMPAT_API" --android6-exchange "$CI_ANDROID6_EXCHANGE"'
 EXCHANGE_PEER_GUARD = "${{ !inputs.android7_boundary && matrix.suite == 'standard' && steps.emulator.outcome == 'success' }}"
+
+_STANDARD_TOTAL = None
+
+
+def _standard_check_total():
+    """Offline standard-check total derived from the selector registry, never a hardcoded literal."""
+    global _STANDARD_TOTAL
+    if _STANDARD_TOTAL is None:
+        scripts = Path(__file__).resolve().parent
+        target = scripts / 'run-emulator-checks.py'
+        if not target.exists():
+            return 299
+        sys.path.insert(0, str(scripts))
+        try:
+            spec = importlib.util.spec_from_file_location('aqaqeer_standard_batches', target)
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            _STANDARD_TOTAL = sum(len(batch) for batch in module.STANDARD_BATCHES.values())
+        finally:
+            sys.path.remove(str(scripts))
+    return _STANDARD_TOTAL
 
 
 def check(path):
@@ -325,9 +348,13 @@ def check(path):
                 dispatch = triggers.get('workflow_dispatch', {})
                 inputs = dispatch.get('inputs', {}) if isinstance(dispatch, dict) else {}
                 if inputs.get('standard_functional') != {
-                    'description': 'Options: false = omit standard batches; true = run 297 offline standard checks in four serialized API-35 batches after selected demo checks. Default: false.',
+                    'description': f'Options: false = omit standard batches; true = run {_standard_check_total()} offline standard checks in four serialized API-35 batches after selected demo checks. Default: false.',
                     'type': 'boolean', 'default': False,
-                } or job.get('needs') != 'emulator':
+                } or inputs.get('standard_batches') != {
+                    'description': 'Options: all = run all four serialized batches; standard/storage/sharing/ui = run only that batch and skip the others without device setup. Default: all. Applies only when standard_functional=true.',
+                    'type': 'choice', 'required': True, 'default': 'all',
+                    'options': ['all', 'standard', 'storage', 'sharing', 'ui'],
+                } or job.get('env', {}).get('CI_STANDARD_BATCHES') != '${{ inputs.standard_batches }}' or job.get('needs') != 'emulator':
                     problem(name, 'standard functional checks must be opt-in and wait for the demo emulators')
             if path.name == 'emulator.yml' and name == 'android6':
                 expected_guard = "${{ (inputs.android6_checks || inputs.android7_boundary) && github.event.repository.private == false && github.ref == format('refs/heads/{0}', github.event.repository.default_branch) }}"

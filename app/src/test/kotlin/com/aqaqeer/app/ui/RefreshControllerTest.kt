@@ -192,4 +192,31 @@ class RefreshControllerTest {
         assertEquals("current-stub", feedback.value?.message)
         coVerify(exactly = 1) { repo.refreshReader(any(), any()) }
     }
+
+    @Test fun successFeedbackIsSuppressedAfterRouteChange(): Unit = runTest {
+        val repo = mockk<SnapshotRefreshRepository>()
+        coEvery { repo.refresh() } coAnswers { delay(60_000); RefreshOutcome.APPLIED }
+        var route = "home"
+        val feedback = MutableStateFlow<UiFeedback?>(null)
+        val controller = controller(this, repo, catalog = { ready() }, route = { route }, feedback = feedback)
+        controller.refreshCatalog()
+        route = "details"
+        testScheduler.advanceUntilIdle()
+        assertNull(feedback.value)
+    }
+
+    @Test fun successFeedbackIsSuppressedAfterPharmacyChange(): Unit = runTest {
+        val repo = mockk<SnapshotRefreshRepository>()
+        coEvery { repo.refresh() } coAnswers { delay(60_000); RefreshOutcome.APPLIED }
+        val base = ready()
+        val other = base.copy(catalog = base.catalog.copy(
+            pharmacy = base.catalog.pharmacy!!.copy(pharmacyId = F.otherPharmacyId)))
+        var state: CatalogState = base
+        val feedback = MutableStateFlow<UiFeedback?>(null)
+        val controller = controller(this, repo, catalog = { state }, feedback = feedback)
+        controller.refreshCatalog()
+        state = other
+        testScheduler.advanceUntilIdle()
+        assertNull(feedback.value)
+    }
 }

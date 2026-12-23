@@ -6,7 +6,7 @@ User-visible changes. Verification/limits: [validation](docs/validation.md).
 
 ## Unreleased
 
-Internal refactor (repository-review Phases 1–8): dead code/string cleanup and feature file splits; the taxonomy type picker is now inline segmented tabs instead of a dialog. No behavior, database-schema or file-format changes — updates from 0.0.13 remain in-place (same signing identity, higher version code). Tests: added SegmentedTabs UI coverage and direct BrowseFilterState/RefreshController unit tests (first hosted run still pending).
+Internal refactor (repository-review Phases 1–8): dead code/string cleanup and feature file splits; the taxonomy type picker is now inline segmented tabs instead of a dialog. No behavior, database-schema or file-format changes — updates from 0.0.13 remain in-place (same signing identity, higher version code). Tests: added SegmentedTabs UI coverage and direct BrowseFilterState/RefreshController unit tests (first hosted run still pending). CI: workflow 07 gains an optional single-batch selector; workflow 04's duplicate workflow-validation job removed (01 covers it).
 
 ## 0.0.13 — 2026-11-29
 
