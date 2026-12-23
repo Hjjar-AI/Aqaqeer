@@ -47,8 +47,8 @@ class LaunchSplashUiTest {
         try {
             val emblem = requireNotNull(BitmapFactory.decodeResource(resources, R.drawable.aqaqeer_logo, options))
             try {
-                assertEquals(1254, launcher.width)
-                assertEquals(1254, launcher.height)
+                assertEquals(1855, launcher.width)
+                assertEquals(1855, launcher.height)
                 assertEquals(0, android.graphics.Color.alpha(launcher.getPixel(0, 0)))
                 assertTrue("Packaged launcher and app/PDF emblem should contain the same artwork", launcher.sameAs(emblem))
             } finally {

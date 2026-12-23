@@ -11,7 +11,7 @@
     <string name="review_sensitive">تنبيه: إجراء حساس</string>
     <string name="shared_admin_authorization_required_message" formatted="false">"يلزم تفويض إدارة"</string>
     <string name="shared_arabic_list_separator" formatted="false">"، "</string>
-    <string name="shared_meta_separator"> · </string>
+    <string name="shared_meta_separator" formatted="false">" · "</string>
     <string name="shared_cancel_operation_action" formatted="false">"إلغاء العملية"</string>
     <string name="shared_catalog_loading_message" formatted="false">"جار تحميل البيانات…"</string>
     <string name="shared_choose_label" formatted="false">"اختر"</string>

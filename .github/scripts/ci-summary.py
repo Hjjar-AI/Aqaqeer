@@ -70,6 +70,7 @@ def _lint_details(root):
 
 
 def _instrumentation_excerpt(base_dir, case_name):
+    """First failure line plus its JUnit message continuation (Reason/tree), bounded."""
     if base_dir is None or not case_name:
         return []
     log_path = Path(base_dir) / f'{case_name}-instrumentation.log'
@@ -77,13 +78,27 @@ def _instrumentation_excerpt(base_dir, case_name):
         lines = log_path.read_text(encoding='utf-8', errors='replace').splitlines()
     except OSError:
         return []
-    markers = ('AssertionError', 'ComparisonFailure', 'FAILURES', 'java.lang.', 'expected:')
-    picked = []
-    for line in lines:
-        stripped = line.strip()
-        if stripped and any(marker in stripped for marker in markers):
+    error_kinds = ('java.lang.AssertionError', 'org.junit.ComparisonFailure', 'AssertionError', 'ComparisonFailure')
+    start_index = None
+    for index, raw in enumerate(lines):
+        if raw.strip().startswith(error_kinds):
+            start_index = index
+            break
+    if start_index is None:
+        for index, raw in enumerate(lines):
+            if any(kind in raw for kind in ('AssertionError', 'ComparisonFailure')):
+                start_index = index
+                break
+    if start_index is None:
+        return []
+    picked = [lines[start_index].strip().removeprefix('INSTRUMENTATION_STATUS: stack=')]
+    for raw in lines[start_index + 1:start_index + 16]:
+        stripped = raw.strip().removeprefix('INSTRUMENTATION_STATUS: stack=')
+        if stripped.startswith('at ') or stripped.startswith('INSTRUMENTATION_STATUS_CODE'):
+            break
+        if stripped and not stripped.startswith('INSTRUMENTATION_'):
             picked.append(stripped)
-        if len(picked) >= 2:
+        if len(picked) >= 4:
             break
     return [_one_line(f'log {case_name}: {line}') for line in picked]
 
